@@ -85,6 +85,7 @@ class SessionStoreConfig {
     @SuppressWarnings("PMD.AbstractClassWithoutAbstractMethod")
     abstract static class AuthenticatedUserMixin {
 
+        // Jackson reads only the signature of this constructor; its parameters are never used.
         @JsonCreator
         @SuppressWarnings("unused")
         AuthenticatedUserMixin(

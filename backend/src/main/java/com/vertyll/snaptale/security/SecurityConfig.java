@@ -236,6 +236,7 @@ class SecurityConfig {
     }
 
     @Bean
+    // The front end reads the CSRF token from this cookie, so it cannot be HttpOnly.
     @SuppressWarnings("java:S3330")
     CookieCsrfTokenRepository csrfTokenRepository(SnaptaleSecurityProperties properties) {
         CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
