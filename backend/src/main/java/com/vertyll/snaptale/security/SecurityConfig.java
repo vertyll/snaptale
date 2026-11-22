@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.boot.web.server.autoconfigure.ServerProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
@@ -64,6 +65,10 @@ class SecurityConfig {
     static final String REGISTRATION_ID = "keycloak";
 
     private static final String LOGIN_PATH = "/oauth2/authorization/" + REGISTRATION_ID;
+
+    private static final String CSRF_COOKIE = "XSRF-TOKEN";
+
+    private static final String HOST_PREFIX = "__Host-";
 
     private static final String[] PUBLIC_READ_ENDPOINTS = {
         "/api/me",
@@ -238,9 +243,14 @@ class SecurityConfig {
     @Bean
     // The front end reads the CSRF token from this cookie, so it cannot be HttpOnly.
     @SuppressWarnings("java:S3330")
-    CookieCsrfTokenRepository csrfTokenRepository(SnaptaleSecurityProperties properties) {
+    CookieCsrfTokenRepository csrfTokenRepository(ServerProperties server) {
         CookieCsrfTokenRepository repository = CookieCsrfTokenRepository.withHttpOnlyFalse();
-        repository.setCookieCustomizer(cookie -> cookie.secure(properties.secureCookies()).sameSite("Lax"));
+        boolean secure = Boolean.TRUE.equals(server.getServlet().getSession().getCookie().getSecure());
+        // The __Host- prefix keeps a sibling host from planting its own token, and requires Secure, which plain HTTP
+        // cannot have.
+        repository.setCookieName(secure ? HOST_PREFIX + CSRF_COOKIE : CSRF_COOKIE);
+        repository.setCookiePath("/");
+        repository.setCookieCustomizer(cookie -> cookie.secure(secure).sameSite("Lax"));
         return repository;
     }
 

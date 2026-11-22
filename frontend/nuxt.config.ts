@@ -49,6 +49,11 @@ export default defineNuxtConfig({
   imports: { dirs: ["composables/keycloak/index.ts"] },
   runtimeConfig: {
     backendInternalUrl: "",
+    public: {
+      // The back end's local profile, on plain HTTP, cannot set the Secure cookie the __Host- prefix requires and uses
+      // the bare XSRF-TOKEN; NUXT_PUBLIC_CSRF_COOKIE names it there.
+      csrfCookie: "__Host-XSRF-TOKEN",
+    },
   },
   typescript: { strict: true, typeCheck: false },
 });

@@ -25,7 +25,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Import(TestcontainersConfiguration.class)
 class CsrfCookieIT {
 
-    private static final String CSRF_COOKIE = "XSRF-TOKEN";
+    private static final String CSRF_COOKIE = "__Host-XSRF-TOKEN";
     private static final String CSRF_HEADER = "X-XSRF-TOKEN";
 
     @LocalServerPort
@@ -52,6 +52,18 @@ class CsrfCookieIT {
                     .POST(HttpRequest.BodyPublishers.noBody())
             ).statusCode()
         ).isEqualTo(200);
+    }
+
+    @Test
+    void theCsrfCookieIsSecureAndBoundToThisHost() throws IOException, InterruptedException {
+        HttpResponse<String> response = send(HttpRequest.newBuilder(uri("/api/me")).GET());
+
+        assertThat(response.headers().allValues("Set-Cookie"))
+            .filteredOn(cookie -> cookie.startsWith(CSRF_COOKIE + "="))
+            .singleElement()
+            .asString()
+            .contains("; Path=/;", "; Secure", "; SameSite=Lax")
+            .doesNotContain("Domain=", "HttpOnly");
     }
 
     @Test

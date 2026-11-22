@@ -108,6 +108,7 @@ services:
       - backend
     environment:
       NUXT_BACKEND_INTERNAL_URL: http://backend:8080
+      NUXT_PUBLIC_CSRF_COOKIE: XSRF-TOKEN
     ports:
       - "127.0.0.1:3000:3000"
 

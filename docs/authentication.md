@@ -24,7 +24,7 @@ sequenceDiagram
     A->>K: code + client secret + PKCE verifier
     K-->>A: access, refresh and ID token
     A->>R: store the tokens in the session
-    A-->>B: 302 to /, __Host-SNAPTALE_SESSION and XSRF-TOKEN cookies
+    A-->>B: 302 to /, __Host-SNAPTALE_SESSION and __Host-XSRF-TOKEN cookies
     B->>N: /api/... + cookies
     N->>A: forwarded
     Note over A: the request is authorized by the session's access token
@@ -42,8 +42,9 @@ sequenceDiagram
    reader to sign in with the page they are on.
 
 The browser holds only the `__Host-SNAPTALE_SESSION` cookie (`HttpOnly`, `SameSite=Lax`, `Secure`, `Path=/`, no
-`Domain`) and the `Secure` `XSRF-TOKEN` cookie. The local profile runs on plain HTTP, so there the session cookie is
-`SNAPTALE_SESSION` and neither cookie is `Secure`, as the `__Host-` prefix requires `Secure`.
+`Domain`) and the `__Host-XSRF-TOKEN` cookie (the same, but readable by scripts). The local profile runs on plain HTTP,
+so there the cookies are `SNAPTALE_SESSION` and `XSRF-TOKEN` and neither is `Secure`, as the `__Host-` prefix requires
+`Secure`.
 
 ## Account actions
 
@@ -84,7 +85,7 @@ address, carrying the ID token; the browser follows it, Keycloak ends its sessio
 
 ## CSRF
 
-Every unsafe request repeats the `XSRF-TOKEN` cookie in a header: [CSRF](mechanisms/csrf.md).
+Every unsafe request repeats the CSRF cookie in a header: [CSRF](mechanisms/csrf.md).
 
 ## The sign-in pages
 

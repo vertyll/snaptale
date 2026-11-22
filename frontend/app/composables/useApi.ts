@@ -3,24 +3,28 @@ import type { ProblemDetail } from "~/utils/types";
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-const CSRF_COOKIE = "XSRF-TOKEN";
 const CSRF_HEADER = "X-XSRF-TOKEN";
 
-async function csrfToken(): Promise<string> {
-  const existing = readCookie(CSRF_COOKIE);
+async function csrfToken(cookie: string): Promise<string> {
+  const existing = readCookie(cookie);
   if (existing) {
     return existing;
   }
   await $fetch("/api/me");
-  const token = readCookie(CSRF_COOKIE);
+  const token = readCookie(cookie);
   if (!token) {
     throw new Error("Back-end did not set the CSRF cookie");
   }
   return token;
 }
 
-async function call<T>(method: Method, path: string, body?: BodyInit | Record<string, unknown>): Promise<T> {
-  const headers: Record<string, string> = method === "GET" ? {} : { [CSRF_HEADER]: await csrfToken() };
+async function call<T>(
+  csrfCookie: string,
+  method: Method,
+  path: string,
+  body?: BodyInit | Record<string, unknown>
+): Promise<T> {
+  const headers: Record<string, string> = method === "GET" ? {} : { [CSRF_HEADER]: await csrfToken(csrfCookie) };
   try {
     return await $fetch<T>(path, { method, body, headers, credentials: "same-origin" });
   } catch (error: unknown) {
@@ -34,12 +38,13 @@ async function call<T>(method: Method, path: string, body?: BodyInit | Record<st
 }
 
 export function useApi() {
+  const { csrfCookie } = useRuntimeConfig().public;
   return {
-    get: <T>(path: string) => call<T>("GET", path),
-    post: <T>(path: string, body?: Record<string, unknown> | FormData) => call<T>("POST", path, body),
-    put: <T>(path: string, body?: Record<string, unknown> | FormData) => call<T>("PUT", path, body),
-    patch: <T>(path: string, body: Record<string, unknown>) => call<T>("PATCH", path, body),
-    del: <T>(path: string) => call<T>("DELETE", path),
+    get: <T>(path: string) => call<T>(csrfCookie, "GET", path),
+    post: <T>(path: string, body?: Record<string, unknown> | FormData) => call<T>(csrfCookie, "POST", path, body),
+    put: <T>(path: string, body?: Record<string, unknown> | FormData) => call<T>(csrfCookie, "PUT", path, body),
+    patch: <T>(path: string, body: Record<string, unknown>) => call<T>(csrfCookie, "PATCH", path, body),
+    del: <T>(path: string) => call<T>(csrfCookie, "DELETE", path),
   };
 }
 

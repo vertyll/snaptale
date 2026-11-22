@@ -14,7 +14,9 @@ A Nuxt application. It holds no token: sign-in and the session belong to the bac
 | `app/utils`                | `ApiError`, formatting and shared types                                                    |
 | `server/routes`            | the proxy to the back-end: `/api`, `/oauth2`, `/login/oauth2`, `/media`                    |
 
-`useApi` sends the CSRF token from the `XSRF-TOKEN` cookie in `X-XSRF-TOKEN` on every unsafe request.
+`useApi` sends the CSRF token from the `__Host-XSRF-TOKEN` cookie in `X-XSRF-TOKEN` on every unsafe request; the
+cookie's name is the public runtime setting `csrfCookie`, which `.env.development` sets to the local profile's plain
+`XSRF-TOKEN` (`NUXT_PUBLIC_CSRF_COOKIE`).
 
 ## Text
 
