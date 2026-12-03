@@ -16,12 +16,12 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "intl-messageformat": "12.2.0",
-    "nuxt": "4.6.4",
+    "intl-messageformat": "12.2.1",
+    "nuxt": "4.7.1",
     "nuxt-security": "2.7.0",
     "vue": "3.5.46",
     "vue-advanced-cropper": "2.8.9",
-    "vue-router": "5.5.1"
+    "vue-router": "5.6.1"
   },
   "devDependencies": {
     "@iconify-json/mdi": "1.2.3",
@@ -29,8 +29,8 @@
     "@nuxt/eslint": "1.17.0",
     "@stylistic/eslint-plugin": "6.0.1",
     "@tailwindcss/vite": "4.3.5",
-    "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
     "h3": "1.15.11",
     "prettier": "3.10.1",
     "tailwindcss": "4.3.5",

@@ -38,15 +38,7 @@ class MessagesTest {
 
     @Test
     void everyMessageKeyHasPolishText() throws IOException, IllegalAccessException {
-        Set<String> keys = new TreeSet<>();
-        for (Field field : MessageKeys.class.getDeclaredFields()) {
-            if (Modifier.isStatic(field.getModifiers()) && field.getType() == String.class
-                    && !"HTTP_STATUS_PREFIX".equals(field.getName())) {
-                keys.add((String) field.get(null));
-            }
-        }
-
-        assertThat(messages(Language.PL).keySet()).containsAll(keys);
+        assertThat(messages(Language.PL).keySet()).containsAll(messageKeys());
     }
 
     @Test
@@ -59,6 +51,20 @@ class MessagesTest {
 
     @Test
     void everyConstraintMessageIsAMessageKey() throws IOException {
+        assertThat(constraintMessages()).contains(MessageKeys.REQUIRED).isSubsetOf(messages(Language.PL).keySet());
+    }
+
+    @Test
+    void everyTextIsValidIcu() throws IOException {
+        for (Language language : Language.values()) {
+            messages(language).forEach(
+                (key, text) -> assertThatCode(() -> new MessagePattern(text)).as(language.tag() + " " + key)
+                    .doesNotThrowAnyException()
+            );
+        }
+    }
+
+    private static Set<String> constraintMessages() {
         Set<String> constraintMessages = new TreeSet<>();
         for (JavaClass javaClass : new ClassFileImporter().withImportOption(new ImportOption.DoNotIncludeTests())
             .importPackages("com.vertyll.snaptale")) {
@@ -73,18 +79,18 @@ class MessagesTest {
                 }
             }
         }
-
-        assertThat(constraintMessages).contains(MessageKeys.REQUIRED).isSubsetOf(messages(Language.PL).keySet());
+        return constraintMessages;
     }
 
-    @Test
-    void everyTextIsValidIcu() throws IOException {
-        for (Language language : Language.values()) {
-            messages(language).forEach(
-                (key, text) -> assertThatCode(() -> new MessagePattern(text)).as(language.tag() + " " + key)
-                    .doesNotThrowAnyException()
-            );
+    private static Set<String> messageKeys() throws IllegalAccessException {
+        Set<String> keys = new TreeSet<>();
+        for (Field field : MessageKeys.class.getDeclaredFields()) {
+            if (Modifier.isStatic(field.getModifiers()) && field.getType() == String.class
+                    && !"HTTP_STATUS_PREFIX".equals(field.getName())) {
+                keys.add((String) field.get(null));
+            }
         }
+        return keys;
     }
 
     private static boolean isConfigurationProperties(JavaClass javaClass) {

@@ -40,7 +40,7 @@ class SingleFlightRefreshTokenProviderTest {
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         AtomicInteger calls = new AtomicInteger();
-        OAuth2AuthorizedClientProvider slow = context -> {
+        OAuth2AuthorizedClientProvider slow = _ -> {
             calls.incrementAndGet();
             entered.countDown();
             awaitQuietly(release);
@@ -64,7 +64,7 @@ class SingleFlightRefreshTokenProviderTest {
     @Test
     void aStaleSessionGetsTheTokensAlreadyIssuedForItsRefreshToken() {
         AtomicInteger calls = new AtomicInteger();
-        OAuth2AuthorizedClientProvider counting = context -> {
+        OAuth2AuthorizedClientProvider counting = _ -> {
             calls.incrementAndGet();
             return client("access-2", "refresh-2");
         };
@@ -82,7 +82,7 @@ class SingleFlightRefreshTokenProviderTest {
     @Test
     void aTokenNotAboutToExpireGoesStraightToTheDelegate() {
         AtomicInteger calls = new AtomicInteger();
-        OAuth2AuthorizedClientProvider counting = context -> {
+        OAuth2AuthorizedClientProvider counting = _ -> {
             calls.incrementAndGet();
             return null;
         };
@@ -96,17 +96,20 @@ class SingleFlightRefreshTokenProviderTest {
     @Test
     void aRefusedRefreshIsNotRemembered() {
         AtomicInteger calls = new AtomicInteger();
-        OAuth2AuthorizedClientProvider refusing = context -> {
-            calls.incrementAndGet();
-            throw new OAuth2AuthorizationException(new OAuth2Error("invalid_grant"));
-        };
         SingleFlightRefreshTokenProvider provider =
-                new SingleFlightRefreshTokenProvider(refusing, SharedRefreshes.inProcessOnly(), fixedClock());
+                new SingleFlightRefreshTokenProvider(refusing(calls), SharedRefreshes.inProcessOnly(), fixedClock());
         OAuth2AuthorizationContext context = context(client("access-1", "refresh-1"));
 
         assertThatThrownBy(() -> provider.authorize(context)).isInstanceOf(OAuth2AuthorizationException.class);
         assertThatThrownBy(() -> provider.authorize(context)).isInstanceOf(OAuth2AuthorizationException.class);
         assertThat(calls).hasValue(2);
+    }
+
+    private static OAuth2AuthorizedClientProvider refusing(AtomicInteger calls) {
+        return _ -> {
+            calls.incrementAndGet();
+            throw new OAuth2AuthorizationException(new OAuth2Error("invalid_grant"));
+        };
     }
 
     private static OAuth2AuthorizationContext context(OAuth2AuthorizedClient client) {
