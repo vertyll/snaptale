@@ -65,7 +65,8 @@ videos and avatars go to `media/`.
 ./mvnw verify           # Spotless, PMD, SpotBugs and the tests
 ```
 
-The tests start MySQL and Redis with Testcontainers, so Docker or Podman must be running.
+The tests start MySQL and Redis with Testcontainers, so Docker or Podman must be running. `TestcontainersConfiguration`
+names the images, at the tags `docker-compose.local.yml` and the cluster run; a version change updates all three.
 
 ## Production
 

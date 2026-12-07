@@ -19,6 +19,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import com.vertyll.snaptale.TestcontainersConfiguration;
 import com.vertyll.snaptale.security.SharedRefreshes.TokenPair;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class SharedRefreshesTest {
     @Container
     private static final GenericContainer<?> REDIS =
-            new GenericContainer<>("redis:8-alpine").withStartupTimeout(Duration.ofMinutes(2))
+            new GenericContainer<>(TestcontainersConfiguration.REDIS_IMAGE).withStartupTimeout(Duration.ofMinutes(2))
                 .withStartupAttempts(3)
                 .withExposedPorts(6379);
 

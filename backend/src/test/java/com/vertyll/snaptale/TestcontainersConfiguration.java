@@ -12,10 +12,14 @@ import org.testcontainers.mysql.MySQLContainer;
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 
+    // Kept equal to docker-compose.local.yml and the deployment.
+    public static final String MYSQL_IMAGE = "mysql:9.7.4.1";
+    public static final String REDIS_IMAGE = "redis:8.12.1-alpine";
+
     @Bean
     @ServiceConnection
     MySQLContainer mySqlContainer() {
-        return new MySQLContainer("mysql:9.7.4.1").withStartupTimeout(Duration.ofMinutes(2))
+        return new MySQLContainer(MYSQL_IMAGE).withStartupTimeout(Duration.ofMinutes(2))
             .withStartupAttempts(3)
             .withDatabaseName("snaptale");
     }
@@ -23,7 +27,7 @@ public class TestcontainersConfiguration {
     @Bean
     @ServiceConnection(name = "redis")
     GenericContainer<?> redisContainer() {
-        return new GenericContainer<>("redis:8-alpine").withStartupTimeout(Duration.ofMinutes(2))
+        return new GenericContainer<>(REDIS_IMAGE).withStartupTimeout(Duration.ofMinutes(2))
             .withStartupAttempts(3)
             .withExposedPorts(6379);
     }
