@@ -14,7 +14,7 @@ public class TestcontainersConfiguration {
 
     // Kept equal to docker-compose.local.yml and the deployment.
     public static final String MYSQL_IMAGE = "mysql:9.7.4.1";
-    public static final String REDIS_IMAGE = "redis:8.12.1-alpine";
+    public static final String REDIS_IMAGE = "redis:8.12.2-alpine";
 
     @Bean
     @ServiceConnection
