@@ -27,6 +27,10 @@ jobs:
   lint:
     name: Lint
     runs-on: ubuntu-24.04
+    env:
+      NEXUS_MIRROR_URL: https://nexus.vertyll.dev/repository/maven-public/
+      NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+      NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
     defaults:
       run:
         working-directory: backend
@@ -41,6 +45,10 @@ jobs:
           java-version: "25"
           cache: maven
           cache-dependency-path: backend/pom.xml
+
+      - name: Use the Nexus mirror
+        if: env.NEXUS_USERNAME != ''
+        run: install -D -m 0644 "$GITHUB_WORKSPACE/.github/maven-settings.xml" ~/.m2/settings.xml
 
       - name: Lint
         run: ./mvnw -B -ntp verify -DskipTests
@@ -61,6 +69,10 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-24.04
+    env:
+      NEXUS_MIRROR_URL: https://nexus.vertyll.dev/repository/maven-public/
+      NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+      NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
     defaults:
       run:
         working-directory: backend
@@ -77,6 +89,10 @@ jobs:
           java-version: "25"
           cache: maven
           cache-dependency-path: backend/pom.xml
+
+      - name: Use the Nexus mirror
+        if: env.NEXUS_USERNAME != ''
+        run: install -D -m 0644 "$GITHUB_WORKSPACE/.github/maven-settings.xml" ~/.m2/settings.xml
 
       - name: Test
         run: ./mvnw -B -ntp verify -Dspotless.check.skip=true -Dpmd.skip=true -Dspotbugs.skip=true
