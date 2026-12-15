@@ -26,7 +26,7 @@
         <archunit.version>1.5.1</archunit.version>
         <icu4j.version>79.1</icu4j.version>
 
-        <error-prone.version>2.53.0</error-prone.version>
+        <error-prone.version>2.54.0</error-prone.version>
         <nullaway.version>0.14.4</nullaway.version>
         <maven-pmd-plugin.version>3.28.0</maven-pmd-plugin.version>
         <pmd.version>7.30.0</pmd.version>
