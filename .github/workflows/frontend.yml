@@ -57,7 +57,7 @@ jobs:
 
       - name: Analyze
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: SonarSource/sonarqube-scan-action@v8
+        uses: SonarSource/sonarqube-scan-action@v9
         with:
           projectBaseDir: frontend
         env:
