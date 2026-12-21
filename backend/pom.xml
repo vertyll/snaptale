@@ -48,11 +48,13 @@
         <sonar.projectKey>snaptale-backend</sonar.projectKey>
         <sonar.projectName>snaptale-backend</sonar.projectName>
         <sonar.junit.reportPaths>${project.build.directory}/surefire-reports,${project.build.directory}/failsafe-reports</sonar.junit.reportPaths>
-        <sonar.issue.ignore.multicriteria>localSecrets,uploadLimitsProperties</sonar.issue.ignore.multicriteria>
+        <sonar.issue.ignore.multicriteria>localSecrets,uploadLimitsProperties,csrfForBearerTokens</sonar.issue.ignore.multicriteria>
         <sonar.issue.ignore.multicriteria.localSecrets.ruleKey>java:S6437</sonar.issue.ignore.multicriteria.localSecrets.ruleKey>
         <sonar.issue.ignore.multicriteria.localSecrets.resourceKey>**/application-local.*</sonar.issue.ignore.multicriteria.localSecrets.resourceKey>
         <sonar.issue.ignore.multicriteria.uploadLimitsProperties.ruleKey>java:S5693</sonar.issue.ignore.multicriteria.uploadLimitsProperties.ruleKey>
         <sonar.issue.ignore.multicriteria.uploadLimitsProperties.resourceKey>**/application*.properties</sonar.issue.ignore.multicriteria.uploadLimitsProperties.resourceKey>
+        <sonar.issue.ignore.multicriteria.csrfForBearerTokens.ruleKey>java:S4502</sonar.issue.ignore.multicriteria.csrfForBearerTokens.ruleKey>
+        <sonar.issue.ignore.multicriteria.csrfForBearerTokens.resourceKey>**/security/SecurityConfig.java</sonar.issue.ignore.multicriteria.csrfForBearerTokens.resourceKey>
     </properties>
 
     <dependencies>

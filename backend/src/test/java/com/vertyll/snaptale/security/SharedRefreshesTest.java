@@ -89,7 +89,8 @@ class SharedRefreshesTest {
     @Test
     void aRefusedRefreshIsNotShared() {
         SharedRefreshes replica = new SharedRefreshes(redis, new RedisKeyProperties("test-c"));
-        assertThatThrownBy(() -> replica.refresh("refresh-1", refusing("refused")))
+        Supplier<TokenPair> refused = refusing("refused");
+        assertThatThrownBy(() -> replica.refresh("refresh-1", refused))
             .isInstanceOf(IllegalStateException.class);
 
         TokenPair retried = replica.refresh("refresh-1", () -> pair("access-2", "refresh-2"));
