@@ -10,6 +10,6 @@ interface UserRepository extends JpaRepository<UserEntity, Long> {
 
     Optional<UserEntity> findByKeycloakId(String keycloakId);
 
-    @NativeQuery("SELECT * FROM users WHERE id <> :excludedId ORDER BY RAND() LIMIT :limit")
+    @NativeQuery("SELECT * FROM user_account WHERE id <> :excludedId ORDER BY RAND() LIMIT :limit")
     List<UserEntity> findRandom(long excludedId, int limit);
 }

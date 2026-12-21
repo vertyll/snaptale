@@ -15,7 +15,7 @@ import lombok.Getter;
 
 @Getter
 @Entity
-@Table(name = "comments")
+@Table(name = "comment")
 class CommentEntity {
 
     @Id

@@ -11,7 +11,7 @@ import lombok.Getter;
 
 @Getter
 @Entity
-@Table(name = "follows")
+@Table(name = "follow")
 class FollowEntity {
 
     @EmbeddedId

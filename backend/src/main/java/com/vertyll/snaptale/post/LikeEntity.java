@@ -11,7 +11,7 @@ import lombok.Getter;
 
 @Getter
 @Entity
-@Table(name = "likes")
+@Table(name = "post_like")
 class LikeEntity {
 
     @EmbeddedId
