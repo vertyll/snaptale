@@ -13,13 +13,13 @@ import { CursorList } from './cursor-list';
     } @else {
       @let failure = list().failure();
       <ui-load-more
-        margin="600px"
+        loadAheadMargin="600px"
         [hasMore]="list().hasMore()"
         [loading]="list().loading()"
         [loadingLabel]="'common.loading' | translate"
         [error]="failure && (failure.code | translate: failure.args)"
         [retryLabel]="'common.retry' | translate"
-        (more)="list().loadMore()"
+        (loadMore)="list().loadMore()"
       />
     }
   `,

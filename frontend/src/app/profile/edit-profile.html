@@ -8,7 +8,7 @@
       [replaceLabel]="'profile.changeAvatar' | translate"
       [deleteLabel]="'profile.removeAvatar' | translate"
       (fileSelected)="changePicture($event)"
-      (deleted)="removePicture()"
+      (deleteRequested)="removePicture()"
     />
     @let nameError = refusal.of('name');
     <ui-field
