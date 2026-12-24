@@ -26,6 +26,7 @@ import { PageTitle } from './core/page-title';
 import { csrfCookieName } from './core/session/csrf-cookie';
 import { Session } from './core/session/session';
 import { sessionInterceptor } from './core/session/session-interceptor';
+import { uiTexts } from './core/ui-texts';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -54,6 +55,7 @@ export const appConfig: ApplicationConfig = {
       return forkJoin([inject(LanguageChoice).start(), inject(Session).load()]);
     }),
     provideUiLocale(() => inject(LanguageChoice).current),
+    uiTexts,
     // Icons apply their SVG style through the DOM, as the Content Security Policy refuses style attributes.
     provideNgIconsConfig({}, withContentSecurityPolicy()),
   ],

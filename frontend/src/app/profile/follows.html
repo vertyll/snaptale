@@ -1,7 +1,4 @@
-<ui-dialog
-  [heading]="(following ? 'profile.showFollowing' : 'profile.showFollowers') | translate"
-  [closeLabel]="'common.close' | translate"
->
+<ui-dialog [heading]="(following ? 'profile.showFollowing' : 'profile.showFollowers') | translate">
   <div class="people" [class.none]="list.empty()">
     @for (person of list.items(); track person.id) {
       <app-person-row [person]="person" [followed]="person.followedByMe" />

@@ -5,11 +5,7 @@
         <div class="about">
           <a [routerLink]="['/profile', post().author.id]">{{ post().author.name | handle }}</a>
           <small>{{ post().createdAt | uiRelativeTime }}</small>
-          <ui-expandable-text
-            [text]="post().text"
-            [moreLabel]="'post.more' | translate"
-            [lessLabel]="'post.less' | translate"
-          />
+          <ui-expandable-text [text]="post().text" />
         </div>
       </app-player>
     }

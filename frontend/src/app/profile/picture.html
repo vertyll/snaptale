@@ -1,14 +1,3 @@
-<ui-dialog [heading]="'profile.picture' | translate" [closeLabel]="'common.close' | translate">
-  <ui-preview
-    wheelZoom
-    [files]="files"
-    [previousLabel]="'picture.previous' | translate"
-    [nextLabel]="'picture.next' | translate"
-    [zoomInLabel]="'picture.larger' | translate"
-    [zoomOutLabel]="'picture.smaller' | translate"
-    [spaceKeyLabel]="'picture.space' | translate"
-    [spaceKeyText]="spaceKeyText"
-    [positionText]="positionText"
-    [noPreviewText]="'picture.unavailable' | translate"
-  />
+<ui-dialog [heading]="'profile.picture' | translate">
+  <ui-preview wheelZoom [files]="files" />
 </ui-dialog>
