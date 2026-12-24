@@ -1,103 +1,79 @@
-/* SnapTale's look on the sign-in pages: the colors of `frontend/app/assets/css/main.css` and of the Tailwind grays
-   the app draws with, light only, as the app is. PatternFly reads them through its own variables, set below on
-   `:root`, where they win over its defaults. */
+/* SnapTale's look on the sign-in pages: the colors, sizes and shapes of its component library, written out here under the
+   library's own names, as Keycloak cannot load it. Each color is a light and a dark one that `color-scheme` picks from.
+   Without a choice the pages follow the reader's system, as SnapTale does; the choice made there or here wins. */
 
 :root {
-  --background: #ffffff;
-  --foreground: #111827;
-  --card: #ffffff;
-  --popover: #ffffff;
-  --popover-foreground: #111827;
-  --muted-foreground: #6b7280;
-  --primary: #bc2cf0;
-  --primary-foreground: #ffffff;
-  --destructive: #ef4444;
-  --border: #d1d5db;
-  --ring: #bc2cf0;
-  --shadow-sm: 0 10px 25px -5px rgb(0 0 0 / 10%), 0 8px 10px -6px rgb(0 0 0 / 10%);
+  color-scheme: light dark;
+  --ui-color-primary: light-dark(#8a22dc, #d5a6ff);
+  --ui-color-on-primary: light-dark(#ffffff, #3a0a66);
+  --ui-color-danger: light-dark(#dc2626, #f87171);
+  --ui-color-success: light-dark(#047857, #34d399);
+  --ui-color-warning: light-dark(#b45309, #fbbf24);
+  --ui-color-surface: light-dark(#ffffff, #1d2024);
+  --ui-color-surface-muted: light-dark(#f3f4f6, #282b30);
+  --ui-color-text: light-dark(#111827, #e2e2e6);
+  --ui-color-text-muted: light-dark(#4b5563, #c4c6d0);
+  --ui-color-border: light-dark(#c4c6d0, #44474e);
+  --ui-color-control-border: light-dark(#6b7280, #9ca3af);
+  --ui-radius-small: 0.25rem;
+  --ui-radius-surface: 0.5rem;
+  --ui-radius-input: 2px;
+  --ui-radius-button: 9999px;
+  --ui-control-height: 2.5rem;
+  --ui-duration: 150ms;
+  --ui-shadow-raised: 0 4px 16px rgb(0 0 0 / 0.16), 0 1px 3px rgb(0 0 0 / 0.12);
+  --ui-color-primary-hover: color-mix(in srgb, var(--ui-color-primary) 85%, var(--ui-color-text));
+  --ui-color-primary-soft: color-mix(in srgb, var(--ui-color-primary) 14%, var(--ui-color-surface));
+  --ui-color-on-primary-soft: color-mix(in srgb, var(--ui-color-primary) 70%, var(--ui-color-text));
+  --app-font: system-ui, sans-serif;
 }
 
-:root {
+[data-theme="light"] {
   color-scheme: light;
 }
 
-/* The app's look on the parts below: its type, its corners, its bar and its footer. */
-:root {
-  --app-font: "Roboto", ui-sans-serif, system-ui, sans-serif;
-  --app-heading-font: var(--app-font);
-  --app-brand-font: var(--app-font);
-  --app-brand-size: 1.125rem;
-  --app-brand-weight: 700;
-  --app-logo-width: 115px;
-  --app-radius: 0.375rem;
-  --app-card-radius: 0.5rem;
-  --app-page-background: var(--background);
-  --app-field-background: #f1f1f2;
-  --app-bar-background: var(--background);
-  --app-bar-foreground: var(--foreground);
-  --app-bar-border: #e5e7eb;
-  --app-footer-background: transparent;
-  --app-footer-foreground: var(--muted-foreground);
-  --app-footer-border: #e5e7eb;
+[data-theme="dark"] {
+  color-scheme: dark;
 }
 
+/* PatternFly, which draws Keycloak's pages, reads its colors through its own variables. It re-points them per component
+   at a `--dark-*` variant (on a light surface) or a `--light-*` one (on a dark one), so every variant is set. */
 :root {
   --pf-v5-global--FontFamily--text: var(--app-font);
-  --pf-v5-global--FontFamily--heading: var(--app-heading-font);
-  /* PatternFly re-points its colors per component at a `--dark-*` variant (on a light surface) or a `--light-*` one
-     (on a dark one, such as the header over its picture). Every variant gets the app's color, so each component
-     draws in it, whatever surface PatternFly assumed. */
-  --pf-v5-global--BackgroundColor--100: var(--card);
-  --pf-v5-global--BackgroundColor--200: var(--background);
-  --pf-v5-global--BackgroundColor--light-100: var(--card);
-  --pf-v5-global--BackgroundColor--dark-100: var(--background);
-  --pf-v5-global--Color--100: var(--foreground);
-  --pf-v5-global--Color--dark-100: var(--foreground);
-  --pf-v5-global--Color--light-100: var(--foreground);
-  --pf-v5-global--Color--200: var(--muted-foreground);
-  --pf-v5-global--Color--dark-200: var(--muted-foreground);
-  --pf-v5-global--Color--light-200: var(--muted-foreground);
-  --pf-v5-global--BorderColor--100: var(--border);
-  --pf-v5-global--BorderColor--dark-100: var(--border);
-  --pf-v5-global--BorderColor--light-100: var(--border);
-  --pf-v5-global--BorderColor--200: var(--border);
-  --pf-v5-global--BorderColor--300: var(--border);
-  --pf-v5-global--BorderColor--400: var(--border);
-  --pf-v5-global--primary-color--100: var(--primary);
-  --pf-v5-global--primary-color--dark-100: var(--primary);
-  --pf-v5-global--primary-color--light-100: var(--primary);
-  --pf-v5-global--primary-color--200: color-mix(in oklab, var(--primary) 90%, var(--background));
-  --pf-v5-global--primary-color--300: var(--primary);
-  --pf-v5-global--link--Color: var(--foreground);
-  --pf-v5-global--link--Color--hover: var(--muted-foreground);
-  --pf-v5-global--link--Color--dark: var(--foreground);
-  --pf-v5-global--link--Color--dark--hover: var(--muted-foreground);
-  --pf-v5-global--link--Color--light: var(--foreground);
-  --pf-v5-global--link--Color--light--hover: var(--muted-foreground);
-  --pf-v5-global--danger-color--100: var(--destructive);
-  --pf-v5-global--active-color--100: var(--ring);
-  --pf-v5-global--active-color--300: var(--ring);
-  --pf-v5-global--BorderRadius--sm: var(--app-radius);
-  --pf-v5-global--BoxShadow--md: var(--shadow-sm);
+  --pf-v5-global--FontFamily--heading: var(--app-font);
+  --pf-v5-global--BackgroundColor--100: var(--ui-color-surface);
+  --pf-v5-global--BackgroundColor--200: var(--ui-color-surface);
+  --pf-v5-global--BackgroundColor--light-100: var(--ui-color-surface);
+  --pf-v5-global--BackgroundColor--dark-100: var(--ui-color-surface);
+  --pf-v5-global--Color--100: var(--ui-color-text);
+  --pf-v5-global--Color--dark-100: var(--ui-color-text);
+  --pf-v5-global--Color--light-100: var(--ui-color-text);
+  --pf-v5-global--Color--200: var(--ui-color-text-muted);
+  --pf-v5-global--Color--dark-200: var(--ui-color-text-muted);
+  --pf-v5-global--Color--light-200: var(--ui-color-text-muted);
+  --pf-v5-global--BorderColor--100: var(--ui-color-border);
+  --pf-v5-global--BorderColor--dark-100: var(--ui-color-border);
+  --pf-v5-global--BorderColor--light-100: var(--ui-color-border);
+  --pf-v5-global--BorderColor--200: var(--ui-color-border);
+  --pf-v5-global--BorderColor--300: var(--ui-color-border);
+  --pf-v5-global--BorderColor--400: var(--ui-color-border);
+  --pf-v5-global--primary-color--100: var(--ui-color-primary);
+  --pf-v5-global--primary-color--dark-100: var(--ui-color-primary);
+  --pf-v5-global--primary-color--light-100: var(--ui-color-primary);
+  --pf-v5-global--primary-color--200: var(--ui-color-primary-hover);
+  --pf-v5-global--primary-color--300: var(--ui-color-primary);
+  --pf-v5-global--link--Color: var(--ui-color-primary);
+  --pf-v5-global--link--Color--hover: var(--ui-color-primary-hover);
+  --pf-v5-global--link--Color--dark: var(--ui-color-primary);
+  --pf-v5-global--link--Color--dark--hover: var(--ui-color-primary-hover);
+  --pf-v5-global--link--Color--light: var(--ui-color-primary);
+  --pf-v5-global--link--Color--light--hover: var(--ui-color-primary-hover);
+  --pf-v5-global--danger-color--100: var(--ui-color-danger);
+  --pf-v5-global--active-color--100: var(--ui-color-primary);
+  --pf-v5-global--active-color--300: var(--ui-color-primary);
+  --pf-v5-global--BorderRadius--sm: var(--ui-radius-input);
+  --pf-v5-global--BoxShadow--md: none;
   --keycloak-card-top-color: transparent;
-}
-
-/* Buttons define their colors on the button itself, in light and in dark, so they are set here, as the app's. */
-.pf-v5-c-button {
-  --pf-v5-c-button--BorderRadius: var(--app-radius);
-  --pf-v5-c-button--m-primary--Color: var(--primary-foreground);
-  --pf-v5-c-button--m-primary--hover--Color: var(--primary-foreground);
-  --pf-v5-c-button--m-primary--focus--Color: var(--primary-foreground);
-  --pf-v5-c-button--m-primary--active--Color: var(--primary-foreground);
-  --pf-v5-c-button--m-primary--BackgroundColor: var(--primary);
-  --pf-v5-c-button--m-primary--hover--BackgroundColor: color-mix(in oklab, var(--primary) 90%, var(--background));
-  --pf-v5-c-button--m-primary--focus--BackgroundColor: color-mix(in oklab, var(--primary) 90%, var(--background));
-  --pf-v5-c-button--m-primary--active--BackgroundColor: color-mix(in oklab, var(--primary) 80%, var(--background));
-  --pf-v5-c-button--m-secondary--Color: var(--foreground);
-  --pf-v5-c-button--m-secondary--hover--Color: var(--foreground);
-  --pf-v5-c-button--m-secondary--BorderColor: var(--border);
-  --pf-v5-c-button--m-secondary--hover--BorderColor: var(--border);
-  --pf-v5-c-button--m-secondary--hover--BackgroundColor: color-mix(in oklab, var(--foreground) 5%, transparent);
 }
 
 .login-pf body,
@@ -106,13 +82,13 @@
   flex-direction: column;
   height: auto;
   min-height: 100vh;
-  background: var(--app-page-background);
-  color: var(--foreground);
-  font-family: var(--pf-v5-global--FontFamily--text);
+  background: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  font-family: var(--app-font);
 }
 
-/* The card's column: centered, with the app's 16 px gutter on a phone, so the card never meets the screen's edge. It
-   grows with the card rather than shrinking below it, so the footer stays under the card on a tall page. */
+/* The card's column: centered, with a gutter on a phone, so the card never meets the screen's edge. It grows with the
+   card rather than shrinking below it, so the footer stays under the card on a tall page. */
 .pf-v5-c-login {
   display: block;
   flex: 1 0 auto;
@@ -123,23 +99,17 @@
 .pf-v5-c-login__container {
   display: block;
   width: 100%;
-  max-width: 28rem;
+  max-width: 26rem;
   margin: 0 auto;
   padding: 0;
 }
 
-@media (min-width: 768px) {
-  .pf-v5-c-login {
-    padding: 3rem 2rem;
-  }
-}
-
 .pf-v5-c-login__main {
   margin: 0;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--app-card-radius);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-surface);
+  background: var(--ui-color-surface);
+  box-shadow: none;
 }
 
 .pf-v5-c-login__main-header {
@@ -149,7 +119,7 @@
 }
 
 .pf-v5-c-login__main-body {
-  padding: 1rem 1.5rem 1.5rem;
+  padding: 1.25rem 1.5rem 1.5rem;
 }
 
 /* The card's footer would add its own padding to the card's, out of line with the fields. */
@@ -160,74 +130,195 @@
 .pf-v5-c-login__main-footer-band {
   margin: 1.5rem 0 0;
   padding: 1.25rem 0 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--ui-color-border);
+  background: none;
   text-align: center;
+}
+
+#kc-page-title {
+  color: var(--ui-color-text);
+  font-family: var(--app-font);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
 .pf-v5-c-login__main-body .subtitle {
   margin-bottom: 0.75rem;
-  color: var(--muted-foreground);
+  color: var(--ui-color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.pf-v5-c-form__group-label {
+  padding-block-end: 0.375rem !important;
+}
+
+#kc-totp-secret-qr-code {
+  box-shadow: none;
+}
+
+.pf-v5-c-form__label-text {
   font-size: 0.875rem;
+  font-weight: 500;
 }
 
-.pf-v5-c-button.pf-m-control {
-  --pf-v5-c-button--m-control--BackgroundColor: var(--app-field-background);
-  --pf-v5-c-button--m-control--Color: var(--muted-foreground);
-  --pf-v5-c-button--m-control--hover--Color: var(--foreground);
-  --pf-v5-c-button--m-control--hover--BackgroundColor: color-mix(in oklab, var(--foreground) 5%, var(--background));
-  --pf-v5-c-button--m-control--focus--BackgroundColor: color-mix(in oklab, var(--foreground) 5%, var(--background));
-  --pf-v5-c-button--m-control--active--BackgroundColor: color-mix(in oklab, var(--foreground) 10%, var(--background));
-  --pf-v5-c-button--m-control--active--after--BorderBottomColor: var(--border);
-  --pf-v5-c-button--m-control--BorderRadius: 0 var(--app-radius) var(--app-radius) 0;
-  --pf-v5-c-button--m-control--after--BorderTopColor: var(--border);
-  --pf-v5-c-button--m-control--after--BorderRightColor: var(--border);
-  --pf-v5-c-button--m-control--after--BorderBottomColor: var(--border);
-  --pf-v5-c-button--m-control--after--BorderLeftColor: var(--border);
-  --pf-v5-c-button--m-control--hover--after--BorderBottomColor: var(--border);
-  --pf-v5-c-button--m-control--focus--after--BorderBottomColor: var(--ring);
-  border-radius: 0 var(--app-radius) var(--app-radius) 0;
+.pf-v5-c-form__label-required,
+.pf-v5-c-helper-text__item.pf-m-error .pf-v5-c-helper-text__item-text,
+.pf-v5-c-helper-text__item.pf-m-error .pf-v5-c-helper-text__item-icon {
+  color: var(--ui-color-danger);
 }
 
-.pf-v5-c-button.pf-m-control::after {
-  border-radius: 0 var(--app-radius) var(--app-radius) 0;
+.pf-v5-c-helper-text__item-text {
+  font-size: 0.8125rem;
 }
 
-.pf-v5-c-input-group .pf-v5-c-form-control,
-.pf-v5-c-input-group .pf-v5-c-form-control::before,
-.pf-v5-c-input-group .pf-v5-c-form-control::after {
-  border-radius: var(--app-radius) 0 0 var(--app-radius);
-}
-
-.pf-v5-c-check__label {
-  font-size: 0.875rem;
-}
-
-#kc-page-title {
-  font-family: var(--app-heading-font);
-  font-size: 1.5rem;
-  font-weight: 600;
-}
-
-/* Fields: a hairline border all round and the app's ring on focus, instead of PatternFly's underline. */
+/* Fields: a border all round, and an outline on focus, instead of PatternFly's underline. */
 .pf-v5-c-form-control {
-  --pf-v5-c-form-control--BackgroundColor: var(--app-field-background);
-  --pf-v5-c-form-control--before--BorderTopColor: var(--border);
-  --pf-v5-c-form-control--before--BorderRightColor: var(--border);
-  --pf-v5-c-form-control--before--BorderLeftColor: var(--border);
-  --pf-v5-c-form-control--before--BorderBottomColor: var(--border);
-  --pf-v5-c-form-control--after--BorderBottomColor: var(--border);
-  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--border);
-  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--border);
-  border-radius: var(--app-radius);
+  --pf-v5-c-form-control--BackgroundColor: var(--ui-color-surface);
+  --pf-v5-c-form-control--Color: var(--ui-color-text);
+
+  box-sizing: border-box;
+  min-height: var(--ui-control-height);
+  border: 1px solid var(--ui-color-control-border);
+  border-radius: var(--ui-radius-input);
 }
 
 .pf-v5-c-form-control::before,
 .pf-v5-c-form-control::after {
-  border-radius: var(--app-radius);
+  display: none;
+}
+
+.pf-v5-c-form-control > :is(input, select, textarea) {
+  padding: 0.4375rem 0.75rem;
+  border-radius: inherit;
+  outline: 0;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* What the browser fills in by itself keeps the look of a field. */
+.pf-v5-c-form-control > input:autofill {
+  box-shadow: inset 0 0 0 10rem var(--ui-color-surface);
+  -webkit-text-fill-color: var(--ui-color-text);
 }
 
 .pf-v5-c-form-control:focus-within {
-  box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 40%, transparent);
+  z-index: 1;
+  outline: 2px solid var(--ui-color-primary);
+  outline-offset: 1px;
+}
+
+.pf-v5-c-form-control.pf-m-readonly {
+  --pf-v5-c-form-control--BackgroundColor: var(--ui-color-surface-muted);
+
+  border-color: var(--ui-color-border);
+}
+
+.pf-v5-c-form-control.pf-m-error,
+.pf-v5-c-form-control:has([aria-invalid="true"]) {
+  border-color: var(--ui-color-danger);
+  box-shadow: inset 0 0 0 1px var(--ui-color-danger);
+}
+
+/* The button at the end of a field stands in it: the border goes round both. */
+.pf-v5-c-input-group {
+  position: relative;
+}
+
+.pf-v5-c-input-group__item {
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+/* Whose password is asked for stands apart from the field on a phone too. */
+.pf-v5-c-login__main-body > .pf-v5-c-form {
+  margin-block-end: 1rem !important;
+}
+
+.pf-v5-c-input-group .pf-v5-c-form-control > input {
+  padding-inline-end: 3rem;
+}
+
+.pf-v5-c-input-group__item:has(> .pf-v5-c-button) {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.pf-v5-c-button.pf-m-control {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0.25rem;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ui-color-text-muted);
+}
+
+.pf-v5-c-button.pf-m-control::after {
+  display: none;
+}
+
+.pf-v5-c-button.pf-m-control:hover {
+  background-color: var(--ui-color-surface-muted);
+  color: var(--ui-color-text);
+}
+
+/* Buttons: the filled one, and the outlined one beside it. */
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary, .pf-m-link, .pf-m-danger) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--ui-control-height);
+  padding: 0.5rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-button);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background-color var(--ui-duration);
+}
+
+.pf-v5-c-button::after {
+  display: none;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  background-color: var(--ui-color-primary);
+  color: var(--ui-color-on-primary);
+}
+
+.pf-v5-c-button.pf-m-primary:hover {
+  background-color: var(--ui-color-primary-hover);
+}
+
+.pf-v5-c-button:is(.pf-m-secondary, .pf-m-tertiary) {
+  border-color: var(--ui-color-control-border);
+  background-color: transparent;
+  color: var(--ui-color-primary);
+}
+
+.pf-v5-c-button:is(.pf-m-secondary, .pf-m-tertiary, .pf-m-link):hover {
+  background-color: var(--ui-color-primary-soft);
+  color: var(--ui-color-on-primary-soft);
+}
+
+:is(.pf-v5-c-button, .pf-v5-c-login__main a, .kc-app-footer a, .kc-app-bar a):focus-visible {
+  border-radius: var(--ui-radius-small);
+  outline: 2px solid var(--ui-color-primary);
+  outline-offset: 2px;
+}
+
+.pf-v5-c-button:focus-visible {
+  border-radius: var(--ui-radius-button);
 }
 
 .pf-v5-c-login__main a:not(.pf-v5-c-button) {
@@ -235,51 +326,141 @@
   text-underline-offset: 2px;
 }
 
+/* The checkbox and the radio of the library. */
+.pf-v5-c-check__input,
+.pf-v5-c-radio__input {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border: 2px solid var(--ui-color-control-border);
+  border-radius: var(--ui-radius-input);
+  background-color: var(--ui-color-surface);
+  cursor: pointer;
+  appearance: none;
+}
+
+.pf-v5-c-radio__input {
+  border-radius: 50%;
+}
+
+.pf-v5-c-check__input:checked,
+.pf-v5-c-radio__input:checked {
+  border-color: var(--ui-color-primary);
+  background-color: var(--ui-color-primary);
+}
+
+.pf-v5-c-check__input:checked::before {
+  width: 0.75rem;
+  height: 0.75rem;
+  background-color: var(--ui-color-on-primary);
+  clip-path: polygon(14% 47%, 0 62%, 38% 98%, 100% 22%, 85% 9%, 37% 69%);
+  content: "";
+}
+
+.pf-v5-c-radio__input:checked::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--ui-color-on-primary);
+  content: "";
+}
+
+.pf-v5-c-check__input:focus-visible,
+.pf-v5-c-radio__input:focus-visible {
+  outline: 2px solid var(--ui-color-primary);
+  outline-offset: 2px;
+}
+
+.pf-v5-c-check,
+.pf-v5-c-radio {
+  align-items: center;
+}
+
+.pf-v5-c-check__label,
+.pf-v5-c-radio__label {
+  font-size: 0.875rem;
+}
+
+/* Messages: a soft background in the color of what they say. */
+.pf-v5-c-alert {
+  --_color: var(--ui-color-primary);
+
+  margin-block-end: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--_color) 30%, transparent);
+  border-radius: var(--ui-radius-surface);
+  background-color: color-mix(in srgb, var(--_color) 14%, var(--ui-color-surface));
+  box-shadow: none;
+}
+
+.pf-v5-c-alert.pf-m-success {
+  --_color: var(--ui-color-success);
+}
+
+.pf-v5-c-alert.pf-m-warning {
+  --_color: var(--ui-color-warning);
+}
+
+.pf-v5-c-alert.pf-m-danger {
+  --_color: var(--ui-color-danger);
+}
+
+.pf-v5-c-alert__icon {
+  color: var(--_color);
+}
+
+.pf-v5-c-alert__title {
+  color: var(--ui-color-text);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* The top bar and its menus. */
 .kc-app-bar {
   position: sticky;
-  top: 0;
   z-index: 40;
-  height: 4rem;
-  border-bottom: 1px solid var(--app-bar-border);
-  background: var(--app-bar-background);
+  top: 0;
+  height: 3.5rem;
+  border-bottom: 1px solid var(--ui-color-border);
+  background: var(--ui-color-surface);
 }
 
 .kc-app-bar__inner {
   display: flex;
-  height: 100%;
+  gap: 0.5rem;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
-  padding: 0 0.75rem;
+  height: 100%;
+  padding: 0 1rem;
 }
 
-.kc-app-bar__brand {
+.kc-app-bar__brand,
+.kc-app-bar__brand:hover {
   display: flex;
+  gap: 0.5rem;
   align-items: center;
-  color: var(--app-bar-foreground);
-  font-family: var(--app-brand-font);
-  font-size: var(--app-brand-size);
-  font-weight: var(--app-brand-weight);
-  line-height: 1.75rem;
+  color: var(--ui-color-text);
+  font-size: 1.125rem;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.kc-app-bar__brand:hover {
-  color: var(--app-bar-foreground);
-  text-decoration: none;
-}
-
 .kc-app-bar__logo {
   display: block;
-  width: var(--app-logo-width);
-  height: auto;
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .kc-app-bar__menus {
   display: flex;
-  align-items: center;
   gap: 0.25rem;
+  align-items: center;
 }
 
 .kc-app-menu {
@@ -287,15 +468,12 @@
 }
 
 .kc-app-menu__trigger {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.5rem;
-  border-radius: var(--app-radius);
-  color: var(--app-bar-foreground);
-  font-size: 0.875rem;
-  font-weight: 500;
-  line-height: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--ui-color-text-muted);
   list-style: none;
   cursor: pointer;
 }
@@ -304,68 +482,77 @@
   display: none;
 }
 
-.kc-app-menu__trigger:hover {
-  background: color-mix(in oklab, var(--app-bar-foreground) 8%, transparent);
+.kc-app-menu__trigger:hover,
+.kc-app-menu[open] .kc-app-menu__trigger {
+  background-color: var(--ui-color-surface-muted);
+  color: var(--ui-color-text);
 }
 
-.kc-app-menu__trigger:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+.kc-app-menu__trigger:focus-visible,
+.kc-app-menu__item:focus-visible {
+  outline: 2px solid var(--ui-color-primary);
 }
 
-.kc-app-menu__code {
-  text-transform: uppercase;
+.kc-app-menu__item:focus-visible {
+  outline-offset: -2px;
 }
 
 .kc-app-menu__panel {
   position: absolute;
-  right: 0;
   z-index: 50;
+  right: 0;
   display: flex;
-  min-width: 11rem;
   flex-direction: column;
-  margin-top: 0.5rem;
+  box-sizing: border-box;
+  min-width: 12rem;
+  margin-top: 0.25rem;
   padding: 0.25rem;
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  background: var(--popover);
-  color: var(--popover-foreground);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-surface);
+  background: var(--ui-color-surface);
+  box-shadow: var(--ui-shadow-raised);
 }
 
-.kc-app-menu__item {
+.kc-app-menu__item,
+.kc-app-menu__item:hover {
   display: flex;
-  width: 100%;
+  gap: 0.625rem;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.75rem;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
   border: 0;
-  border-radius: var(--app-radius);
+  border-radius: var(--ui-radius-small);
   background: none;
-  color: inherit;
+  color: var(--ui-color-text);
   font: inherit;
   font-size: 0.875rem;
-  line-height: 1.25rem;
-  text-align: left;
+  text-align: start;
   text-decoration: none;
   cursor: pointer;
 }
 
 .kc-app-menu__item:hover {
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  color: inherit;
-  text-decoration: none;
+  background-color: var(--ui-color-surface-muted);
 }
 
-.kc-app-menu__item--active {
-  background: color-mix(in oklab, var(--foreground) 5%, transparent);
-  font-weight: 500;
+.kc-app-menu__item--active::after {
+  margin-inline-start: auto;
+  color: var(--ui-color-primary);
+  font-weight: 600;
+  content: "✓" / "";
 }
 
 .kc-app-icon {
-  width: 1rem;
-  height: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
   flex-shrink: 0;
+}
+
+.kc-app-menu__item .kc-app-icon {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .kc-app-icon--system,
@@ -381,43 +568,33 @@
 }
 
 @media (min-width: 768px) {
-  .kc-app-bar__inner {
-    padding: 0 1rem;
+  .pf-v5-c-login {
+    padding: 3rem 2rem;
   }
-
-  .kc-app-menu__trigger {
-    gap: 0.5rem;
-    padding: 0.5rem 0.75rem;
-  }
-}
-
-.kc-app-footer {
-  border-top: 1px solid var(--app-footer-border);
-  background: var(--app-footer-background);
 }
 
 .kc-app-footer__links {
   display: flex;
-  max-width: 64rem;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 auto;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  justify-content: center;
   padding: 1rem;
-  color: var(--app-footer-foreground);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  text-align: center;
+  font-size: 0.8125rem;
 }
 
 .kc-app-footer__links a {
-  color: var(--app-footer-foreground);
+  color: var(--ui-color-text-muted);
   text-decoration: none;
 }
 
 .kc-app-footer__links a:hover {
-  color: var(--app-footer-foreground);
   text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-v5-c-button {
+    --ui-duration: 0s;
+  }
 }
 
 /* PatternFly takes the markers and spacing off lists, which the terms need back. */
