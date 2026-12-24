@@ -104,13 +104,17 @@ services:
     profiles: [app]
     build:
       context: frontend
+      secrets: [npmrc]
     depends_on:
       - backend
     environment:
-      NUXT_BACKEND_INTERNAL_URL: http://backend:8080
-      NUXT_PUBLIC_CSRF_COOKIE: XSRF-TOKEN
+      BACKEND_INTERNAL_URL: http://backend:8080
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:4200:8080"
+
+secrets:
+  npmrc:
+    file: ${HOME}/.npmrc
 
 volumes:
   mysql-data:

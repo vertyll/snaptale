@@ -1,0 +1,93 @@
+<h1 class="unseen">{{ (followed() ? 'nav.followed' : 'nav.forYou') | translate }}</h1>
+<div class="videos">
+  <div
+    uiPullToRefresh
+    class="scroller"
+    [refreshing]="posts().refreshing()"
+    [refreshingLabel]="'feed.refreshing' | translate"
+    (refresh)="refresh()"
+    (scroll)="follow()"
+    #scroller
+  >
+    @for (post of posts().items(); track post.id) {
+      <app-feed-post
+        [post]="post"
+        [active]="$index === index()"
+        [near]="isNear($index)"
+        [commentsOpen]="commentsOpen()"
+        (changed)="replace($event)"
+        (comments)="toggleComments()"
+      />
+    }
+    @if (posts().empty()) {
+      <div class="empty">
+        @if (followed()) {
+          <ui-empty-state [heading]="'feed.followedEmpty' | translate">
+            <p>{{ 'feed.followedEmptyDetail' | translate }}</p>
+          </ui-empty-state>
+          @for (person of people.suggested(); track person.id) {
+            <app-person-row [person]="person" />
+          }
+        } @else {
+          <ui-empty-state [heading]="'feed.empty' | translate" />
+        }
+      </div>
+    }
+    @if (posts().loading() && !posts().items().length) {
+      <div class="waiting"><ui-skeleton shape="block" /></div>
+    }
+    <app-more [list]="posts()" />
+  </div>
+  @if (login() === 'failed') {
+    <ui-alert tone="danger" role="alert">{{ 'auth.loginFailed' | translate }}</ui-alert>
+  }
+  @if (posts().items().length) {
+    <div class="turn">
+      <button
+        type="button"
+        [disabled]="posts().refreshing()"
+        [attr.aria-label]="'feed.refresh' | translate"
+        [uiTooltip]="'feed.refresh' | translate"
+        (click)="refresh()"
+      >
+        <ng-icon name="heroArrowPath" size="20" />
+      </button>
+      <button
+        type="button"
+        [disabled]="index() === 0"
+        [attr.aria-label]="'feed.previous' | translate"
+        (click)="goTo(index() - 1)"
+      >
+        <ng-icon name="heroChevronUp" size="20" />
+      </button>
+      <button
+        type="button"
+        [disabled]="index() >= posts().items().length - 1"
+        [attr.aria-label]="'feed.next' | translate"
+        (click)="goTo(index() + 1)"
+      >
+        <ng-icon name="heroChevronDown" size="20" />
+      </button>
+    </div>
+  }
+</div>
+@if (commentsOpen() && current(); as post) {
+  <aside [attr.aria-label]="'post.comments' | translate">
+    <header>
+      <h2>
+        {{ 'post.comments' | translate }} <span>{{ post.commentCount }}</span>
+      </h2>
+      <button
+        uiButton
+        iconOnly
+        type="button"
+        appearance="text"
+        [attr.aria-label]="'common.close' | translate"
+        (click)="toggleComments()"
+      >
+        <ng-icon name="heroXMark" size="20" />
+      </button>
+    </header>
+    <app-comments [post]="post" (changed)="replace($event)" />
+  </aside>
+}

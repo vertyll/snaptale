@@ -1,0 +1,41 @@
+:host {
+  flex: none;
+}
+
+ng-icon {
+  display: var(--follow-icon, inline-block);
+}
+
+/* Both texts take the same place, so the button keeps its width. */
+.texts {
+  display: grid;
+}
+
+.texts > span {
+  grid-area: 1 / 1;
+}
+
+.away {
+  visibility: hidden;
+}
+
+.pressed ng-icon {
+  animation: pop 0.35s ease-out;
+}
+
+@keyframes pop {
+  0% {
+    scale: 0.3;
+    rotate: -45deg;
+  }
+
+  60% {
+    scale: 1.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressed ng-icon {
+    animation: none;
+  }
+}

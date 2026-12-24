@@ -1,0 +1,131 @@
+<a class="skip" href="#content" (click)="$event.preventDefault(); content.focus()">
+  {{ 'nav.skipToContent' | translate }}
+</a>
+<div class="app">
+  <nav
+    uiSideBar
+    [attr.aria-label]="'nav.side' | translate"
+    [collapseLabel]="'nav.collapse' | translate"
+    [expandLabel]="'nav.expand' | translate"
+    [resizeLabel]="'nav.resize' | translate"
+    [(collapsed)]="collapsed"
+    [(width)]="width"
+  >
+    <a uiSideBarHead routerLink="/" [attr.aria-label]="'nav.home' | translate"
+      ><img src="favicon.svg" alt="" width="28" height="28" />SnapTale</a
+    >
+    @for (place of places; track place.path) {
+      <a
+        uiSideBarItem
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        [routerLink]="place.path"
+        [routerLinkActiveOptions]="{ exact: place.path === '/' }"
+        [label]="place.label | translate"
+      >
+        <ng-icon size="20" [name]="place.icon" />
+      </a>
+    }
+    @if (session.me(); as me) {
+      <a
+        uiSideBarItem
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        [routerLink]="['/profile', me.id]"
+        [label]="'nav.profile' | translate"
+      >
+        <ng-icon size="20" name="heroUser" />
+      </a>
+    }
+    <ng-template let-person #link>
+      <a uiSideBarItem [routerLink]="['/profile', person.id]" [label]="person.name">
+        <ui-avatar decorative [name]="person.name" [src]="person.avatarUrl ?? undefined" />
+      </a>
+    </ng-template>
+    @if (people.followed(); as followed) {
+      @if (followed.items().length) {
+        <hr uiDivider />
+        @if (!collapsed()) {
+          <h2 uiText size="caption" tone="muted">{{ 'nav.followed' | translate }}</h2>
+        }
+        @for (person of followed.items(); track person.id) {
+          <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: person }" />
+        }
+        @if (followed.hasMore() && !collapsed()) {
+          <button
+            uiButton
+            iconOnly
+            type="button"
+            appearance="text"
+            [loading]="followed.loading()"
+            [attr.aria-label]="'common.more' | translate"
+            [uiTooltip]="'common.more' | translate"
+            (click)="followed.loadMore()"
+          >
+            <ng-icon name="heroChevronDown" size="18" />
+          </button>
+        }
+      } @else if (followed.hasMore()) {
+        <app-more [list]="followed" />
+      }
+    }
+    @if (people.suggested().length) {
+      <hr uiDivider />
+      @if (!collapsed()) {
+        <h2 uiText size="caption" tone="muted">{{ 'nav.suggested' | translate }}</h2>
+      }
+      @for (person of people.suggested(); track person.id) {
+        <ng-container [ngTemplateOutlet]="link" [ngTemplateOutletContext]="{ $implicit: person }" />
+      }
+    }
+    @if (!collapsed()) {
+      <p class="legal" uiText size="caption" tone="muted">
+        <a uiLink underline="hover" routerLink="/terms">{{ 'legal.terms.title' | translate }}</a>
+        <a uiLink underline="hover" routerLink="/privacy">{{ 'legal.privacy.title' | translate }}</a>
+        <span>© {{ year }} SnapTale</span>
+      </p>
+    }
+  </nav>
+  <div class="rest" [class.full]="full()">
+    <header uiTopBar>
+      <a class="home" routerLink="/" [attr.aria-label]="'nav.home' | translate"
+        ><img src="favicon.svg" alt="" width="28" height="28" />SnapTale</a
+      >
+      <app-legal-menu uiTopBarEnd class="narrow" />
+      <app-theme-menu uiTopBarEnd />
+      <app-language-menu uiTopBarEnd />
+      @if (session.signedIn()) {
+        <app-account-menu uiTopBarEnd />
+      } @else {
+        <button uiButton uiTopBarEnd class="wide" size="small" type="button" (click)="session.signIn()">
+          {{ 'nav.signIn' | translate }}
+        </button>
+      }
+    </header>
+    <main #content id="content" tabindex="-1">
+      <router-outlet (activate)="full.set(outlet.activatedRouteData['full'] === true)" #outlet="outlet" />
+    </main>
+    <nav uiTabBar [attr.aria-label]="'nav.side' | translate">
+      @for (place of places; track place.path) {
+        <a
+          uiTabBarItem
+          routerLinkActive
+          ariaCurrentWhenActive="page"
+          [routerLink]="place.path"
+          [routerLinkActiveOptions]="{ exact: place.path === '/' }"
+        >
+          <ng-icon uiTabBarIcon size="20" [name]="place.icon" />{{ place.label | translate }}
+        </a>
+      }
+      @if (session.me(); as me) {
+        <a uiTabBarItem routerLinkActive ariaCurrentWhenActive="page" [routerLink]="['/profile', me.id]">
+          <ng-icon uiTabBarIcon size="20" name="heroUser" />{{ 'nav.profile' | translate }}
+        </a>
+      } @else {
+        <button uiTabBarItem type="button" (click)="session.signIn()">
+          <ng-icon uiTabBarIcon size="20" name="heroUser" />{{ 'nav.signIn' | translate }}
+        </button>
+      }
+    </nav>
+  </div>
+</div>

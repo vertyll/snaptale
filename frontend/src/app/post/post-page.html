@@ -1,0 +1,100 @@
+@if (details.hasValue()) {
+  @let post = details.value().post;
+  <div class="stage">
+    <app-player [src]="post.videoUrl" />
+    <button class="round close" type="button" [attr.aria-label]="'common.close' | translate" (click)="close()">
+      <ng-icon name="heroXMark" size="20" />
+    </button>
+    <div class="neighbors">
+      <button
+        class="round"
+        type="button"
+        [disabled]="neighbors().newer === null"
+        [attr.aria-label]="'post.newer' | translate"
+        (click)="goTo(neighbors().newer)"
+      >
+        <ng-icon name="heroChevronUp" size="20" />
+      </button>
+      <button
+        class="round"
+        type="button"
+        [disabled]="neighbors().older === null"
+        [attr.aria-label]="'post.older' | translate"
+        (click)="goTo(neighbors().older)"
+      >
+        <ng-icon name="heroChevronDown" size="20" />
+      </button>
+    </div>
+  </div>
+  <main>
+    <header>
+      <div class="author">
+        <a [routerLink]="['/profile', post.author.id]">
+          <ui-avatar decorative [name]="post.author.name" [src]="post.author.avatarUrl ?? undefined" />
+          <span>
+            <strong>{{ post.author.name | handle }}</strong>
+            <small>{{ post.author.name }} · {{ post.createdAt | uiRelativeTime }}</small>
+          </span>
+        </a>
+        @if (isMine(post)) {
+          <button
+            uiButton
+            iconOnly
+            type="button"
+            appearance="text"
+            tone="danger"
+            [attr.aria-label]="'post.delete' | translate"
+            [uiTooltip]="'post.delete' | translate"
+            (click)="delete(post)"
+          >
+            <ng-icon name="heroTrash" size="20" />
+          </button>
+        } @else {
+          <app-follow-button size="small" [person]="post.author" [followed]="post.authorFollowedByMe" />
+        }
+      </div>
+      <h1>{{ post.text }}</h1>
+      <div class="actions">
+        <button
+          uiButton
+          type="button"
+          size="small"
+          appearance="outlined"
+          [class.liked]="post.likedByMe"
+          [attr.aria-pressed]="post.likedByMe"
+          [attr.aria-label]="('post.like' | translate) + ' ' + (post.likeCount | uiCompact)"
+          (click)="toggleLike(post)"
+        >
+          <ng-icon size="18" [name]="post.likedByMe ? 'heroHeartSolid' : 'heroHeart'" />{{ post.likeCount | uiCompact }}
+        </button>
+        <button
+          uiButton
+          iconOnly
+          type="button"
+          size="small"
+          appearance="outlined"
+          [attr.aria-label]="'post.share' | translate"
+          [uiTooltip]="'post.share' | translate"
+          (click)="share.page('/post/' + post.id, post.text)"
+        >
+          <ng-icon size="18" name="heroShare" />
+        </button>
+      </div>
+      <h2>
+        {{ 'post.comments' | translate }} <span>{{ post.commentCount }}</span>
+      </h2>
+    </header>
+    <app-comments [post]="post" (changed)="show($event)" />
+  </main>
+} @else if (details.error()) {
+  <main class="alone">
+    <app-load-failure missingHeading="post.notFound" [error]="details.error()" (retry)="details.reload()" />
+  </main>
+} @else {
+  <div class="stage"></div>
+  <main>
+    <header>
+      <div role="status" [attr.aria-label]="'common.loading' | translate"><app-people-skeleton /></div>
+    </header>
+  </main>
+}

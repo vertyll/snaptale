@@ -25,14 +25,16 @@ on:
         required: false
         type: string
         default: ""
+      npm-packages:
+        description: Lets the build read private packages, which the caller grants with `packages: read`
+        required: false
+        type: boolean
+        default: false
     secrets:
       ZOT_USERNAME:
         required: false
       ZOT_PASSWORD:
         required: false
-
-permissions:
-  contents: read
 
 env:
   REGISTRY: zot.vertyll.dev
@@ -76,6 +78,8 @@ jobs:
           platforms: linux/arm64
           push: ${{ github.ref_type == 'tag' }}
           build-args: ${{ inputs.build-args }}
+          secrets: |
+            ${{ inputs.npm-packages && format('npmrc=//npm.pkg.github.com/:_authToken={0}', secrets.GITHUB_TOKEN) || '' }}
           tags: |
             ${{ env.REGISTRY }}/${{ inputs.image-name }}:${{ steps.vars.outputs.version }}
             ${{ env.REGISTRY }}/${{ inputs.image-name }}:latest

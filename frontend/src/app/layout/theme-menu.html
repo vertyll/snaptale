@@ -1,0 +1,18 @@
+<button
+  uiTopBarAction
+  type="button"
+  [attr.aria-label]="'theme.label' | translate"
+  [uiTooltip]="'theme.label' | translate"
+  [uiMenuTrigger]="themes"
+>
+  <ng-icon size="20" [name]="icons[theme.scheme()]" />
+</button>
+<ng-template #themes>
+  <ui-menu>
+    @for (scheme of schemes; track scheme) {
+      <button uiMenuItem type="button" [checked]="scheme === theme.scheme()" (activated)="theme.scheme.set(scheme)">
+        <ng-icon uiMenuIcon size="18" [name]="icons[scheme]" />{{ 'theme.' + scheme | translate }}
+      </button>
+    }
+  </ui-menu>
+</ng-template>

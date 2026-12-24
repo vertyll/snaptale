@@ -1,0 +1,17 @@
+.people {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-height: 12rem;
+}
+
+/* What says that there is nobody stands in the middle of the dialog. */
+.none {
+  align-content: center;
+}
+
+p {
+  margin: 0;
+  color: var(--ui-color-text-muted);
+  text-align: center;
+}

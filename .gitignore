@@ -17,9 +17,6 @@ replay_pid*.log
 .env.*
 !.env.example
 
-### Front-end development env file (no secrets) ###
-!frontend/.env.development
-
 ### SonarQube ###
 .scannerwork/
 .sonar/

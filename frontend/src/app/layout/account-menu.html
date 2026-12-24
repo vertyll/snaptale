@@ -1,0 +1,25 @@
+@if (me(); as me) {
+  <button uiTopBarAction type="button" [attr.aria-label]="'nav.accountMenu' | translate" [uiMenuTrigger]="menu">
+    <ui-avatar [name]="me.name" [src]="me.avatarUrl ?? undefined" />
+  </button>
+  <ng-template #menu>
+    <ui-menu>
+      <a uiMenuItem [routerLink]="['/profile', me.id]">
+        <ng-icon uiMenuIcon name="heroUserCircle" size="18" />{{ 'nav.profile' | translate }}
+      </a>
+      <button uiMenuItem type="button" (activated)="account.changePassword()">
+        <ng-icon uiMenuIcon name="heroLockClosed" size="18" />{{ 'nav.password' | translate }}
+      </button>
+      @if (secondFactor(); as factor) {
+        <button uiMenuItem type="button" (activated)="account.toggleSecondFactor(factor)">
+          <ng-icon uiMenuIcon size="18" [name]="factor.enabled ? 'heroShieldExclamation' : 'heroShieldCheck'" />{{
+            (factor.enabled ? 'nav.twoFactorOff' : 'nav.twoFactorOn') | translate
+          }}
+        </button>
+      }
+      <button uiMenuItem type="button" (activated)="signOut()">
+        <ng-icon uiMenuIcon name="heroArrowRightOnRectangle" size="18" />{{ 'nav.logout' | translate }}
+      </button>
+    </ui-menu>
+  </ng-template>
+}

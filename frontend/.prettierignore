@@ -1,6 +1,7 @@
-.nuxt
-.output
+.angular
+coverage
+dist
 node_modules
-package-lock.json
+pnpm-lock.yaml
 # Markdown is formatted by markright, from the root of the repository.
 *.md

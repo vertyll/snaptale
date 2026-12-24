@@ -1,0 +1,25 @@
+:host {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+p {
+  color: var(--ui-color-text-muted);
+}
+
+section {
+  display: grid;
+  gap: 1rem;
+}
+
+section > button {
+  justify-self: start;
+}

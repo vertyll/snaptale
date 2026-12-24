@@ -1,0 +1,10 @@
+<a [routerLink]="['/profile', person().id]">
+  <ui-avatar decorative [name]="person().name" [src]="person().avatarUrl ?? undefined" />
+  <span>
+    <strong>{{ person().name }}</strong>
+    <small>{{ person().name | handle }}</small>
+  </span>
+</a>
+@if (!isMe()) {
+  <app-follow-button size="small" [person]="person()" [followed]="followed()" />
+}

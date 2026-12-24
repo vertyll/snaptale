@@ -1,0 +1,81 @@
+@if (profile.hasValue()) {
+  @let person = profile.value();
+  <header>
+    @if (person.user.avatarUrl; as url) {
+      <button
+        class="picture"
+        type="button"
+        [attr.aria-label]="'profile.showPicture' | translate"
+        (click)="showPicture({ name: person.user.name, url })"
+      >
+        <ui-avatar decorative [name]="person.user.name" [src]="url" />
+      </button>
+    } @else {
+      <ui-avatar decorative [name]="person.user.name" />
+    }
+    <div class="who">
+      <h1 uiHeading size="large">{{ person.user.name | handle }}</h1>
+      <p class="name">{{ person.user.name }}</p>
+    </div>
+    <div class="actions">
+      @if (isMe()) {
+        <button uiButton type="button" (click)="edit()">
+          <ng-icon name="heroPencil" size="18" />{{ 'profile.edit' | translate }}
+        </button>
+      } @else {
+        <app-follow-button [person]="person.user" [followed]="person.followedByMe" />
+      }
+      <button
+        uiButton
+        iconOnly
+        type="button"
+        appearance="outlined"
+        [attr.aria-label]="'post.share' | translate"
+        [uiTooltip]="'post.share' | translate"
+        (click)="share.page('/profile/' + person.user.id, person.user.name)"
+      >
+        <ng-icon name="heroShare" size="20" />
+      </button>
+    </div>
+    <ul>
+      @for (item of countsOf(person); track item.key) {
+        <li>
+          @if (item.which; as which) {
+            <button type="button" (click)="showPeople(which)">
+              <strong>{{ item.count | uiCompact }}</strong> {{ item.key | translate: { count: item.count } }}
+            </button>
+          } @else {
+            <strong>{{ item.count | uiCompact }}</strong> {{ item.key | translate: { count: item.count } }}
+          }
+        </li>
+      }
+    </ul>
+    @if (person.user.bio) {
+      <p class="bio">{{ person.user.bio }}</p>
+    }
+  </header>
+  @if (liked(); as liked) {
+    <ui-tabs [label]="'profile.videos' | translate">
+      <ui-tab value="own" [label]="'profile.videos' | translate">
+        <app-post-grid emptyHeading="profile.noVideos" [posts]="posts()" />
+      </ui-tab>
+      <ui-tab value="liked" [label]="'profile.liked' | translate">
+        <app-post-grid captioned emptyHeading="profile.noLiked" [posts]="liked" />
+      </ui-tab>
+    </ui-tabs>
+  } @else {
+    <section>
+      <h2 uiHeading size="medium">{{ 'profile.videos' | translate }}</h2>
+      <app-post-grid emptyHeading="profile.noVideos" [posts]="posts()" />
+    </section>
+  }
+} @else if (profile.error()) {
+  <app-load-failure missingHeading="profile.notFound" [error]="profile.error()" (retry)="profile.reload()" />
+} @else {
+  <div role="status" [attr.aria-label]="'common.loading' | translate">
+    <header>
+      <ui-skeleton shape="circle" />
+      <div class="who"><ui-skeleton /></div>
+    </header>
+  </div>
+}

@@ -1,0 +1,38 @@
+:host {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 56rem;
+  margin-inline: auto;
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+/* The shape of a phone's screen, as in the feed. */
+video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 1rem;
+  background-color: #000;
+}
+
+form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (width < 48rem) {
+  .parts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  video {
+    max-height: 50dvh;
+  }
+}

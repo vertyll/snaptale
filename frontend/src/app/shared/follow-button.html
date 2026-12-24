@@ -1,0 +1,18 @@
+<button
+  uiButton
+  type="button"
+  [size]="size()"
+  [class.pressed]="pressed()"
+  [appearance]="follows() ? 'outlined' : 'filled'"
+  (click)="toggle()"
+>
+  @if (follows()) {
+    <ng-icon name="heroCheck" [size]="size() === 'small' ? '16' : '18'" />
+  } @else {
+    <ng-icon name="heroUserPlus" [size]="size() === 'small' ? '16' : '18'" />
+  }
+  <span class="texts">
+    <span [class.away]="follows()">{{ 'profile.follow' | translate }}</span>
+    <span [class.away]="!follows()">{{ 'profile.followed' | translate }}</span>
+  </span>
+</button>

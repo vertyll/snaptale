@@ -1,0 +1,8 @@
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+ui-avatar-picker {
+  justify-self: center;
+}

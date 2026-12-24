@@ -1,0 +1,38 @@
+<h1 uiHeading size="large">{{ 'nav.search' | translate }}</h1>
+<ui-field [label]="'search.label' | translate">
+  <input uiInput type="search" autocomplete="off" maxlength="50" [formControl]="field" />
+</ui-field>
+@if (found(); as found) {
+  <section>
+    <h2 uiHeading size="medium">{{ 'search.people' | translate }}</h2>
+    @for (person of found.people.items(); track person.id) {
+      <app-person-row [person]="person" [followed]="person.followedByMe" />
+    }
+    @if (found.people.empty()) {
+      <p>{{ 'search.noPeople' | translate }}</p>
+    } @else if (found.people.items().length && found.people.hasMore()) {
+      <button
+        uiButton
+        type="button"
+        appearance="text"
+        [loading]="found.people.loading()"
+        (click)="found.people.loadMore()"
+      >
+        {{ 'common.more' | translate }}
+      </button>
+    } @else {
+      <app-more [list]="found.people"><app-people-skeleton /></app-more>
+    }
+  </section>
+  <section>
+    <h2 uiHeading size="medium">{{ 'profile.videos' | translate }}</h2>
+    <app-post-grid captioned emptyHeading="search.noVideos" [posts]="found.posts" />
+  </section>
+} @else if (people.suggested().length) {
+  <section>
+    <h2 uiHeading size="medium">{{ 'nav.suggested' | translate }}</h2>
+    @for (person of people.suggested(); track person.id) {
+      <app-person-row [person]="person" />
+    }
+  </section>
+}

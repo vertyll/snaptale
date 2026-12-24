@@ -1,0 +1,37 @@
+<ui-dialog [heading]="'profile.edit' | translate" [closeLabel]="'common.close' | translate">
+  <form id="profile" [formGroup]="form" (ngSubmit)="save()">
+    <ui-avatar-picker
+      accept="image/png, image/jpeg"
+      [name]="me()?.name ?? ''"
+      [src]="me()?.avatarUrl ?? undefined"
+      [uploadLabel]="'profile.uploadAvatar' | translate"
+      [replaceLabel]="'profile.changeAvatar' | translate"
+      [deleteLabel]="'profile.removeAvatar' | translate"
+      (fileSelected)="changePicture($event)"
+      (deleted)="removePicture()"
+    />
+    @let nameError = refusal.of('name');
+    <ui-field
+      [label]="'profile.name' | translate"
+      [hint]="form.controls.name.value.length + '/' + longestName"
+      [error]="nameError && (nameError.code | translate: nameError.args)"
+    >
+      <input uiInput type="text" autocomplete="nickname" formControlName="name" [maxlength]="longestName" />
+    </ui-field>
+    @let bioError = refusal.of('bio');
+    <ui-field
+      [label]="'profile.bio' | translate"
+      [hint]="form.controls.bio.value.length + '/' + longestBio"
+      [error]="bioError && (bioError.code | translate: bioError.args)"
+    >
+      <textarea uiInput rows="3" formControlName="bio" [maxlength]="longestBio"></textarea>
+    </ui-field>
+    <app-failure [failure]="refusal.failure()" />
+  </form>
+  <button uiButton uiDialogActions type="button" appearance="text" (click)="dialog.close()">
+    {{ 'common.cancel' | translate }}
+  </button>
+  <button uiButton uiDialogActions type="submit" form="profile" [loading]="saving()">
+    {{ 'common.save' | translate }}
+  </button>
+</ui-dialog>

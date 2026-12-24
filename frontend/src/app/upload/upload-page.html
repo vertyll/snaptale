@@ -1,0 +1,55 @@
+<ui-page-header [heading]="'upload.title' | translate">{{ 'upload.subtitle' | translate }}</ui-page-header>
+<div class="parts">
+  <div>
+    @if (address(); as address) {
+      <video autoplay loop playsinline controls [src]="address" [muted]="true"></video>
+    } @else {
+      <ui-file-drop [label]="'upload.choose' | translate" accept="video/mp4" (filesSelected)="take($event)">
+        {{ 'upload.drop' | translate }}<br />MP4 · {{ 'upload.limit' | translate: { max: most } }}
+      </ui-file-drop>
+    }
+  </div>
+  <form [formGroup]="form" (ngSubmit)="publish()">
+    @if (file(); as file) {
+      @let refused = fileError();
+      <ui-file
+        [name]="file.name"
+        [progress]="progress()"
+        [progressLabel]="'upload.uploading' | translate"
+        [error]="refused && (refused.code | translate: refused.args)"
+      >
+        {{ file.size | uiBytes }}
+        <button
+          uiButton
+          iconOnly
+          uiFileAction
+          type="button"
+          appearance="text"
+          [attr.aria-label]="'upload.change' | translate"
+          [uiTooltip]="'upload.change' | translate"
+          [disabled]="progress() !== undefined"
+          (click)="forgetFile()"
+        >
+          <ng-icon name="heroArrowPath" size="20" />
+        </button>
+      </ui-file>
+    } @else if (fileError(); as refused) {
+      <app-failure [failure]="refused" />
+    }
+    @let missing = textError();
+    <ui-field
+      required
+      [label]="'upload.caption' | translate"
+      [hint]="form.controls.text.value.length + '/' + longest"
+      [error]="missing && (missing.code | translate: missing.args)"
+    >
+      <textarea uiInput rows="4" formControlName="text" [maxlength]="longest"></textarea>
+    </ui-field>
+    <ui-form-actions>
+      <button uiButton type="button" appearance="text" [disabled]="progress() !== undefined" (click)="clear()">
+        {{ 'upload.clear' | translate }}
+      </button>
+      <button uiButton type="submit" [loading]="progress() !== undefined">{{ 'common.publish' | translate }}</button>
+    </ui-form-actions>
+  </form>
+</div>

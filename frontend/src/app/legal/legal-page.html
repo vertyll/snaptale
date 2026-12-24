@@ -1,0 +1,19 @@
+<article>
+  <ui-page-header [heading]="key() + '.title' | translate">
+    {{ 'legal.lastModified' | translate }}: {{ key() + '.lastModified' | translate }}
+  </ui-page-header>
+  @for (section of sections(); track section) {
+    <section>
+      <h2 uiHeading size="small">{{ key() + '.h' + section | translate }}</h2>
+      <p>
+        @for (segment of key() + '.p' + section | translate | emailLinks; track segment.at) {
+          @if (segment.kind === 'email') {
+            <a uiLink [href]="'mailto:' + segment.email">{{ segment.email }}</a>
+          } @else {
+            <ng-container>{{ segment.text }}</ng-container>
+          }
+        }
+      </p>
+    </section>
+  }
+</article>

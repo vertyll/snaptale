@@ -1,0 +1,52 @@
+<div class="scroller" [class.without]="comments().empty()" tabindex="-1" #scroller>
+  <ul [attr.aria-label]="'post.comments' | translate">
+    @for (comment of comments().items(); track comment.id) {
+      <li>
+        <ui-avatar decorative [name]="comment.author.name" [src]="comment.author.avatarUrl ?? undefined" />
+        <div>
+          <a [routerLink]="['/profile', comment.author.id]">{{ comment.author.name }}</a>
+          <small>{{ comment.createdAt | uiRelativeTime }}</small>
+          <p>{{ comment.text }}</p>
+        </div>
+        @if (canDelete(comment)) {
+          <button
+            uiButton
+            iconOnly
+            type="button"
+            appearance="text"
+            tone="danger"
+            [attr.aria-label]="'post.deleteComment' | translate"
+            [uiTooltip]="'post.deleteComment' | translate"
+            (click)="delete(comment)"
+          >
+            <ng-icon name="heroTrash" size="18" />
+          </button>
+        }
+      </li>
+    }
+  </ul>
+  @if (comments().empty()) {
+    <p class="none">{{ 'post.noComments' | translate }}</p>
+  }
+  <app-more [list]="comments()"><app-people-skeleton /></app-more>
+</div>
+@if (session.signedIn()) {
+  <form [formGroup]="form" (ngSubmit)="send()">
+    <input
+      uiInput
+      type="text"
+      autocomplete="off"
+      maxlength="500"
+      formControlName="text"
+      [placeholder]="'post.commentPlaceholder' | translate"
+      [attr.aria-label]="'post.addComment' | translate"
+    />
+    <button uiButton iconOnly type="submit" [loading]="sending()" [attr.aria-label]="'common.publish' | translate">
+      <ng-icon name="heroPaperAirplane" size="20" />
+    </button>
+  </form>
+} @else {
+  <div class="sign-in">
+    <button uiButton type="button" (click)="session.signIn()">{{ 'post.signInToComment' | translate }}</button>
+  </div>
+}

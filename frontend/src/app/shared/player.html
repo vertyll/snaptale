@@ -1,0 +1,42 @@
+<video
+  loop
+  playsinline
+  preload="auto"
+  [class.upright]="upright()"
+  [src]="src()"
+  [muted]="sound.muted()"
+  (loadedmetadata)="upright.set(video.videoHeight > video.videoWidth)"
+  (timeupdate)="follow(video)"
+  #video
+></video>
+<button
+  class="surface"
+  type="button"
+  [attr.aria-label]="(stopped() ? 'post.play' : 'post.pause') | translate"
+  (click)="toggle()"
+>
+  @if (stopped()) {
+    <ng-icon name="heroPlaySolid" size="64" />
+  }
+</button>
+<button
+  class="sound"
+  type="button"
+  [attr.aria-label]="(sound.muted() ? 'post.soundOn' : 'post.soundOff') | translate"
+  (click)="sound.toggle()"
+>
+  <ng-icon size="20" [name]="sound.muted() ? 'heroSpeakerXMark' : 'heroSpeakerWave'" />
+</button>
+<ng-content />
+<input
+  class="position"
+  type="range"
+  min="0"
+  max="1"
+  step="0.001"
+  [attr.aria-label]="'post.position' | translate"
+  [style.--position]="position()"
+  [value]="position()"
+  (input)="seek(line.value)"
+  #line
+/>

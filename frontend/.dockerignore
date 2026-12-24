@@ -1,34 +1,24 @@
-### Global / Git ###
-.git/
+### Git ###
 .gitignore
 .dockerignore
-.github/
 README.md
-LICENSE
 
 ### Dependencies & build outputs ###
-**/node_modules/
-**/.angular/
-**/.next/
-**/.nuxt/
-**/.output/
-**/.turbo/
-**/dist/
-**/out/
-**/coverage/
-**/*.tsbuildinfo
+node_modules/
+.angular/
+dist/
+coverage/
+out-tsc/
 
 ### Development & IDEs ###
-**/.idea/
-**/.vscode/
-**/*.log
-**/.env*
-!**/.env.development
+.idea/
+.vscode/
+*.log
+.env*
 
 ### OS ###
-**/.DS_Store
-**/Thumbs.db
+.DS_Store
+Thumbs.db
 
 ### Docker ###
-**/Dockerfile
-**/docker-compose*.yml
+Dockerfile

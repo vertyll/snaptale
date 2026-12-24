@@ -1,0 +1,29 @@
+/* The violet of the logo. */
+:root {
+  --ui-color-primary: light-dark(#8a22dc, #d5a6ff);
+  --ui-color-on-primary: light-dark(#fff, #3a0a66);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--ui-color-surface);
+  color: var(--ui-color-text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+#unavailable {
+  margin: 0;
+  padding: 4rem 1.5rem;
+  text-align: center;
+}
+
+#unavailable[hidden] {
+  display: none;
+}

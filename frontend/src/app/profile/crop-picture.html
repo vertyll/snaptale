@@ -1,0 +1,17 @@
+<ui-dialog [heading]="'profile.changeAvatar' | translate" [closeLabel]="'common.close' | translate">
+  <ui-image-crop
+    shape="circle"
+    [label]="'profile.placePicture' | translate"
+    [zoomLabel]="'profile.pictureSize' | translate"
+    [source]="file"
+    (failed)="failure.set({ code: 'errors.media.imageUnsupported' })"
+    #crop
+  />
+  <app-failure [failure]="failure()" />
+  <button uiButton uiDialogActions type="button" appearance="text" (click)="dialog.close()">
+    {{ 'common.cancel' | translate }}
+  </button>
+  <button uiButton uiDialogActions type="button" [disabled]="!crop.ready()" [loading]="saving()" (click)="save(crop)">
+    {{ 'profile.apply' | translate }}
+  </button>
+</ui-dialog>

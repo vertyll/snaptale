@@ -1,0 +1,20 @@
+<a
+  [routerLink]="['/post', post().id]"
+  [attr.aria-label]="'post.open' | translate: { text: post().text }"
+  (uiInView)="seen.set(seen() || $event)"
+  (mouseenter)="play(video)"
+  (mouseleave)="video.pause()"
+>
+  <video loop playsinline preload="metadata" [attr.src]="seen() ? post().videoUrl : null" [muted]="true" #video></video>
+  <span class="counts" aria-hidden="true">
+    <ng-icon name="heroHeart" size="16" />{{ post().likeCount | uiCompact }}
+    <ng-icon name="heroChatBubbleOvalLeft" size="16" />{{ post().commentCount | uiCompact }}
+  </span>
+</a>
+@if (captioned()) {
+  <p>{{ post().text }}</p>
+  <a class="author" [routerLink]="['/profile', post().author.id]">
+    <ui-avatar decorative [name]="post().author.name" [src]="post().author.avatarUrl ?? undefined" />
+    <span>{{ post().author.name }}</span>
+  </a>
+}

@@ -1,0 +1,164 @@
+:host {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+.videos {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+/* The sign of a refresh is over the middle of the video, which stands aside for the actions beside it. */
+.scroller {
+  --ui-pull-to-refresh-left: calc(50% - 2.5rem);
+
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+app-feed-post {
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* In the place of the first video, and in its shape. */
+.waiting {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 1rem 6rem 1rem 1rem;
+}
+
+.waiting ui-skeleton {
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 1rem;
+}
+
+.empty {
+  display: grid;
+  gap: 1rem;
+  max-width: 26rem;
+  margin-inline: auto;
+  padding: 1rem;
+}
+
+ui-alert {
+  position: absolute;
+  inset: 1rem 1rem auto;
+  max-width: 32rem;
+  margin-inline: auto;
+}
+
+.turn {
+  position: absolute;
+  top: 50%;
+  right: 1.5rem;
+  display: grid;
+  gap: 0.75rem;
+  translate: 0 -50%;
+}
+
+.turn button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--ui-color-surface-muted);
+  color: var(--ui-color-text);
+  cursor: pointer;
+}
+
+.turn button:hover {
+  background-color: var(--ui-color-border);
+}
+
+.turn button:focus-visible {
+  outline: 2px solid var(--ui-color-primary);
+  outline-offset: 2px;
+}
+
+.turn button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+aside {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  flex: none;
+  width: 24rem;
+  border-inline-start: 1px solid var(--ui-color-border);
+  background-color: var(--ui-color-surface);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-block-end: 1px solid var(--ui-color-border);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+h2 span {
+  color: var(--ui-color-text-muted);
+  font-weight: 400;
+}
+
+.unseen {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+
+/* On a phone a finger turns the videos, and the comments come over the lower part of the one looked at. */
+@media (width < 60rem) {
+  .turn {
+    display: none;
+  }
+
+  aside {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    width: auto;
+    height: 65%;
+    border: 0;
+    border-start-start-radius: 1rem;
+    border-start-end-radius: 1rem;
+    box-shadow: 0 0 1.5rem rgb(0 0 0 / 0.35);
+  }
+}
+
+@media (width < 48rem) {
+  .scroller {
+    --ui-pull-to-refresh-left: 50%;
+  }
+
+  .waiting {
+    padding: 0;
+  }
+
+  .waiting ui-skeleton {
+    width: 100%;
+    border-radius: 0;
+    aspect-ratio: auto;
+  }
+}

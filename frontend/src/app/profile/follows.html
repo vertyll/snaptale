@@ -1,0 +1,15 @@
+<ui-dialog
+  [heading]="(following ? 'profile.showFollowing' : 'profile.showFollowers') | translate"
+  [closeLabel]="'common.close' | translate"
+>
+  <div class="people" [class.none]="list.empty()">
+    @for (person of list.items(); track person.id) {
+      <app-person-row [person]="person" [followed]="person.followedByMe" />
+    }
+    @if (list.empty()) {
+      <p>{{ (following ? 'profile.noFollowing' : 'profile.noFollowers') | translate }}</p>
+    } @else {
+      <app-more [list]="list"><app-people-skeleton /></app-more>
+    }
+  </div>
+</ui-dialog>

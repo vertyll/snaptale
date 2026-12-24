@@ -1,12 +1,10 @@
 <p align="center">
     <img alt="" src="https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white">
     <img alt="" src="https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white">
-    <img alt="" src="https://img.shields.io/badge/Nuxt-00DC82?style=for-the-badge&logo=nuxt&logoColor=white">
-    <img alt="" src="https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white">
+    <img alt="" src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white">
     <img alt="" src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white">
     <img alt="" src="https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white">
     <img alt="" src="https://img.shields.io/badge/Keycloak-00b8e3?style=for-the-badge&logo=keycloak&logoColor=4D4D4D">
-    <img alt="" src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white">
     <img alt="" src="https://img.shields.io/badge/Apache_Maven-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white">
 </p>
 
@@ -39,10 +37,11 @@ Short video sharing application.
 
 ### Front-end
 
-- Nuxt.
-- Vue.js.
+- Angular.
 - TypeScript.
-- Tailwind CSS.
+- Vertyll UI, a component library.
+- Vitest.
+- nginx.
 
 ### Authentication
 
@@ -65,8 +64,9 @@ Short video sharing application.
 
 ### Core front-end
 
-- The front-end proxies `/api`, `/media` and the sign-in endpoints to the back-end.
-- The application has separate environments for local and prod.
+- nginx serves the application and passes `/api`, `/media` and the sign-in endpoints on to the back-end.
+- Lists load a part at a time as they are scrolled.
+- Light and dark, for a phone and a desktop.
 - Polish and English.
 - And many other features that can be found in the application code.
 

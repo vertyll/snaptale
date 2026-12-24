@@ -9,7 +9,7 @@ back-end is a BFF: it signs the user in, keeps the tokens in its session and giv
 ```mermaid
 sequenceDiagram
     participant B as Browser
-    participant N as Nuxt server
+    participant N as nginx
     participant A as Back-end
     participant K as Keycloak
     participant R as Redis
@@ -30,7 +30,7 @@ sequenceDiagram
     Note over A: the request is authorized by the session's access token
 ```
 
-1. The front-end sends the browser to `/oauth2/authorization/keycloak`, which the Nuxt server forwards to the back-end.
+1. The front-end sends the browser to `/oauth2/authorization/keycloak`, which nginx forwards to the back-end.
    `LocalizedAuthorizationRequestResolver` builds the authorization request with PKCE and passes the language from
    the `lang` cookie.
 2. Keycloak returns to `/login/oauth2/code/keycloak` on the front-end's address. Spring Security exchanges the code,
@@ -92,16 +92,17 @@ Every unsafe request repeats the CSRF cookie in a header: [CSRF](mechanisms/csrf
 Keycloak draws the sign-in, sign-up, password reset and second-factor pages, and the mails it sends, with the theme in
 [`keycloak/themes/snaptale`](../keycloak/themes/snaptale), so they look like the front-end, with its logo:
 
-| Part                      | Holds                                                                                              |
-|---------------------------|----------------------------------------------------------------------------------------------------|
-| `login/theme.properties`  | extends `keycloak.v2`, whose templates draw every page, and names the legal pages                  |
-| `login/template.ftl`      | the page frame: a top bar with the name and the menus, a footer with the legal pages               |
-| `login/resources`         | `css/app.css`, the colors, type and card on PatternFly; `js/language.js`, the language handed back |
-| `login/messages`          | the texts of the bar and the footer, in Polish and English                                         |
-| `email/html/template.ftl` | the frame of every mail; its texts stay Keycloak's own                                             |
+| Part                      | Holds                                                                                             |
+|---------------------------|---------------------------------------------------------------------------------------------------|
+| `login/theme.properties`  | extends `keycloak.v2`, whose templates draw every page, and names the legal pages                 |
+| `login/template.ftl`      | the page frame: a top bar with the logo and the menus, a footer with the legal pages              |
+| `login/resources`         | `css/app.css`, the look on PatternFly; `js/theme.js` and `js/language.js`, the theme and language |
+| `login/messages`          | the texts of the bar and the footer, in Polish and English                                        |
+| `email/html/template.ftl` | the frame of every mail; its texts stay Keycloak's own                                            |
 
-The pages are light only, as the app is: `darkMode=false` in `theme.properties` turns off Keycloak's dark mode, and the
-theme menu with it.
+The theme menu offers System, Light and Dark, as the application's does. The theme the reader last chose, in the
+application or in that menu, is kept in the cookie `ui_theme_snaptale`, which both write, under the domain Keycloak
+shares with the application and for a year, and each reads whenever a page loads.
 
 The language goes both ways. The sign-in page opens in the application's language, sent as `ui_locales`; Keycloak shows
 a signed-in person their account's language instead, so the application stores a signed-in person's choice there at
@@ -116,9 +117,12 @@ record rather than a message, it keeps the two in step however the reader moves 
 its pages from that template, so after an upgrade of Keycloak the copy is compared with the new release's and brought up
 to date. The Keycloak theme workflow does the comparison: `keycloak/check-template.sh` fails when the template in the
 Keycloak image of `docker-compose.local.yml` is not the one the copy was made from, recorded as `parentTemplateSha256`
-in `theme.properties`, which changes with the copy. The colors are those of `frontend/app/assets/css/main.css` and the
-Tailwind grays the front-end draws with. A mail's colors are written as hex, since mail clients read neither `oklch()`
-nor `light-dark()`. The links of the bar and the footer lead to the client's base URL, `baseUrl` in the realm.
+in `theme.properties`, which changes with the copy. The links of the bar and the footer lead to the client's base URL,
+`baseUrl` in the realm.
+
+The colors, sizes and shapes are those of the front-end's component library, with the violet of
+`frontend/src/styles.css`; Keycloak cannot load the library, so `css/app.css` holds a copy of its tokens. A mail's
+colors are written as hex, since mail clients read neither CSS variables nor `light-dark()`.
 
 The realm names the theme in `loginTheme` and `emailTheme`. Locally, compose mounts the folder into Keycloak. A Keycloak
 that serves several applications, each in its own realm, takes it as a JAR in `/opt/keycloak/providers`:
@@ -138,4 +142,4 @@ image holding it in `/themes`, which the Keycloak theme workflow publishes on a 
 | `security/KeycloakLanguageFilter`                                       | the language stored on the account before an account action |
 | `user/UserAccounts`                                                     | the SnapTale account linked to a Keycloak identity          |
 | `keycloak/KeycloakAccounts`                                             | the way into Keycloak's account: actions, language          |
-| `frontend/app/composables/keycloak`                                     | the shared language and the account actions                 |
+| `frontend/src/app/core/keycloak`                                        | the shared language and theme, and the account actions      |

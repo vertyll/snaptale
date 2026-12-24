@@ -4,7 +4,9 @@
 
 - Docker or Podman, with Compose
 - JDK 25
-- Node.js and npm
+- Node.js and pnpm
+- A GitHub token with `read:packages`, as the front-end's component library is a private package:
+  `npm login --scope=@vertyll --registry=https://npm.pkg.github.com` keeps it in `~/.npmrc`
 
 ## Start the infrastructure
 
@@ -33,11 +35,12 @@ catches.
 ## Run the applications
 
 Start the back-end, then the front-end; each README says how, and lists its checks and production settings:
-[back-end](../backend/README.md), [front-end](../frontend/README.md). The application is at `http://localhost:3000`.
+[back-end](../backend/README.md), [front-end](../frontend/README.md). The application is at `http://localhost:4200`.
 
 ## Everything in containers
 
-The `app` profile adds the back-end and the front-end to the compose file:
+The `app` profile adds the back-end and the front-end to the compose file; the front-end's build reads the token from
+`~/.npmrc`:
 
 ```bash
 docker compose -f docker-compose.local.yml --profile app up -d --build

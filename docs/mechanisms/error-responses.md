@@ -18,10 +18,12 @@ challenge RFC 6750 asks for, `WWW-Authenticate: Bearer` with `error="invalid_tok
 a browser's session cookie has no scheme to challenge for, so its refusals carry none.
 
 The catalog is the back-end's: it ships in `backend/src/main/resources/messages` (`pl.json`, `en.json`, ICU
-MessageFormat) and `GET /api/messages?lang=pl|en` serves it, cached for an hour. It is not editable at runtime.
+MessageFormat) and `GET /api/messages?lang=pl|en` serves it with an `ETag`, so a browser asks each time whether it has
+changed. It is not editable at runtime.
 
-The front-end renders it. `useMessages` loads the catalog for the language in the `lang` cookie and formats a key with
-its arguments through `IntlMessageFormat`. A failed call is an `ApiError` (`utils/api-error.ts`): `summary` is the
-problem's `{ code, args }`, `field(name)` the message for one input, and a response without a problem document becomes
-`errors.status.{status}`. The same catalog holds every label, so a new error or a new label is a new key in both
+The front-end renders it. `CatalogueLoader` loads the catalog for the language in the `lang` cookie, and
+`IcuMessageCompiler` formats a key with its arguments. In `core/errors/api-error.ts`, `messageOf(error)` is the
+problem's `{ code, args }`, and `fieldMessagesOf(error)` has the message for each input. An answer without a problem
+document becomes `errors.status.413` or `errors.status.503` by its status, and `errors.unknown` otherwise. The same
+catalog holds every label, so a new error or a new label is a new key in both
 files, never a sentence in the code.
