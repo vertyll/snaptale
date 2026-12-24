@@ -72,7 +72,7 @@ class UserEntity {
     }
 
     @Nullable
-    String replaceAvatar(String avatarPath, Instant now) {
+    String replaceAvatar(@Nullable String avatarPath, Instant now) {
         String previous = this.avatarPath;
         this.avatarPath = avatarPath;
         this.updatedAt = now;

@@ -15,7 +15,7 @@ RUN --mount=type=cache,target=/root/.m2 \
 
 FROM ${JDK_IMAGE} AS extract
 WORKDIR /extract
-COPY --from=build /workspace/target/snaptale-backend.jar app.jar
+COPY --from=build /workspace/target/backend.jar app.jar
 RUN java -Djarmode=tools -jar app.jar extract --layers --launcher --destination layers
 
 FROM ${JRE_IMAGE} AS runtime

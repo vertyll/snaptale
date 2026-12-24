@@ -39,4 +39,10 @@ class MeService {
         media.deleteAfterCommit(user.replaceAvatar(path, clock.instant()));
         return MeResponse.Me.of(user);
     }
+
+    @Transactional
+    void removeAvatar(long userId) {
+        UserEntity user = directory.get(userId);
+        media.deleteAfterCommit(user.replaceAvatar(null, clock.instant()));
+    }
 }

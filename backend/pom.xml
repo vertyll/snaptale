@@ -13,9 +13,9 @@
     </parent>
 
     <groupId>com.vertyll</groupId>
-    <artifactId>snaptale-backend</artifactId>
+    <artifactId>backend</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>snaptale-backend</name>
+    <name>backend</name>
     <description>SnapTale – back-end</description>
 
     <properties>
@@ -171,7 +171,7 @@
     </dependencies>
 
     <build>
-        <finalName>snaptale-backend</finalName>
+        <finalName>backend</finalName>
 
         <plugins>
             <plugin>

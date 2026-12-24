@@ -7,10 +7,14 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vertyll.snaptale.common.Cursor;
+import com.vertyll.snaptale.common.CursorPage;
 import com.vertyll.snaptale.security.CurrentUser;
+import com.vertyll.snaptale.security.Viewer;
 import com.vertyll.snaptale.user.UserSummary;
 
 import lombok.RequiredArgsConstructor;
@@ -22,8 +26,13 @@ class FollowController {
     private final FollowGraph graph;
 
     @GetMapping("/api/me/following")
-    List<UserSummary> following(CurrentUser user) {
-        return graph.followedBy(user.id());
+    CursorPage<UserSummary> following(CurrentUser user, @RequestParam(defaultValue = "") Cursor after) {
+        return graph.followedBy(user.id(), after);
+    }
+
+    @GetMapping("/api/users/suggested")
+    List<UserSummary> suggested(Viewer viewer) {
+        return graph.suggestedTo(viewer);
     }
 
     @PutMapping("/api/users/{userId}/follow")

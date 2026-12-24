@@ -1,8 +1,7 @@
 package com.vertyll.snaptale.post;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
@@ -21,6 +20,10 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.vertyll.snaptale.common.Cursor;
+import com.vertyll.snaptale.common.CursorPage;
+import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.ValidationLimits;
 import com.vertyll.snaptale.security.CurrentUser;
 import com.vertyll.snaptale.security.Viewer;
 
@@ -31,13 +34,19 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class PostController {
 
-    private static final int MAX_PAGE = 10_000;
-
     private final PostService service;
+    private final PostCatalog catalog;
 
+    /** Every post, or with {@code query} those whose text holds it. */
     @GetMapping
-    FeedPage feed(Viewer viewer, @RequestParam(defaultValue = "0") @PositiveOrZero @Max(MAX_PAGE) int page) {
-        return service.feed(page, viewer);
+    CursorPage<PostCard> posts(
+        Viewer viewer,
+        @RequestParam(
+            defaultValue = ""
+        ) @Size(max = ValidationLimits.SEARCH_MAX_LENGTH, message = MessageKeys.TOO_LONG) String query,
+        @RequestParam(defaultValue = "") Cursor after
+    ) {
+        return query.isBlank() ? catalog.all(after, viewer) : catalog.search(query, after, viewer);
     }
 
     @GetMapping("/{postId}")
@@ -71,6 +80,11 @@ class PostController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void unlike(CurrentUser user, @PathVariable long postId) {
         service.unlike(postId, user.id());
+    }
+
+    @GetMapping("/{postId}/comments")
+    CursorPage<CommentView> comments(@PathVariable long postId, @RequestParam(defaultValue = "") Cursor after) {
+        return service.comments(postId, after);
     }
 
     @PostMapping("/{postId}/comments")

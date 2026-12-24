@@ -96,7 +96,7 @@ class SecurityRulesIT {
                         containsString("client_id=snaptale-backend"),
                         containsString("code_challenge_method=S256"),
                         containsString("ui_locales=en"),
-                        containsString("redirect_uri=http://localhost:3000/login/oauth2/code/keycloak")
+                        containsString("redirect_uri=http://localhost:4200/login/oauth2/code/keycloak")
                     )
                 )
             );
@@ -155,7 +155,7 @@ class SecurityRulesIT {
                     allOf(
                         startsWith(KEYCLOAK + "/logout?"),
                         containsString("id_token_hint=test-id-token"),
-                        containsString("post_logout_redirect_uri=http://localhost:3000/")
+                        containsString("post_logout_redirect_uri=http://localhost:4200/")
                     )
                 )
             );

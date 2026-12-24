@@ -6,12 +6,13 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.vertyll.snaptale.common.Cursor;
+import com.vertyll.snaptale.common.CursorPage;
 import com.vertyll.snaptale.common.ForbiddenException;
 import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.common.NotFoundException;
@@ -26,7 +27,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class PostService {
 
-    static final int FEED_PAGE_SIZE = 10;
+    static final int COMMENT_PAGE_SIZE = 20;
 
     private final PostRepository posts;
     private final CommentRepository comments;
@@ -37,28 +38,27 @@ class PostService {
     private final Clock clock;
 
     @Transactional(readOnly = true)
-    FeedPage feed(int page, Viewer viewer) {
-        Slice<PostEntity> slice = posts.findAllByOrderByCreatedAtDescIdDesc(PageRequest.of(page, FEED_PAGE_SIZE));
-        return new FeedPage(cards.of(slice.getContent(), viewer), slice.hasNext());
-    }
-
-    @Transactional(readOnly = true)
     PostDetails details(long postId, Viewer viewer) {
         PostEntity post = get(postId);
-        List<CommentEntity> postComments = comments.findByPostIdOrderByCreatedAtAscIdAsc(postId);
-        Map<Long, UserSummary> authors =
-                users.summaries(postComments.stream().map(CommentEntity::getAuthorId).distinct().toList());
-        List<CommentView> commentViews = postComments.stream()
-            .map(
-                comment -> new CommentView(
-                    comment.requireId(),
-                    comment.getText(),
-                    comment.getCreatedAt(),
-                    Objects.requireNonNull(authors.get(comment.getAuthorId()))
-                )
-            )
-            .toList();
-        return new PostDetails(cards.of(post, viewer), commentViews, posts.findIdsByAuthorId(post.getAuthorId()));
+        Limit one = Limit.of(1);
+        return new PostDetails(
+            cards.of(post, viewer),
+            first(posts.findNewerIds(post.getAuthorId(), post.getCreatedAt(), postId, one)),
+            first(posts.findOlderIds(post.getAuthorId(), post.getCreatedAt(), postId, one))
+        );
+    }
+
+    /** The comments from the newest. */
+    @Transactional(readOnly = true)
+    CursorPage<CommentView> comments(long postId, Cursor after) {
+        requireExists(postId);
+        Limit read = Limit.of(CursorPage.read(COMMENT_PAGE_SIZE));
+        return CursorPage.of(
+            comments.findByPost(postId, after.createdAt(), after.id(), read),
+            COMMENT_PAGE_SIZE,
+            comment -> new Cursor(comment.getCreatedAt(), comment.requireId()),
+            this::views
+        );
     }
 
     @Transactional
@@ -109,6 +109,25 @@ class PostService {
             throw new ForbiddenException(MessageKeys.COMMENT_NOT_OWNER);
         }
         comments.delete(comment);
+    }
+
+    private List<CommentView> views(List<CommentEntity> shown) {
+        Map<Long, UserSummary> authors =
+                users.summaries(shown.stream().map(CommentEntity::getAuthorId).distinct().toList());
+        return shown.stream()
+            .map(
+                comment -> new CommentView(
+                    comment.requireId(),
+                    comment.getText(),
+                    comment.getCreatedAt(),
+                    Objects.requireNonNull(authors.get(comment.getAuthorId()))
+                )
+            )
+            .toList();
+    }
+
+    private static @Nullable Long first(List<Long> ids) {
+        return ids.isEmpty() ? null : ids.getFirst();
     }
 
     private PostEntity get(long postId) {

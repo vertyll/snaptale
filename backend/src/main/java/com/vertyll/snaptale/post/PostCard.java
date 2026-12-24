@@ -10,6 +10,7 @@ public record PostCard(
     String videoUrl,
     Instant createdAt,
     UserSummary author,
+    boolean authorFollowedByMe,
     long likeCount,
     long commentCount,
     boolean likedByMe

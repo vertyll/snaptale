@@ -89,7 +89,7 @@ class SessionStoreConfigTest {
         OAuth2AuthorizationRequest request = OAuth2AuthorizationRequest.authorizationCode()
             .authorizationUri("https://kc/auth")
             .clientId("snaptale-backend")
-            .redirectUri("http://localhost:3000/login/oauth2/code/keycloak")
+            .redirectUri("http://localhost:4200/login/oauth2/code/keycloak")
             .scopes(Set.of("openid"))
             .state("state")
             .build();
@@ -97,7 +97,7 @@ class SessionStoreConfigTest {
         OAuth2AuthorizationRequest read = roundTrip(request, OAuth2AuthorizationRequest.class);
 
         assertThat(read.getState()).isEqualTo("state");
-        assertThat(read.getRedirectUri()).isEqualTo("http://localhost:3000/login/oauth2/code/keycloak");
+        assertThat(read.getRedirectUri()).isEqualTo("http://localhost:4200/login/oauth2/code/keycloak");
     }
 
     @Test
@@ -125,7 +125,7 @@ class SessionStoreConfigTest {
             .clientSecret("secret")
             .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
             .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
-            .redirectUri("http://localhost:3000/login/oauth2/code/{registrationId}")
+            .redirectUri("http://localhost:4200/login/oauth2/code/{registrationId}")
             .scope("openid", "email")
             .authorizationUri("https://kc/auth")
             .tokenUri("https://kc/token")

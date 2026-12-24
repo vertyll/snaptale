@@ -3,6 +3,8 @@ package com.vertyll.snaptale.post;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -56,8 +58,8 @@ class PostIT {
         mvc.perform(get(videoUrl)).andExpect(status().isOk());
         mvc.perform(get("/api/posts"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.posts[?(@.id == %d)].author.name".formatted(postId)).value("Autor"))
-            .andExpect(jsonPath("$.hasMore").isBoolean());
+            .andExpect(jsonPath("$.items[?(@.id == %d)].author.name".formatted(postId)).value("Autor"))
+            .andExpect(jsonPath("$.items").isArray());
     }
 
     @Test
@@ -81,13 +83,109 @@ class PostIT {
             .andExpect(jsonPath("$.post.likeCount").value(1))
             .andExpect(jsonPath("$.post.likedByMe").value(true))
             .andExpect(jsonPath("$.post.commentCount").value(1))
-            .andExpect(jsonPath("$.comments[0].text").value("Świetne!"))
-            .andExpect(jsonPath("$.authorPostIds[0]").value(postId));
+            .andExpect(jsonPath("$.newerId").isEmpty())
+            .andExpect(jsonPath("$.olderId").isEmpty());
         mvc.perform(get("/api/posts/" + postId)).andExpect(jsonPath("$.post.likedByMe").value(false));
+        mvc.perform(get("/api/posts/%d/comments".formatted(postId)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[0].text").value("Świetne!"))
+            .andExpect(jsonPath("$.items[0].author.name").value("Fan"));
+        mvc.perform(get("/api/me/likes").with(as(fan)))
+            .andExpect(jsonPath("$.items.length()").value(1))
+            .andExpect(jsonPath("$.items[0].id").value(postId));
 
         mvc.perform(delete("/api/posts/%d/like".formatted(postId)).with(as(fan)).with(csrf()))
             .andExpect(status().isNoContent());
         mvc.perform(get("/api/posts/" + postId)).andExpect(jsonPath("$.post.likeCount").value(0));
+    }
+
+    @Test
+    void likedPostsComeFromTheOneLikedLast() throws Exception {
+        TestUser author = users.create("Autor");
+        TestUser fan = users.create("Fan");
+        long older = createPost(author, "Starszy");
+        long newer = createPost(author, "Nowszy");
+        for (long postId : new long[] {
+            newer,
+            older
+        }) {
+            mvc.perform(put("/api/posts/%d/like".formatted(postId)).with(as(fan)).with(csrf()))
+                .andExpect(status().isNoContent());
+        }
+
+        mvc.perform(get("/api/me/likes").with(as(fan)))
+            .andExpect(jsonPath("$.items[0].id").value(older))
+            .andExpect(jsonPath("$.items[1].id").value(newer))
+            .andExpect(jsonPath("$.next").isEmpty());
+        mvc.perform(get("/api/me/likes")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void theFollowedFeedHoldsOnlyThePostsOfPeopleFollowed() throws Exception {
+        TestUser star = users.create("Gwiazda");
+        TestUser stranger = users.create("Obcy");
+        TestUser fan = users.create("Fan");
+        long followed = createPost(star, "Od gwiazdy");
+        createPost(stranger, "Od obcego");
+
+        mvc.perform(get("/api/me/feed").with(as(fan))).andExpect(jsonPath("$.items").isEmpty());
+        mvc.perform(put("/api/users/%d/follow".formatted(star.id())).with(as(fan)).with(csrf()))
+            .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/me/feed").with(as(fan)))
+            .andExpect(jsonPath("$.items.length()").value(1))
+            .andExpect(jsonPath("$.items[0].id").value(followed));
+        mvc.perform(get("/api/me/feed")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void aListGoesOnWhereItEndedAlthoughANewerPostCame() throws Exception {
+        TestUser author = users.create("Autor");
+        List<Long> newestFirst = new ArrayList<>();
+        for (int i = 0; i <= PostCatalog.PAGE_SIZE; i++) {
+            newestFirst.addFirst(createPost(author, "Film " + i));
+        }
+        String address = "/api/users/%d/posts".formatted(author.id());
+
+        String first = content(get(address));
+        createPost(author, "Nowszy");
+        String second = content(get(address).param("after", (String) JsonPath.read(first, "$.next")));
+
+        assertThat(ids(first)).isEqualTo(newestFirst.subList(0, PostCatalog.PAGE_SIZE));
+        assertThat(ids(second)).containsExactly(newestFirst.getLast());
+        assertThat((String) JsonPath.read(second, "$.next")).isNull();
+        mvc.perform(get(address).param("after", "nonsense")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void aPostNamesItsNeighborsAmongThoseOfItsAuthor() throws Exception {
+        TestUser author = users.create("Autor");
+        long older = createPost(author, "Starszy");
+        long middle = createPost(author, "Środkowy");
+        long newer = createPost(author, "Nowszy");
+        createPost(users.create("Obcy"), "Cudzy");
+
+        mvc.perform(get("/api/posts/" + middle))
+            .andExpect(jsonPath("$.newerId").value(newer))
+            .andExpect(jsonPath("$.olderId").value(older));
+    }
+
+    @Test
+    void findsPostsByTheirTextAndTakesAWildcardAsItIs() throws Exception {
+        createPost(users.create("Autor"), "Zachód słońca w 100%");
+
+        mvc.perform(get("/api/posts").param("query", "zachód"))
+            .andExpect(jsonPath("$.items[0].text").value("Zachód słońca w 100%"));
+        mvc.perform(get("/api/posts").param("query", "100%")).andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get("/api/posts").param("query", "s%w")).andExpect(jsonPath("$.items").isEmpty());
+        mvc.perform(get("/api/posts").param("query", "x".repeat(51))).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void commentsOfAMissingPostAreNotFound() throws Exception {
+        mvc.perform(get("/api/posts/999999999/comments"))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.code").value(MessageKeys.POST_NOT_FOUND));
     }
 
     @Test
@@ -175,6 +273,10 @@ class PostIT {
         MvcTestResult result = MockMvcTester.create(mvc).perform(request);
         assertThat(result).hasStatusOk();
         return new String(result.getResponse().getContentAsByteArray(), StandardCharsets.UTF_8);
+    }
+
+    private static List<Long> ids(String json) {
+        return JsonPath.<List<Number>>read(json, "$.items[*].id").stream().map(Number::longValue).toList();
     }
 
     private static long id(String json) {

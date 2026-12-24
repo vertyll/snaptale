@@ -12,8 +12,12 @@ import com.vertyll.snaptale.TestUsers;
 import com.vertyll.snaptale.TestUsers.TestUser;
 import com.vertyll.snaptale.common.MessageKeys;
 
+import com.jayway.jsonpath.JsonPath;
+
+import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -74,6 +78,32 @@ class MyAccountIT {
         ).andExpect(status().isOk()).andExpect(jsonPath("$.avatarUrl", startsWith("/media/avatars/")));
         mvc.perform(get("/api/users/" + user.id()))
             .andExpect(jsonPath("$.user.avatarUrl", startsWith("/media/avatars/")));
+    }
+
+    @Test
+    void avatarIsRemovedWithItsFile() throws Exception {
+        TestUser user = users.create("Awatar");
+        String avatarUrl = JsonPath.read(
+            mvc.perform(
+                multipart(HttpMethod.PUT, "/api/me/avatar").file(TestMedia.png("image", 100, 100))
+                    .param("x", "0")
+                    .param("y", "0")
+                    .param("width", "100")
+                    .param("height", "100")
+                    .with(as(user))
+                    .with(csrf())
+            ).andReturn().getResponse().getContentAsString(),
+            "$.avatarUrl"
+        );
+        mvc.perform(get(avatarUrl)).andExpect(status().isOk());
+
+        // Without a picture there is nothing left to remove, which is no error.
+        for (int times = 0; times < 2; times++) {
+            mvc.perform(delete("/api/me/avatar").with(as(user)).with(csrf())).andExpect(status().isNoContent());
+        }
+
+        mvc.perform(get("/api/users/" + user.id())).andExpect(jsonPath("$.user.avatarUrl").value(nullValue()));
+        mvc.perform(get(avatarUrl)).andExpect(status().isNotFound());
     }
 
     @Test

@@ -1,6 +1,8 @@
 package com.vertyll.snaptale.follow;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -44,9 +46,9 @@ class SocialIT {
             .andExpect(jsonPath("$.user.name").value("Gwiazda"))
             .andExpect(jsonPath("$.follows.followers").value(1))
             .andExpect(jsonPath("$.followedByMe").value(true))
-            .andExpect(jsonPath("$.posts").isArray());
+            .andExpect(jsonPath("$.likes").value(0));
         mvc.perform(get("/api/users/" + star.id())).andExpect(jsonPath("$.followedByMe").value(false));
-        mvc.perform(get("/api/me/following").with(as(fan))).andExpect(jsonPath("$[0].id").value(star.id()));
+        mvc.perform(get("/api/me/following").with(as(fan))).andExpect(jsonPath("$.items[0].id").value(star.id()));
 
         mvc.perform(delete("/api/users/%d/follow".formatted(star.id())).with(as(fan)).with(csrf()))
             .andExpect(status().isNoContent());
@@ -66,12 +68,64 @@ class SocialIT {
     }
 
     @Test
-    void suggestionsNeverIncludeTheViewer() throws Exception {
+    void suggestionsLeaveOutTheViewerAndThoseTheyFollow() throws Exception {
         TestUser viewer = users.create("Widz");
+        TestUser followed = users.create("Obserwowany");
         users.create("Inny");
+        mvc.perform(put("/api/users/%d/follow".formatted(followed.id())).with(as(viewer)).with(csrf()))
+            .andExpect(status().isNoContent());
 
         mvc.perform(get("/api/users/suggested").with(as(viewer)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[*].id", not(hasItem((int) viewer.id()))));
+            .andExpect(jsonPath("$[*].id", not(hasItem((int) viewer.id()))))
+            .andExpect(jsonPath("$[*].id", not(hasItem((int) followed.id()))));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "Żaneta Fala",
+            "zaneta",
+            "@żanetafala",
+            " fala "
+        }
+    )
+    void findsPeopleByANameOrAHandle(String query) throws Exception {
+        TestUser person = users.create("Żaneta Fala");
+
+        mvc.perform(get("/api/users").param("query", query))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items[*].id", hasItem((int) person.id())))
+            .andExpect(jsonPath("$.items[0].followedByMe").value(false));
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "",
+            "   ",
+            "012345678901234567890123456789012345678901234567890"
+        }
+    )
+    void refusesToFindPeopleByNothingOrByTooMuch(String query) throws Exception {
+        mvc.perform(get("/api/users").param("query", query)).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void showsWhomAPersonFollowsAndWhoFollowsThem() throws Exception {
+        TestUser viewer = users.create("Widz");
+        TestUser person = users.create("Osoba");
+        mvc.perform(put("/api/users/" + person.id() + "/follow").with(as(viewer)).with(csrf()))
+            .andExpect(status().isNoContent());
+
+        mvc.perform(get("/api/users/" + person.id() + "/followers"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.items.length()").value(1))
+            .andExpect(jsonPath("$.items[0].id").value(viewer.id()))
+            .andExpect(jsonPath("$.items[0].followedByMe").value(false));
+        mvc.perform(get("/api/users/" + viewer.id() + "/following").with(as(viewer)))
+            .andExpect(jsonPath("$.items[0].id").value(person.id()))
+            .andExpect(jsonPath("$.items[0].followedByMe").value(true))
+            .andExpect(jsonPath("$.next").isEmpty());
     }
 }

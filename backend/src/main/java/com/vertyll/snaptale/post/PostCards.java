@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
+import com.vertyll.snaptale.follow.FollowGraph;
 import com.vertyll.snaptale.media.MediaStorage;
 import com.vertyll.snaptale.security.Viewer;
 import com.vertyll.snaptale.user.UserDirectory;
@@ -21,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 class PostCards {
 
     private final UserDirectory users;
+    private final FollowGraph follows;
     private final LikeRepository likes;
     private final CommentRepository comments;
 
@@ -29,8 +31,9 @@ class PostCards {
             return List.of();
         }
         List<Long> ids = posts.stream().map(PostEntity::requireId).toList();
-        Map<Long, UserSummary> authors =
-                users.summaries(posts.stream().map(PostEntity::getAuthorId).distinct().toList());
+        List<Long> authorIds = posts.stream().map(PostEntity::getAuthorId).distinct().toList();
+        Map<Long, UserSummary> authors = users.summaries(authorIds);
+        Set<Long> followed = follows.followedAmong(viewer, authorIds);
         Map<Long, Long> likeCounts = asMap(likes.countByPostIds(ids));
         Map<Long, Long> commentCounts = asMap(comments.countByPostIds(ids));
         Set<Long> liked =
@@ -43,6 +46,7 @@ class PostCards {
                     Objects.requireNonNull(MediaStorage.publicUrl(post.getVideoPath())),
                     post.getCreatedAt(),
                     Objects.requireNonNull(authors.get(post.getAuthorId())),
+                    followed.contains(post.getAuthorId()),
                     likeCounts.getOrDefault(post.requireId(), 0L),
                     commentCounts.getOrDefault(post.requireId(), 0L),
                     liked.contains(post.requireId())

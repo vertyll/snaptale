@@ -75,7 +75,12 @@ class SecurityConfig {
         "/api/messages",
         "/api/posts",
         "/api/posts/*",
+        "/api/posts/*/comments",
+        "/api/users",
         "/api/users/*",
+        "/api/users/*/followers",
+        "/api/users/*/following",
+        "/api/users/*/posts",
         "/media/**"
     };
 
