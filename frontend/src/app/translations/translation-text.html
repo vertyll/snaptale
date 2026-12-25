@@ -1,0 +1,32 @@
+<form [formGroup]="form" (ngSubmit)="save()">
+  <ui-field required [label]="'translations.language.' + language() | translate" [hint]="hint()" [error]="error()">
+    <textarea #field uiInput rows="3" [lang]="language()" formControlName="text"></textarea>
+  </ui-field>
+  @if (previousDefault(); as previous) {
+    <ui-alert tone="warning" [heading]="'translations.outdated.heading' | translate">
+      <p>
+        {{ 'translations.outdated.was' | translate: { text: previous.text || ('translations.noText' | translate) } }}
+      </p>
+      <p>{{ 'translations.outdated.now' | translate: { text: default() || ('translations.noText' | translate) } }}</p>
+      <div class="actions">
+        <button uiButton type="button" size="small" appearance="outlined" [loading]="confirming()" (click)="confirm()">
+          {{ 'translations.outdated.keep' | translate }}
+        </button>
+        <button uiButton type="button" size="small" appearance="outlined" [loading]="resetting()" (click)="reset()">
+          {{ (default() ? 'translations.outdated.take' : 'translations.remove') | translate }}
+        </button>
+      </div>
+    </ui-alert>
+  }
+  <app-failure [failure]="refusal.failure()" />
+  <div class="actions">
+    <button uiButton type="submit" size="small" [disabled]="!changed()" [loading]="saving()">
+      {{ 'common.save' | translate }}
+    </button>
+    @if (customized() && !previousDefault()) {
+      <button uiButton type="button" size="small" appearance="text" [loading]="resetting()" (click)="reset()">
+        {{ (default() ? 'translations.reset' : 'translations.remove') | translate }}
+      </button>
+    }
+  </div>
+</form>

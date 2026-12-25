@@ -7,8 +7,8 @@ interface and every error. At startup `TranslationSynchronizer` brings the `tran
 keys are added, changed defaults adopted and keys the code no longer uses dropped.
 
 An administrator can override any message on the translations page, `/api/admin/translations`. An override survives a
-new default until it is reset, and it is checked before it is stored: it must parse as ICU MessageFormat and may use
-only [the parameters of its defaults](#parameters).
+[new default](#outdated-overrides) until it is reset, and it is checked before it is stored: it must parse as ICU
+MessageFormat and may use only [the parameters of its defaults](#parameters).
 
 A plural must have every form its language has, `one`, `few`, `many` and `other` in Polish, `one` and `other` in
 English, and no other, so a missing `many` or a misspelled `fwe` is refused; `other` alone is enough where the wording
@@ -32,19 +32,35 @@ missing ones. It is never taken from the other language: that would look finishe
 key with no text in any language is a mistake, and the application does not start.
 
 Each language is on its own: a text filled in or changed in Polish does not stop the English one from following its
-default at the next deployment.
+default at the next deployment. Each is also saved and given back its default on its own, with `PUT` and `DELETE` on
+`/api/admin/translations/{key}/{language}`.
+
+## Outdated overrides
+
+An override keeps the default it was written against. When the code ships another one, the override still wins, but it
+is outdated: it may say what is no longer true, such as "Delete the account" where the application now deactivates it.
+The translations page shows the old default and the new one, and the administrator decides:
+
+- to keep the override, by saving the same text again, which is then written against the new default;
+- to take the new default, by giving the override up.
+
+An override equal to its default is none, so a new default that says the same as the override ends it. A text filled in
+where the language had no default is outdated once the code ships one. The page lists the missing, the outdated and the
+customized texts, each kind by its own filter.
+
+Overrides made before this was recorded count from the default they had at that moment, so they become outdated only
+with the next change of it.
 
 ## Parameters
 
 The code fills in the same parameters whatever the language, so those a text may use are those of the defaults of its
 key, in all languages together. A text without a default of its own is therefore checked too.
 
-| A text                                   | Outcome                                                         |
-|------------------------------------------|-----------------------------------------------------------------|
-| uses a parameter no default has          | refused: nobody fills it in, and the reader would see `{limit}` |
-| leaves a parameter out                   | accepted: "Too short" is a correct sentence without `{min}`     |
-| is empty, and its language has a default | refused with `errors.translation.emptyMessage`                  |
-| is empty, and its language has none      | accepted: the text is missing, as it was                        |
+| A text                          | Outcome                                                                                 |
+|---------------------------------|-----------------------------------------------------------------------------------------|
+| uses a parameter no default has | refused: nobody fills it in, and the reader would see `{limit}`                         |
+| leaves a parameter out          | accepted: "Too short" is a correct sentence without `{min}`                             |
+| is empty                        | refused with `errors.translation.emptyMessage`; an import leaves a missing text missing |
 
 Whether a text without a parameter still says enough is for the person who writes it: no check can tell.
 

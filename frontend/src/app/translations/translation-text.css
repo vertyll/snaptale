@@ -1,0 +1,28 @@
+:host {
+  display: block;
+}
+
+form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+}
+
+p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+ui-alert {
+  margin-bottom: 0.75rem;
+}
+
+ui-alert .actions {
+  margin-top: 0.75rem;
+}

@@ -1,0 +1,57 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { Translation } from './translation';
+import { TranslationText } from './translation-text';
+
+const OUTDATED: Translation = {
+  key: 'account.delete',
+  messages: { pl: 'Skasuj konto', en: 'Deactivate the account' },
+  defaults: { pl: 'Dezaktywuj konto', en: 'Deactivate the account' },
+  customized: ['pl'],
+  outdated: { pl: 'Usuń konto' },
+  locked: false,
+};
+const URL = '/api/admin/translations/account.delete/pl';
+
+describe('TranslationText', () => {
+  let fixture: ComponentFixture<TranslationText>;
+  let requests: HttpTestingController;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [provideTranslateService(), provideHttpClient(), provideHttpClientTesting()],
+    });
+    TestBed.inject(TranslateService).setTranslation('pl', { translations: { outdated: { was: 'Było: {{text}}' } } });
+    TestBed.inject(TranslateService).use('pl');
+    requests = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(TranslationText);
+    fixture.componentRef.setInput('translation', OUTDATED);
+    fixture.componentRef.setInput('language', 'pl');
+    await fixture.whenStable();
+  });
+
+  const element = (): HTMLElement => fixture.nativeElement as HTMLElement;
+  const press = (label: string): void =>
+    [...element().querySelectorAll('button')].find(button => button.textContent.includes(label))?.click();
+
+  it('keeps an outdated text by saving it as it is, whatever is being typed', () => {
+    expect(element().textContent).toContain('Było: Usuń konto');
+    const field = element().querySelector('textarea');
+    field!.value = 'Skasuj';
+    field!.dispatchEvent(new Event('input'));
+
+    press('translations.outdated.keep');
+
+    const { request } = requests.expectOne(URL);
+    expect(request.method).toBe('PUT');
+    expect(request.body).toEqual({ text: 'Skasuj konto' });
+  });
+
+  it('gives an outdated text up for the new default', () => {
+    press('translations.outdated.take');
+
+    expect(requests.expectOne(URL).request.method).toBe('DELETE');
+  });
+});

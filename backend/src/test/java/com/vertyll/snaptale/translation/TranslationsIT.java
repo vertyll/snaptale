@@ -17,11 +17,13 @@ import org.springframework.test.web.servlet.RequestBuilder;
 import com.vertyll.snaptale.IntegrationTest;
 import com.vertyll.snaptale.TestUsers;
 import com.vertyll.snaptale.TestUsers.TestUser;
+import com.vertyll.snaptale.common.Language;
 import com.vertyll.snaptale.common.MessageKeys;
 
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.entry;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -77,7 +79,7 @@ class TranslationsIT {
         mvc.perform(get("/api/translations/pl").header(HttpHeaders.IF_NONE_MATCH, before))
             .andExpect(status().isNotModified());
 
-        mvc.perform(change(SAVE, "Zachowaj", "Keep")).andExpect(status().isOk());
+        mvc.perform(change(SAVE, "pl", "Zachowaj")).andExpect(status().isOk());
 
         mvc.perform(get("/api/translations/pl").header(HttpHeaders.IF_NONE_MATCH, before))
             .andExpect(status().isOk())
@@ -94,46 +96,46 @@ class TranslationsIT {
 
     @Test
     void aChangedTextGoesBackToItsDefault() throws Exception {
-        mvc.perform(change(SAVE, "Zachowaj", "Keep"))
-            .andExpect(jsonPath("$.customized").value(true))
+        mvc.perform(change(SAVE, "pl", "Zachowaj"))
+            .andExpect(jsonPath("$.customized").value("pl"))
             .andExpect(jsonPath("$.defaults.pl").value("Zapisz"));
 
-        mvc.perform(reset(SAVE)).andExpect(status().isNoContent());
+        mvc.perform(reset(SAVE, "pl")).andExpect(status().isOk()).andExpect(jsonPath("$.customized").isEmpty());
 
-        mvc.perform(get("/api/translations/en")).andExpect(jsonPath("$['common.save']").value("Save"));
+        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$['common.save']").value("Zapisz"));
     }
 
     @Test
     void aLockedTextIsChangedByNobody() throws Exception {
-        mvc.perform(change(TERMS, "Inny regulamin", "Other terms"))
+        mvc.perform(change(TERMS, "pl", "Inny regulamin"))
             .andExpect(status().isConflict())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_LOCKED));
-        mvc.perform(reset(TERMS)).andExpect(status().isConflict());
+        mvc.perform(reset(TERMS, "pl")).andExpect(status().isConflict());
     }
 
     @Test
     void aTextMustBeAnIcuMessageWithTheVariablesOfItsDefault() throws Exception {
-        mvc.perform(change(SAVE, "{", "Save"))
+        mvc.perform(change(SAVE, "pl", "{"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_INVALID))
             .andExpect(jsonPath("$.args.language").value("pl"));
-        mvc.perform(change(SAVE, "Zapisz", "Save {name}"))
+        mvc.perform(change(SAVE, "en", "Save {name}"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS))
             .andExpect(jsonPath("$.args.placeholders").value("name"));
-        mvc.perform(change(SAVE, "{n, plural, one {#} other {#}}", "Save"))
+        mvc.perform(change(SAVE, "pl", "{n, plural, one {#} other {#}}"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_PLURAL_FORMS))
             .andExpect(jsonPath("$.args.forms").value("one, few, many, other"));
-        mvc.perform(change(SAVE, " ", "Save"))
+        mvc.perform(change(SAVE, "pl", " "))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_EMPTY));
-        mvc.perform(change("no.such.key", "Tak", "Yes")).andExpect(status().isNotFound());
+        mvc.perform(change("no.such.key", "pl", "Tak")).andExpect(status().isNotFound());
     }
 
     @Test
     void aNewReleaseBringsItsDefaultsAndKeepsWhatWasChanged() throws Exception {
-        mvc.perform(change(SAVE, "Zachowaj", "Keep")).andExpect(status().isOk());
+        mvc.perform(change(SAVE, "pl", "Zachowaj")).andExpect(status().isOk());
 
         service.synchronize(
             Map.of(SAVE, new LocalizedText("Zapisz to", "Save it"), "new.key", new LocalizedText("Nowy", "New"))
@@ -145,16 +147,35 @@ class TranslationsIT {
     }
 
     @Test
+    void anOverrideIsOutdatedOnceItsDefaultHasChangedUntilItIsKeptOrGivenUp() throws Exception {
+        mvc.perform(change(SAVE, "pl", "Zachowaj")).andExpect(jsonPath("$.outdated").isEmpty());
+
+        service.synchronize(Map.of(SAVE, new LocalizedText("Zapisz zmiany", "Save changes")));
+
+        TranslationResponse outdated = service.findAll().getFirst();
+        assertThat(outdated.outdated()).containsExactly(entry("pl", "Zapisz"));
+        assertThat(outdated.defaults().pl()).isEqualTo("Zapisz zmiany");
+        assertThat(outdated.messages()).isEqualTo(new LocalizedText("Zachowaj", "Save changes"));
+
+        mvc.perform(change(SAVE, "pl", "Zachowaj"))
+            .andExpect(jsonPath("$.outdated").isEmpty())
+            .andExpect(jsonPath("$.customized").value("pl"));
+
+        service.synchronize(Map.of(SAVE, new LocalizedText("Zachowaj", "Save changes")));
+        assertThat(service.findAll().getFirst().customized()).isEmpty();
+    }
+
+    @Test
     void aTextShippedInOneLanguageIsFilledInByTheAdministrator() throws Exception {
         String key = "new.key";
         service.synchronize(Map.of(key, new LocalizedText("", "Hi {name}")));
         assertThat(service.messages("pl")).isEmpty();
         assertThat(service.messages("en")).containsKey(key);
 
-        mvc.perform(change(key, "Cześć {imie}", "Hi {name}"))
+        mvc.perform(change(key, "pl", "Cześć {imie}"))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS));
-        mvc.perform(change(key, "Cześć {name}", "Hi {name}")).andExpect(status().isOk());
+        mvc.perform(change(key, "pl", "Cześć {name}")).andExpect(status().isOk());
         service.synchronize(Map.of(key, new LocalizedText("", "Hello {name}")));
 
         assertThat(service.messages("pl")).containsEntry(key, "Cześć {name}");
@@ -165,12 +186,12 @@ class TranslationsIT {
     void aTextThatBecomesLockedLosesItsChange() {
         LocalizedText defaults = new LocalizedText("Regulamin", "Terms");
         TranslationEntity terms = new TranslationEntity(TERMS, defaults, Instant.now(clock));
-        terms.customize(new LocalizedText("Inny", "Other"), Instant.now(clock));
+        terms.customize(Language.PL, "Inny", Instant.now(clock));
 
         terms.refreshDefaults(defaults);
 
         assertThat(terms.messages()).isEqualTo(defaults);
-        assertThat(terms.isCustomized()).isFalse();
+        assertThat(TranslationResponse.of(terms).customized()).isEmpty();
     }
 
     @Test
@@ -227,15 +248,15 @@ class TranslationsIT {
             .with(csrf());
     }
 
-    private RequestBuilder change(String key, String pl, String en) {
-        return put("/api/admin/translations/" + key).with(asAdministrator(administrator))
+    private RequestBuilder change(String key, String language, String text) {
+        return put("/api/admin/translations/{key}/{language}", key, language).with(asAdministrator(administrator))
             .with(csrf())
             .contentType(MediaType.APPLICATION_JSON)
-            .content(objectMapper.writeValueAsString(new TranslationRequest(new LocalizedText(pl, en))));
+            .content(objectMapper.writeValueAsString(new TranslationRequest(text)));
     }
 
-    private RequestBuilder reset(String key) {
-        return delete("/api/admin/translations/" + key + "/customization").with(asAdministrator(administrator))
+    private RequestBuilder reset(String key, String language) {
+        return delete("/api/admin/translations/{key}/{language}", key, language).with(asAdministrator(administrator))
             .with(csrf());
     }
 }

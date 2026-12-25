@@ -68,8 +68,9 @@
                 />
               </th>
               <th scope="col">{{ 'translations.key' | translate }}</th>
-              <th scope="col">{{ 'translations.polish' | translate }}</th>
-              <th scope="col">{{ 'translations.english' | translate }}</th>
+              @for (language of languages; track language) {
+                <th scope="col">{{ 'translations.language.' + language | translate }}</th>
+              }
               <th scope="col" uiTableCell="actions" uiTableSticky="end">{{ 'common.actions' | translate }}</th>
             </tr>
           </thead>
@@ -81,31 +82,28 @@
                     type="checkbox"
                     uiCheckbox
                     [checked]="selection.ids().has(translation.key)"
-                    [disabled]="!translation.customized"
+                    [disabled]="!translation.customized.length"
                     [attr.aria-label]="'common.choose' | translate: { name: translation.key }"
                     (change)="selection.toggle(translation.key)"
                   />
                 </td>
                 <th scope="row">
                   {{ translation.key }}
-                  @if (translation.customized) {
-                    <ui-badge tone="primary">{{ 'translations.customized' | translate }}</ui-badge>
-                  }
                 </th>
-                <td lang="pl">
-                  @if (translation.messages.pl) {
-                    <span class="text">{{ translation.messages.pl }}</span>
-                  } @else {
-                    <ui-badge tone="warning">{{ 'translations.missing' | translate }}</ui-badge>
-                  }
-                </td>
-                <td lang="en">
-                  @if (translation.messages.en) {
-                    <span class="text">{{ translation.messages.en }}</span>
-                  } @else {
-                    <ui-badge tone="warning">{{ 'translations.missing' | translate }}</ui-badge>
-                  }
-                </td>
+                @for (language of languages; track language) {
+                  <td>
+                    @if (translation.messages[language]; as text) {
+                      <span class="text" [lang]="language">{{ text }}</span>
+                    } @else {
+                      <ui-badge tone="warning">{{ 'translations.missing' | translate }}</ui-badge>
+                    }
+                    @if (translation.outdated[language] !== undefined) {
+                      <ui-badge tone="warning">{{ 'translations.outdated' | translate }}</ui-badge>
+                    } @else if (translation.customized.includes(language)) {
+                      <ui-badge tone="primary">{{ 'translations.customized' | translate }}</ui-badge>
+                    }
+                  </td>
+                }
                 <td uiTableCell="actions" uiTableSticky="end">
                   <ui-table-actions>
                     @if (translation.locked) {

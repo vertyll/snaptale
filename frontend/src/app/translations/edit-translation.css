@@ -1,16 +1,24 @@
-form {
-  display: grid;
-  gap: 1rem;
+.key,
+.hint {
+  margin: 0;
 }
 
-p {
-  margin: 0;
+.key {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hint {
   color: var(--ui-color-text-muted);
   font-size: 0.875rem;
 }
 
-.key {
-  color: var(--ui-color-text);
-  font-weight: 600;
-  overflow-wrap: anywhere;
+app-translation-text,
+.add {
+  margin-block: 1rem;
+}
+
+app-translation-text + app-translation-text {
+  padding-top: 1rem;
+  border-top: 1px solid var(--ui-color-border);
 }

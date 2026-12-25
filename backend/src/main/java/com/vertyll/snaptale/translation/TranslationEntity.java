@@ -2,12 +2,14 @@ package com.vertyll.snaptale.translation;
 
 import java.time.Instant;
 
+import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-import com.vertyll.snaptale.common.ValidationLimits;
+import com.vertyll.snaptale.common.Language;
 
 import lombok.Getter;
 
@@ -20,20 +22,17 @@ class TranslationEntity {
     @Column(name = "translation_key", nullable = false, updatable = false)
     private String key;
 
-    @Column(name = "message_pl", nullable = false, length = ValidationLimits.TRANSLATION_MAX_LENGTH)
-    private String messagePl;
+    @Embedded
+    @AttributeOverride(name = "message", column = @Column(name = "message_pl"))
+    @AttributeOverride(name = "defaultMessage", column = @Column(name = "default_pl"))
+    @AttributeOverride(name = "overriddenDefault", column = @Column(name = "overridden_default_pl"))
+    private TranslationText pl;
 
-    @Column(name = "message_en", nullable = false, length = ValidationLimits.TRANSLATION_MAX_LENGTH)
-    private String messageEn;
-
-    @Column(name = "default_pl", nullable = false, length = ValidationLimits.TRANSLATION_MAX_LENGTH)
-    private String defaultPl;
-
-    @Column(name = "default_en", nullable = false, length = ValidationLimits.TRANSLATION_MAX_LENGTH)
-    private String defaultEn;
-
-    @Column(nullable = false)
-    private boolean customized;
+    @Embedded
+    @AttributeOverride(name = "message", column = @Column(name = "message_en"))
+    @AttributeOverride(name = "defaultMessage", column = @Column(name = "default_en"))
+    @AttributeOverride(name = "overriddenDefault", column = @Column(name = "overridden_default_en"))
+    private TranslationText en;
 
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
@@ -45,19 +44,24 @@ class TranslationEntity {
 
     TranslationEntity(String key, LocalizedText defaults, Instant now) {
         this.key = key;
-        this.messagePl = defaults.pl();
-        this.messageEn = defaults.en();
-        this.defaultPl = defaults.pl();
-        this.defaultEn = defaults.en();
+        this.pl = new TranslationText(defaults.pl());
+        this.en = new TranslationText(defaults.en());
         this.updatedAt = now;
     }
 
+    TranslationText in(Language language) {
+        return switch (language) {
+            case PL -> pl;
+            case EN -> en;
+        };
+    }
+
     LocalizedText messages() {
-        return new LocalizedText(messagePl, messageEn);
+        return new LocalizedText(pl.getMessage(), en.getMessage());
     }
 
     LocalizedText defaults() {
-        return new LocalizedText(defaultPl, defaultEn);
+        return new LocalizedText(pl.getDefaultMessage(), en.getDefaultMessage());
     }
 
     boolean isLocked() {
@@ -65,22 +69,22 @@ class TranslationEntity {
     }
 
     void refreshDefaults(LocalizedText newDefaults) {
-        LocalizedText refreshed = isLocked() ? newDefaults : messages().replacingDefaults(defaults(), newDefaults);
-        this.defaultPl = newDefaults.pl();
-        this.defaultEn = newDefaults.en();
-        this.messagePl = refreshed.pl();
-        this.messageEn = refreshed.en();
-        this.customized = !refreshed.equals(newDefaults);
+        for (Language language : Language.values()) {
+            TranslationText text = in(language);
+            text.refreshDefault(newDefaults.in(language));
+            if (isLocked()) {
+                text.reset();
+            }
+        }
     }
 
-    void customize(LocalizedText messages, Instant now) {
-        this.messagePl = messages.pl();
-        this.messageEn = messages.en();
-        this.customized = !messages.equals(defaults());
+    void customize(Language language, String message, Instant now) {
+        in(language).customize(message);
         this.updatedAt = now;
     }
 
-    void reset(Instant now) {
-        customize(defaults(), now);
+    void reset(Language language, Instant now) {
+        in(language).reset();
+        this.updatedAt = now;
     }
 }
