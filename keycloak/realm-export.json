@@ -164,6 +164,74 @@
       "termsText": "<p>SnapTale is a demo project built for learning and as a portfolio piece.</p><p>By accepting, you confirm that you:</p><ul><li>accept the <a href=\"http://localhost:4200/terms\" target=\"_blank\" rel=\"noopener\">terms of use</a>;</li><li>have read the <a href=\"http://localhost:4200/privacy\" target=\"_blank\" rel=\"noopener\">privacy policy</a>;</li><li>know that your data is stored on the author’s private server in the European Union.</li></ul>"
     }
   },
+  "defaultRole": {
+    "name": "default-roles-snaptale",
+    "composite": true,
+    "clientRole": false
+  },
+  "roles": {
+    "realm": [
+      {
+        "name": "offline_access",
+        "description": "${role_offline-access}",
+        "composite": false
+      },
+      {
+        "name": "uma_authorization",
+        "description": "${role_uma_authorization}",
+        "composite": false
+      },
+      {
+        "name": "ADMIN",
+        "description": "Administrator: words the texts of the interface",
+        "composite": false
+      },
+      {
+        "name": "default-roles-snaptale",
+        "description": "${role_default-roles}",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "offline_access",
+            "uma_authorization"
+          ],
+          "client": {
+            "account": [
+              "manage-account",
+              "view-profile"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "administrator",
+      "email": "admin@snaptale.local",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "System",
+      "lastName": "Administrator",
+      "attributes": {
+        "terms_and_conditions": [
+          "1790973633"
+        ]
+      },
+      "requiredActions": [],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "snaptale",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-snaptale",
+        "ADMIN"
+      ]
+    }
+  ],
   "clients": [
     {
       "clientId": "snaptale-backend",

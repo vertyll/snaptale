@@ -31,4 +31,5 @@ to the back-end. The back-end's cookies are therefore set on the front-end's add
 ## Errors and translations
 
 The back-end answers every refusal with a message key, and the front-end renders it from the back-end's catalog: [Error
-responses](mechanisms/error-responses.md).
+responses](mechanisms/error-responses.md). The catalog holds every label too, and an administrator edits it:
+[Translation catalog](../backend/docs/mechanisms/translation-catalog.md).

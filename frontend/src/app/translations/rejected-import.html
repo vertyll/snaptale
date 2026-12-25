@@ -1,0 +1,28 @@
+<ui-dialog [heading]="'translations.spreadsheet.rejected' | translate">
+  <p>{{ 'translations.spreadsheet.rejectedHint' | translate }}</p>
+  <ui-scroll-area framed [label]="'translations.spreadsheet.rejected' | translate">
+    <table uiTable striped>
+      <thead>
+        <tr>
+          <th scope="col" uiTableCell="number">{{ 'translations.spreadsheet.column.row' | translate }}</th>
+          <th scope="col">{{ 'translations.key' | translate }}</th>
+          <th scope="col">{{ 'translations.spreadsheet.column.language' | translate }}</th>
+          <th scope="col">{{ 'translations.spreadsheet.column.reason' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (rejection of rejections; track $index) {
+          <tr>
+            <td uiTableCell="number">{{ rejection.row }}</td>
+            <th scope="row">{{ rejection.key }}</th>
+            <td>{{ rejection.language ?? '–' }}</td>
+            <td>{{ rejection.code | translate: rejection.args }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </ui-scroll-area>
+  <button uiButton uiDialogActions cdkFocusInitial type="button" (click)="dialog.close()">
+    {{ 'common.close' | translate }}
+  </button>
+</ui-dialog>

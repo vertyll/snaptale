@@ -41,6 +41,10 @@ public class TestUsers {
         return signedIn(user, TestAccessTokens.of(user.keycloakId()));
     }
 
+    public static RequestPostProcessor asAdministrator(TestUser user) {
+        return signedIn(user, TestAccessTokens.ofAdministrator(user.keycloakId()));
+    }
+
     public static RequestPostProcessor withRejectedAccessToken(TestUser user) {
         return signedIn(user, TestAccessTokens.REJECTED);
     }

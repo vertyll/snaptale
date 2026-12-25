@@ -72,7 +72,7 @@ class SecurityConfig {
 
     private static final String[] PUBLIC_READ_ENDPOINTS = {
         "/api/me",
-        "/api/messages",
+        "/api/translations/*",
         "/api/posts",
         "/api/posts/*",
         "/api/posts/*/comments",
@@ -104,6 +104,8 @@ class SecurityConfig {
         http.authorizeHttpRequests(
             authorize -> authorize.requestMatchers(HttpMethod.GET, PUBLIC_READ_ENDPOINTS)
                 .permitAll()
+                .requestMatchers("/api/admin/**")
+                .hasRole(Roles.ADMIN)
                 .requestMatchers("/api/**")
                 .authenticated()
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/error")

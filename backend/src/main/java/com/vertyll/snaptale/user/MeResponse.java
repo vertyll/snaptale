@@ -4,10 +4,16 @@ import org.jspecify.annotations.Nullable;
 
 import com.vertyll.snaptale.media.MediaStorage;
 
-record MeResponse(@Nullable Me user) {
+/**
+ * Who is signed in.
+ *
+ * @param administrator
+ *     whether the person may word the texts of the interface
+ */
+record MeResponse(@Nullable Me user, boolean administrator) {
 
     static MeResponse anonymous() {
-        return new MeResponse(null);
+        return new MeResponse(null, false);
     }
 
     record Me(long id, String name, String email, @Nullable String bio, @Nullable String avatarUrl) {

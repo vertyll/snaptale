@@ -41,8 +41,8 @@ the user's own to change.
 
 ## Messages
 
-The UI messages ship in `src/main/resources/messages`, ICU MessageFormat, and are served by `MessagesController`.
-A new error is a new key in both files and a constant in `common/MessageKeys`.
+Every text the interface shows, errors included, is a key of the catalog the back-end ships and serves, and an
+administrator edits: [Translation catalog](docs/mechanisms/translation-catalog.md).
 
 ## Database
 
@@ -53,6 +53,8 @@ MySQL, migrated by Flyway (`backend/src/main/resources/db/migration`); Hibernate
 - [Media storage](docs/mechanisms/media-storage.md) – Where uploaded files are written, and how they reach the browser.
 - [Token refresh](docs/mechanisms/token-refresh.md) – How the session keeps a valid access token without signing the
   user out when requests race.
+- [Translation catalog](docs/mechanisms/translation-catalog.md) – Where the text behind every message key comes from,
+  and how an administrator's edits survive a deployment.
 
 ## Running it
 

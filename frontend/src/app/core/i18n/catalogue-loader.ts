@@ -9,6 +9,6 @@ export class CatalogueLoader implements TranslateLoader {
   private readonly http = inject(HttpClient);
 
   getTranslation(language: string): Observable<Record<string, string>> {
-    return this.http.get<Record<string, string>>('/api/messages', { params: { lang: language } });
+    return this.http.get<Record<string, string>>(`/api/translations/${language}`);
   }
 }

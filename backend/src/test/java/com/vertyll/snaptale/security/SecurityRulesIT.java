@@ -60,7 +60,7 @@ class SecurityRulesIT {
         mvc.perform(get("/api/me")).andExpect(status().isOk()).andExpect(jsonPath("$.user").isEmpty());
         mvc.perform(get("/api/posts")).andExpect(status().isOk());
         mvc.perform(get("/api/users/suggested")).andExpect(status().isOk());
-        mvc.perform(get("/api/messages"))
+        mvc.perform(get("/api/translations/pl"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$['errors.status.401']").isString());
         mvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk());
@@ -73,6 +73,30 @@ class SecurityRulesIT {
         mvc.perform(patch("/api/me").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
             .andExpect(status().isUnauthorized());
         mvc.perform(put("/api/posts/1/like").with(csrf())).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void onlyAnAdministratorReachesTheAdministration() throws Exception {
+        TestUsers.TestUser user = users.create("Zwykła");
+
+        mvc.perform(get("/api/admin/translations")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/translations").with(TestUsers.as(user)))
+            .andExpect(status().isForbidden())
+            .andExpect(jsonPath("$.code").value("errors.status.403"));
+        mvc.perform(get("/api/admin/translations").with(TestUsers.asAdministrator(user))).andExpect(status().isOk());
+        mvc.perform(
+            get("/api/admin/translations")
+                .header("Authorization", "Bearer " + TestAccessTokens.ofAdministrator(user.keycloakId()))
+        ).andExpect(status().isOk());
+    }
+
+    @Test
+    void aPersonIsToldWhetherTheyAreAnAdministrator() throws Exception {
+        TestUsers.TestUser user = users.create("Szefowa");
+
+        mvc.perform(get("/api/me").with(TestUsers.as(user))).andExpect(jsonPath("$.administrator").value(false));
+        mvc.perform(get("/api/me").with(TestUsers.asAdministrator(user)))
+            .andExpect(jsonPath("$.administrator").value(true));
     }
 
     @Test

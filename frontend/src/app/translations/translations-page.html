@@ -1,0 +1,142 @@
+<ui-page-header [heading]="'translations.title' | translate">
+  {{ 'translations.spreadsheet.hint' | translate }}
+  <a uiButton uiPageActions appearance="outlined" download [href]="exportUrl">
+    <ng-icon name="heroArrowDownTray" size="18" />{{ 'translations.spreadsheet.export' | translate }}
+  </a>
+  <button uiButton uiPageActions type="button" appearance="outlined" [loading]="importing()" (click)="file.click()">
+    <ng-icon name="heroArrowUpTray" size="18" />{{ 'translations.spreadsheet.import' | translate }}
+  </button>
+</ui-page-header>
+<input #file hidden type="file" [accept]="spreadsheets" (change)="import(file)" />
+<ui-filter-bar>
+  <app-search-field
+    uiFilterSearch
+    [label]="'translations.search' | translate"
+    [clearLabel]="'translations.search.clear' | translate"
+    [query]="find()"
+    (queryChange)="search($event)"
+  />
+  <ui-filter
+    single
+    [label]="'common.status' | translate"
+    [clearLabel]="'translations.filters.any' | translate"
+    [options]="showOptions()"
+    [value]="show()"
+    (valueChange)="choose($event)"
+  />
+</ui-filter-bar>
+@if (resource.error(); as error) {
+  <app-load-failure missingHeading="error.notFound" [error]="error" (retry)="resource.reload()" />
+} @else if (found(); as found) {
+  <ui-table-bar [countText]="'translations.count' | translate: { count: found.length }">
+    <button
+      uiButton
+      iconOnly
+      type="button"
+      size="small"
+      appearance="text"
+      [disabled]="!selection.ids().size"
+      [attr.aria-label]="'common.actionsForChosen' | translate: { count: selection.ids().size }"
+      [uiTooltip]="'common.actionsForChosen' | translate: { count: selection.ids().size }"
+      [uiMenuTrigger]="forChosen"
+    >
+      <ng-icon name="heroEllipsisVertical" size="18" />
+    </button>
+    <ng-template #forChosen>
+      <ui-menu>
+        <button uiMenuItem type="button" (activated)="restoreChosen()">
+          {{ 'translations.resetChosen' | translate: { count: selection.ids().size } }}
+        </button>
+      </ui-menu>
+    </ng-template>
+  </ui-table-bar>
+  @if (found.length) {
+    <ui-loading [active]="resource.isLoading()">
+      <ui-scroll-area framed [label]="'translations.title' | translate">
+        <table uiTable striped>
+          <thead>
+            <tr>
+              <th scope="col" class="choose">
+                <input
+                  type="checkbox"
+                  uiCheckbox
+                  [checked]="selection.all()"
+                  [indeterminate]="selection.some()"
+                  [disabled]="!changed().length"
+                  [attr.aria-label]="'common.chooseAll' | translate"
+                  (change)="selection.toggleAll()"
+                />
+              </th>
+              <th scope="col">{{ 'translations.key' | translate }}</th>
+              <th scope="col">{{ 'translations.polish' | translate }}</th>
+              <th scope="col">{{ 'translations.english' | translate }}</th>
+              <th scope="col" uiTableCell="actions" uiTableSticky="end">{{ 'common.actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (translation of rows(); track translation.key) {
+              <tr uiTableRow [selected]="selection.ids().has(translation.key)">
+                <td class="choose">
+                  <input
+                    type="checkbox"
+                    uiCheckbox
+                    [checked]="selection.ids().has(translation.key)"
+                    [disabled]="!translation.customized"
+                    [attr.aria-label]="'common.choose' | translate: { name: translation.key }"
+                    (change)="selection.toggle(translation.key)"
+                  />
+                </td>
+                <th scope="row">
+                  {{ translation.key }}
+                  @if (translation.customized) {
+                    <ui-badge tone="primary">{{ 'translations.customized' | translate }}</ui-badge>
+                  }
+                </th>
+                <td lang="pl">
+                  <span class="text">{{ translation.messages.pl }}</span>
+                </td>
+                <td lang="en">
+                  <span class="text">{{ translation.messages.en }}</span>
+                </td>
+                <td uiTableCell="actions" uiTableSticky="end">
+                  <ui-table-actions>
+                    @if (translation.locked) {
+                      <span
+                        class="locked"
+                        role="img"
+                        tabindex="0"
+                        [attr.aria-label]="'translations.locked' | translate"
+                        [uiTooltip]="'translations.locked' | translate"
+                      >
+                        <ng-icon name="heroLockClosed" size="18" />
+                      </span>
+                    } @else {
+                      <button
+                        uiButton
+                        iconOnly
+                        type="button"
+                        appearance="text"
+                        [attr.aria-label]="'translations.edit.title' | translate: { key: translation.key }"
+                        [uiTooltip]="'common.edit' | translate"
+                        (click)="edit(translation)"
+                      >
+                        <ng-icon name="heroPencilSquare" size="18" />
+                      </button>
+                    }
+                  </ui-table-actions>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </ui-scroll-area>
+    </ui-loading>
+    <app-paginator [total]="found.length" [paging]="paging" />
+  } @else {
+    <ui-empty-state [heading]="'translations.none' | translate">
+      <p>{{ 'translations.noneHint' | translate }}</p>
+    </ui-empty-state>
+  }
+} @else {
+  <app-rows-skeleton />
+}

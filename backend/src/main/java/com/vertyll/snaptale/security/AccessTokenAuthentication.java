@@ -1,7 +1,6 @@
 package com.vertyll.snaptale.security;
 
 import java.io.Serial;
-import java.util.List;
 import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
@@ -18,7 +17,7 @@ final class AccessTokenAuthentication extends AbstractAuthenticationToken {
     private final Jwt accessToken;
 
     AccessTokenAuthentication(OAuth2AuthenticationToken session, Jwt accessToken) {
-        super(List.of());
+        super(KeycloakRealmRoles.of(accessToken));
         this.session = session;
         this.accessToken = accessToken;
         setAuthenticated(true);

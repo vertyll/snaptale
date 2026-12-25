@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   heroArrowRightOnRectangle,
+  heroLanguage,
   heroLockClosed,
   heroShieldCheck,
   heroShieldExclamation,
@@ -16,13 +17,17 @@ import { ErrorMessages } from '../core/errors/error-messages';
 import { KeycloakAccount, SecondFactor } from '../core/keycloak';
 import { Session } from '../core/session/session';
 
-/** The signed-in person: their profile, the password and the second factor on Keycloak's pages, and the way out. */
+/**
+ * The signed-in person: their profile, the texts for an administrator, the password and the second factor on Keycloak's
+ * pages, and the way out.
+ */
 @Component({
   selector: 'app-account-menu',
   imports: [NgIcon, RouterLink, TranslatePipe, UiAvatar, UiMenu, UiMenuItem, UiMenuTrigger, UiTopBarAction],
   viewProviders: [
     provideIcons({
       heroArrowRightOnRectangle,
+      heroLanguage,
       heroLockClosed,
       heroShieldCheck,
       heroShieldExclamation,
@@ -38,6 +43,7 @@ export class AccountMenu {
 
   protected readonly account = inject(KeycloakAccount);
   protected readonly me = this.session.me;
+  protected readonly administrator = this.session.administrator;
   protected readonly secondFactor = signal<SecondFactor | null>(null);
 
   constructor() {

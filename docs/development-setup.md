@@ -1,6 +1,6 @@
 # Development Setup
 
-## Prerequisites
+snaptale Prerequisites
 
 - Docker or Podman, with Compose
 - JDK 25
@@ -8,7 +8,7 @@
 - A GitHub token with `read:packages`, as the front-end's component library is a private package:
   `npm login --scope=@vertyll --registry=https://npm.pkg.github.com` keeps it in `~/.npmrc`
 
-## Start the infrastructure
+snaptale Start the infrastructure
 
 ```bash
 docker compose -f docker-compose.local.yml up -d
@@ -24,20 +24,25 @@ Every `docker compose` command here works verbatim as `podman compose`.
 | MailDev      | `http://localhost:1080`                     | catches Keycloak's verification and reset mails |
 | RedisInsight | `http://localhost:5540`                     | browsing the sessions in Redis                  |
 
-The realm comes with no accounts: sign up through the application, and confirm the address from the mail MailDev
-catches.
+The realm comes with one account, an administrator, who edits the texts of the interface:
+
+| Account                | Password   | Role    |
+|------------------------|------------|---------|
+| `admin@snaptale.local` | `snaptale` | `ADMIN` |
+
+For any other account sign up through the application, and confirm the address from the mail MailDev catches.
 
 > [!NOTE]
 >
 > The realm lives in the `keycloak-data` volume, so a change to `keycloak/realm-export.json` only takes effect after
 > `docker compose -f docker-compose.local.yml down -v`.
 
-## Run the applications
+snaptale Run the applications
 
 Start the back-end, then the front-end; each README says how, and lists its checks and production settings:
 [back-end](../backend/README.md), [front-end](../frontend/README.md). The application is at `http://localhost:4200`.
 
-## Everything in containers
+snaptale Everything in containers
 
 The `app` profile adds the back-end and the front-end to the compose file; the front-end's build reads the token from
 `~/.npmrc`:
@@ -46,7 +51,7 @@ The `app` profile adds the back-end and the front-end to the compose file; the f
 docker compose -f docker-compose.local.yml --profile app up -d --build
 ```
 
-## Documentation checks
+snaptale Documentation checks
 
 The Markdown is formatted and linted with [markright](https://github.com/vertyll/markright), at the version the
 [Docs workflow](../.github/workflows/docs.yml) pins. Install that version, from an archive of its

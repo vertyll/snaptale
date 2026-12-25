@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { administratorGuard } from './core/session/administrator-guard';
 import { sessionGuard } from './core/session/session-guard';
 import { Layout } from './layout/layout';
 
@@ -38,6 +39,17 @@ export const routes: Routes = [
         title: 'upload.title',
         canActivate: [sessionGuard],
         loadComponent: () => import('./upload/upload-page').then(m => m.UploadPage),
+      },
+      {
+        path: 'translations',
+        title: 'translations.title',
+        canActivate: [administratorGuard],
+        loadComponent: () => import('./translations/translations-page').then(m => m.TranslationsPage),
+      },
+      {
+        path: 'forbidden',
+        title: 'error.forbidden',
+        loadComponent: () => import('./shared/forbidden').then(m => m.Forbidden),
       },
       {
         path: 'terms',

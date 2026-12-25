@@ -17,9 +17,8 @@ A refusal of the security filter chain, which no controller sees, is the same do
 challenge RFC 6750 asks for, `WWW-Authenticate: Bearer` with `error="invalid_token"` or `error="insufficient_scope"`;
 a browser's session cookie has no scheme to challenge for, so its refusals carry none.
 
-The catalog is the back-end's: it ships in `backend/src/main/resources/messages` (`pl.json`, `en.json`, ICU
-MessageFormat) and `GET /api/messages?lang=pl|en` serves it with an `ETag`, so a browser asks each time whether it has
-changed. It is not editable at runtime.
+The catalog is the back-end's, served by `GET /api/translations/{language}`, and an administrator can change its texts:
+[Translation catalog](../../backend/docs/mechanisms/translation-catalog.md).
 
 The front-end renders it. `CatalogueLoader` loads the catalog for the language in the `lang` cookie, and
 `IcuMessageCompiler` formats a key with its arguments. In `core/errors/api-error.ts`, `messageOf(error)` is the

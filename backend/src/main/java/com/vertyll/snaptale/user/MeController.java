@@ -1,5 +1,6 @@
 package com.vertyll.snaptale.user;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 
 import org.jspecify.annotations.Nullable;
@@ -19,6 +20,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.vertyll.snaptale.media.AvatarCrop;
 import com.vertyll.snaptale.security.CurrentUser;
+import com.vertyll.snaptale.security.Roles;
 import com.vertyll.snaptale.security.Viewer;
 
 import lombok.RequiredArgsConstructor;
@@ -31,8 +33,11 @@ class MeController {
     private final MeService service;
 
     @GetMapping
-    MeResponse me(Viewer viewer) {
-        return viewer.userId().map(service::me).map(MeResponse::new).orElseGet(MeResponse::anonymous);
+    MeResponse me(Viewer viewer, HttpServletRequest request) {
+        return viewer.userId()
+            .map(service::me)
+            .map(user -> new MeResponse(user, request.isUserInRole(Roles.ADMIN)))
+            .orElseGet(MeResponse::anonymous);
     }
 
     @PatchMapping

@@ -3,7 +3,9 @@ import { TranslateService } from '@ngx-translate/core';
 import {
   provideUiDialogTexts,
   provideUiExpandableTextTexts,
+  provideUiLoadingTexts,
   provideUiLoadMoreTexts,
+  provideUiPaginatorTexts,
   provideUiPreviewTexts,
 } from '@vertyll/ui/texts';
 
@@ -23,8 +25,19 @@ export const uiTexts: Provider[] = [
   provideUiExpandableTextTexts(
     translated(translate => ({ moreLabel: translate('post.more'), lessLabel: translate('post.less') })),
   ),
+  provideUiLoadingTexts(translated(translate => ({ label: translate('common.loading') }))),
   provideUiLoadMoreTexts(
     translated(translate => ({ loadingLabel: translate('common.loading'), retryLabel: translate('common.retry') })),
+  ),
+  provideUiPaginatorTexts(
+    translated(translate => ({
+      firstLabel: translate('pagination.first'),
+      previousLabel: translate('pagination.previous'),
+      nextLabel: translate('pagination.next'),
+      lastLabel: translate('pagination.last'),
+      pageSizeLabel: translate('pagination.pageSize'),
+      pageText: (page: number, pageCount: number) => translate('pagination.page', { page, pages: pageCount }),
+    })),
   ),
   provideUiPreviewTexts(
     translated(translate => ({

@@ -7,6 +7,11 @@
       <a uiMenuItem [routerLink]="['/profile', me.id]">
         <ng-icon uiMenuIcon name="heroUserCircle" size="18" />{{ 'nav.profile' | translate }}
       </a>
+      @if (administrator()) {
+        <a uiMenuItem routerLink="/translations">
+          <ng-icon uiMenuIcon name="heroLanguage" size="18" />{{ 'translations.title' | translate }}
+        </a>
+      }
       <button uiMenuItem type="button" (activated)="account.changePassword()">
         <ng-icon uiMenuIcon name="heroLockClosed" size="18" />{{ 'nav.password' | translate }}
       </button>

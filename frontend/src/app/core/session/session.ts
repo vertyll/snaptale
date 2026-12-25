@@ -18,14 +18,21 @@ export class Session {
   private readonly http = inject(HttpClient);
   private readonly pages = inject(KeycloakPages);
   private readonly state = signal<Me | null>(null);
+  private readonly mayAdminister = signal(false);
 
   readonly me = this.state.asReadonly();
   readonly signedIn = computed(() => this.state() !== null);
 
+  /** Whether the person may word the texts of SnapTale. */
+  readonly administrator = this.mayAdminister.asReadonly();
+
   load(): Observable<Me | null> {
-    return this.http.get<{ user: Me | null }>('/api/me').pipe(
+    return this.http.get<{ user: Me | null; administrator: boolean }>('/api/me').pipe(
+      tap(({ user, administrator }) => {
+        this.state.set(user);
+        this.mayAdminister.set(administrator);
+      }),
       map(({ user }) => user),
-      tap(user => this.state.set(user)),
     );
   }
 

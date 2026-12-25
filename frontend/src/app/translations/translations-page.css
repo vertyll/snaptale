@@ -1,0 +1,28 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+/* One line of each text, however long it is: the whole of it is in the dialog. */
+.text {
+  display: block;
+  overflow: hidden;
+  max-width: 22rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* As narrow as the checkbox in it. */
+.choose {
+  width: 1px;
+}
+
+/* In the place of the button it stands for, and as large. */
+.locked {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--ui-color-text-muted);
+}

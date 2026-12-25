@@ -70,6 +70,11 @@ apply, and `BearerTokenAccounts` links its account exactly as a sign-in does. A 
 `WWW-Authenticate: Bearer error="invalid_token"`, and a path the token's account may not reach `403` with
 `WWW-Authenticate: Bearer error="insufficient_scope"` ([Error responses](mechanisms/error-responses.md)).
 
+What an account may do comes from the token too: `KeycloakRealmRoles` turns the realm roles in its
+`realm_access.roles` claim into authorities. The only one SnapTale uses is `ADMIN`, which `/api/admin/**` requires.
+`GET /api/me` answers whether the caller is an `administrator`, so the front-end shows the pages of one. The role is
+given in Keycloak's admin console, under *Users → the account → Role mapping*, and works from the next token.
+
 Keycloak, for its keys and its tokens as for its account API, is called with a ten-second timeout to connect and to
 answer.
 
@@ -137,6 +142,7 @@ image holding it in `/themes`, which the Keycloak theme workflow publishes on a 
 | `security/LocalizedAuthorizationRequestResolver`                        | PKCE and the language                                       |
 | `auth/KeycloakUserService`, `auth/BearerTokenAccounts`                  | linking the account at sign-in and for bearer tokens        |
 | `security/SessionAccessTokenFilter`, `security/SessionAccessTokens`     | a session's request authorized by its token                 |
+| `security/KeycloakRealmRoles`                                           | the realm roles of the token as authorities                 |
 | `security/SingleFlightRefreshTokenProvider`, `security/SharedRefreshes` | one refresh per refresh token                               |
 | `security/LogoutUrlResponder`                                           | Keycloak's end-session address                              |
 | `security/KeycloakLanguageFilter`                                       | the language stored on the account before an account action |

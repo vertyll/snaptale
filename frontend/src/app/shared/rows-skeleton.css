@@ -1,0 +1,16 @@
+.frame {
+  overflow: hidden;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-surface);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 4rem;
+  gap: 1.5rem;
+  padding: 1.25rem 1rem;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--ui-color-border);
+}

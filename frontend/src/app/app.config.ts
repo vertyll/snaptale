@@ -54,7 +54,7 @@ export const appConfig: ApplicationConfig = {
       inject(KeycloakPreferences).start();
       return forkJoin([inject(LanguageChoice).start(), inject(Session).load()]);
     }),
-    provideUiLocale(() => inject(LanguageChoice).current),
+    provideUiLocale(() => inject(LanguageChoice).locale),
     uiTexts,
     // Icons apply their SVG style through the DOM, as the Content Security Policy refuses style attributes.
     provideNgIconsConfig({}, withContentSecurityPolicy()),

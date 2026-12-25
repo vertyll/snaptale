@@ -25,6 +25,7 @@
 
         <archunit.version>1.5.1</archunit.version>
         <icu4j.version>79.1</icu4j.version>
+        <poi.version>6.0.1</poi.version>
 
         <error-prone.version>2.54.0</error-prone.version>
         <nullaway.version>0.14.4</nullaway.version>
@@ -166,7 +167,11 @@
             <groupId>com.ibm.icu</groupId>
             <artifactId>icu4j</artifactId>
             <version>${icu4j.version}</version>
-            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${poi.version}</version>
         </dependency>
     </dependencies>
 

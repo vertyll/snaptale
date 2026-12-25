@@ -13,6 +13,7 @@ An Angular application, served by nginx. It holds no token: sign-in and the sess
 | `src/app/search`        | people and videos by name                                                                         |
 | `src/app/upload`        | sending a video                                                                                   |
 | `src/app/legal`         | the terms of use and the privacy policy                                                           |
+| `src/app/translations`  | the texts of the interface, for an administrator to edit                                          |
 | `src/app/layout`        | the side bar, the top bar, the tab bar of a phone and their menus                                 |
 | `src/app/shared`        | what more than one page uses: the player, the comments, the lists, following and sharing          |
 | `src/app/core`          | the session, the texts, the errors and the page's title                                           |

@@ -1,7 +1,5 @@
-package com.vertyll.snaptale.messages;
+package com.vertyll.snaptale.translation;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedParameterizedType;
 import java.lang.reflect.AnnotatedType;
@@ -18,50 +16,43 @@ import jakarta.validation.Constraint;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.core.annotation.AnnotationUtils;
-import org.springframework.core.io.ClassPathResource;
 
-import com.vertyll.snaptale.common.Language;
 import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.ValidationLimits;
 
-import com.ibm.icu.text.MessagePattern;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.core.importer.ImportOption;
 
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
 
-class MessagesTest {
+class DefaultTranslationsTest {
 
     @Test
-    void everyMessageKeyHasPolishText() throws IOException, IllegalAccessException {
-        assertThat(messages(Language.PL).keySet()).containsAll(messageKeys());
+    void everyMessageKeyHasAText() throws IllegalAccessException {
+        assertThat(translations().keySet()).containsAll(messageKeys());
     }
 
     @Test
-    void everyLanguageHasTheSameKeys() throws IOException {
-        Set<String> polish = messages(Language.PL).keySet();
-        for (Language language : Language.values()) {
-            assertThat(messages(language).keySet()).as(language.tag()).containsExactlyInAnyOrderElementsOf(polish);
-        }
+    void everyConstraintMessageIsAMessageKey() {
+        assertThat(constraintMessages()).contains(MessageKeys.REQUIRED).isSubsetOf(translations().keySet());
     }
 
     @Test
-    void everyConstraintMessageIsAMessageKey() throws IOException {
-        assertThat(constraintMessages()).contains(MessageKeys.REQUIRED).isSubsetOf(messages(Language.PL).keySet());
+    void everyTextFitsWhereItIsKept() {
+        assertThat(translations().values()).allSatisfy(text -> {
+            assertThat(text.pl()).hasSizeLessThanOrEqualTo(ValidationLimits.TRANSLATION_MAX_LENGTH);
+            assertThat(text.en()).hasSizeLessThanOrEqualTo(ValidationLimits.TRANSLATION_MAX_LENGTH);
+        });
     }
 
     @Test
-    void everyTextIsValidIcu() throws IOException {
-        for (Language language : Language.values()) {
-            messages(language).forEach(
-                (key, text) -> assertThatCode(() -> new MessagePattern(text)).as(language.tag() + " " + key)
-                    .doesNotThrowAnyException()
-            );
-        }
+    void onlyTheTermsAndThePrivacyPolicyAreLocked() {
+        assertThat(translations().keySet().stream().filter(DefaultTranslations::isLocked))
+            .contains("legal.terms.p1", "legal.terms.lastModified", "legal.privacy.p1", "legal.privacy.lastModified")
+            .allMatch(key -> key.startsWith("legal."));
     }
 
     private static Set<String> constraintMessages() {
@@ -95,7 +86,7 @@ class MessagesTest {
 
     private static boolean isConfigurationProperties(JavaClass javaClass) {
         return javaClass.isAnnotatedWith(ConfigurationProperties.class)
-                || javaClass.getEnclosingClass().map(MessagesTest::isConfigurationProperties).orElse(false);
+                || javaClass.getEnclosingClass().map(DefaultTranslationsTest::isConfigurationProperties).orElse(false);
     }
 
     private static Stream<Annotation> annotations(Field field) {
@@ -105,13 +96,11 @@ class MessagesTest {
     private static Stream<Annotation> annotations(AnnotatedType type) {
         Stream<AnnotatedType> nested = type instanceof AnnotatedParameterizedType parameterized
                 ? Arrays.stream(parameterized.getAnnotatedActualTypeArguments()) : Stream.empty();
-        return Stream.concat(Arrays.stream(type.getAnnotations()), nested.flatMap(MessagesTest::annotations));
+        return Stream
+            .concat(Arrays.stream(type.getAnnotations()), nested.flatMap(DefaultTranslationsTest::annotations));
     }
 
-    private static Map<String, String> messages(Language language) throws IOException {
-        try (InputStream input = new ClassPathResource(MessagesController.resource(language)).getInputStream()) {
-            return JsonMapper.builder().build().readValue(input, new TypeReference<>() {
-            });
-        }
+    private static Map<String, LocalizedText> translations() {
+        return DefaultTranslations.load(JsonMapper.builder().build());
     }
 }

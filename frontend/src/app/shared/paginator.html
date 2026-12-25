@@ -1,0 +1,9 @@
+<ui-paginator
+  [label]="'pagination.label' | translate"
+  [pageSizes]="sizes"
+  [total]="total()"
+  [page]="paging().page()"
+  [pageSize]="paging().size()"
+  (pageChange)="paging().set($event)"
+  (pageSizeChange)="paging().size.set($event)"
+/>
