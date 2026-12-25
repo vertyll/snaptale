@@ -1735,7 +1735,7 @@ packages:
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
   '@vertyll/ui@file:../../.packages/vertyll-ui-0.1.0.tgz':
-    resolution: {integrity: sha512-6DupGc6T5nFWrfgHOfVKcPKZz+Ep7bep1Pj8jIMr7lmfXcx4Bz2NU9bOwUadJN4vrMLd+TxxqEYIQvDmfVjf/A==, tarball: file:../../.packages/vertyll-ui-0.1.0.tgz}
+    resolution: {integrity: sha512-pQO4q4f0JxKgMt1wGuavPzQcCPJ2pZKReVYvPaCv0W6Vd/8Aj+F6xuEiMKR2SDqf4xGPSQFxlcEiLGaamX+Uhw==, tarball: file:../../.packages/vertyll-ui-0.1.0.tgz}
     version: 0.1.0
     peerDependencies:
       '@angular/aria': ^22.3.0
