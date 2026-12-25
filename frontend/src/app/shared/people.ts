@@ -3,6 +3,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { ErrorMessages } from '../core/errors/error-messages';
 import { Session } from '../core/session/session';
 import { CursorList, CursorPage } from './cursor-list';
+import { entriesOf } from './entries-of';
 
 export interface UserSummary {
   id: number;
@@ -27,7 +28,10 @@ export class People {
   /** Goes up each time the back end has taken a change of whom the person follows. */
   readonly revision = this.saved.asReadonly();
 
-  private readonly suggestions = httpResource<UserSummary[]>(() => '/api/users/suggested', { defaultValue: [] });
+  private readonly suggestions = httpResource<UserSummary[]>(() => '/api/users/suggested', {
+    parse: entriesOf<UserSummary>,
+    defaultValue: [],
+  });
 
   /** The people the signed-in person follows, from the one followed last. */
   readonly followed = computed(() =>

@@ -1,7 +1,5 @@
 package com.vertyll.snaptale.follow;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.vertyll.snaptale.common.Cursor;
 import com.vertyll.snaptale.common.CursorPage;
+import com.vertyll.snaptale.common.ListResponse;
 import com.vertyll.snaptale.security.CurrentUser;
 import com.vertyll.snaptale.security.Viewer;
 import com.vertyll.snaptale.user.UserSummary;
@@ -31,8 +30,8 @@ class FollowController {
     }
 
     @GetMapping("/api/users/suggested")
-    List<UserSummary> suggested(Viewer viewer) {
-        return graph.suggestedTo(viewer);
+    ListResponse<UserSummary> suggested(Viewer viewer) {
+        return new ListResponse<>(graph.suggestedTo(viewer));
     }
 
     @PutMapping("/api/users/{userId}/follow")

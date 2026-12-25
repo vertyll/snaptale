@@ -77,8 +77,8 @@ class SocialIT {
 
         mvc.perform(get("/api/users/suggested").with(as(viewer)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$[*].id", not(hasItem((int) viewer.id()))))
-            .andExpect(jsonPath("$[*].id", not(hasItem((int) followed.id()))));
+            .andExpect(jsonPath("$.items[*].id", not(hasItem((int) viewer.id()))))
+            .andExpect(jsonPath("$.items[*].id", not(hasItem((int) followed.id()))));
     }
 
     @ParameterizedTest
