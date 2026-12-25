@@ -83,8 +83,8 @@ class PostIT {
             .andExpect(jsonPath("$.post.likeCount").value(1))
             .andExpect(jsonPath("$.post.likedByMe").value(true))
             .andExpect(jsonPath("$.post.commentCount").value(1))
-            .andExpect(jsonPath("$.newerId").isEmpty())
-            .andExpect(jsonPath("$.olderId").isEmpty());
+            .andExpect(jsonPath("$.newer").isEmpty())
+            .andExpect(jsonPath("$.older").isEmpty());
         mvc.perform(get("/api/posts/" + postId)).andExpect(jsonPath("$.post.likedByMe").value(false));
         mvc.perform(get("/api/posts/%d/comments".formatted(postId)))
             .andExpect(status().isOk())
@@ -166,8 +166,8 @@ class PostIT {
         createPost(users.create("Obcy"), "Cudzy");
 
         mvc.perform(get("/api/posts/" + middle))
-            .andExpect(jsonPath("$.newerId").value(newer))
-            .andExpect(jsonPath("$.olderId").value(older));
+            .andExpect(jsonPath("$.newer.id").value(newer))
+            .andExpect(jsonPath("$.older.id").value(older));
     }
 
     @Test

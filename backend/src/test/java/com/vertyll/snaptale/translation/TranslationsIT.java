@@ -19,11 +19,11 @@ import com.vertyll.snaptale.TestUsers;
 import com.vertyll.snaptale.TestUsers.TestUser;
 import com.vertyll.snaptale.common.Language;
 import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.translation.TranslationResponse.KeyTranslation;
 
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.entry;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -97,10 +97,14 @@ class TranslationsIT {
     @Test
     void aChangedTextGoesBackToItsDefault() throws Exception {
         mvc.perform(change(SAVE, "pl", "Zachowaj"))
-            .andExpect(jsonPath("$.customized").value("pl"))
-            .andExpect(jsonPath("$.defaults.pl").value("Zapisz"));
+            .andExpect(jsonPath("$.translations[0].customized").value(true))
+            .andExpect(jsonPath("$.translations[0].language").value("pl"))
+            .andExpect(jsonPath("$.translations[0].text").value("Zachowaj"))
+            .andExpect(jsonPath("$.translations[0].defaultText").value("Zapisz"));
 
-        mvc.perform(reset(SAVE, "pl")).andExpect(status().isOk()).andExpect(jsonPath("$.customized").isEmpty());
+        mvc.perform(reset(SAVE, "pl"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.translations[0].customized").value(false));
 
         mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$['common.save']").value("Zapisz"));
     }
@@ -143,26 +147,27 @@ class TranslationsIT {
 
         assertThat(service.findAll()).extracting(TranslationResponse::key).containsExactly(SAVE, "new.key");
         assertThat(service.messages("pl")).containsEntry(SAVE, "Zachowaj").containsEntry("new.key", "Nowy");
-        assertThat(service.findAll().getFirst().defaults().en()).isEqualTo("Save it");
+        assertThat(service.findAll().getFirst().translations().get(1).defaultText()).isEqualTo("Save it");
     }
 
     @Test
     void anOverrideIsOutdatedOnceItsDefaultHasChangedUntilItIsKeptOrGivenUp() throws Exception {
-        mvc.perform(change(SAVE, "pl", "Zachowaj")).andExpect(jsonPath("$.outdated").isEmpty());
+        mvc.perform(change(SAVE, "pl", "Zachowaj"))
+            .andExpect(jsonPath("$.translations[0].overriddenDefault").isEmpty());
 
         service.synchronize(Map.of(SAVE, new LocalizedText("Zapisz zmiany", "Save changes")));
 
-        TranslationResponse outdated = service.findAll().getFirst();
-        assertThat(outdated.outdated()).containsExactly(entry("pl", "Zapisz"));
-        assertThat(outdated.defaults().pl()).isEqualTo("Zapisz zmiany");
-        assertThat(outdated.messages()).isEqualTo(new LocalizedText("Zachowaj", "Save changes"));
+        assertThat(service.findAll().getFirst().translations()).containsExactly(
+            new KeyTranslation(Language.PL, "Zachowaj", "Zapisz zmiany", true, "Zapisz"),
+            new KeyTranslation(Language.EN, "Save changes", "Save changes", false, null)
+        );
 
         mvc.perform(change(SAVE, "pl", "Zachowaj"))
-            .andExpect(jsonPath("$.outdated").isEmpty())
-            .andExpect(jsonPath("$.customized").value("pl"));
+            .andExpect(jsonPath("$.translations[0].overriddenDefault").isEmpty())
+            .andExpect(jsonPath("$.translations[0].customized").value(true));
 
         service.synchronize(Map.of(SAVE, new LocalizedText("Zachowaj", "Save changes")));
-        assertThat(service.findAll().getFirst().customized()).isEmpty();
+        assertThat(service.findAll().getFirst().translations()).noneMatch(KeyTranslation::customized);
     }
 
     @Test
@@ -191,7 +196,7 @@ class TranslationsIT {
         terms.refreshDefaults(defaults);
 
         assertThat(terms.messages()).isEqualTo(defaults);
-        assertThat(TranslationResponse.of(terms).customized()).isEmpty();
+        assertThat(TranslationResponse.of(terms).translations()).noneMatch(KeyTranslation::customized);
     }
 
     @Test

@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 import com.vertyll.snaptale.follow.FollowGraph;
+import com.vertyll.snaptale.follow.PersonCard;
 import com.vertyll.snaptale.media.MediaStorage;
 import com.vertyll.snaptale.security.Viewer;
 import com.vertyll.snaptale.user.UserDirectory;
@@ -45,8 +46,10 @@ class PostCards {
                     post.getText(),
                     Objects.requireNonNull(MediaStorage.publicUrl(post.getVideoPath())),
                     post.getCreatedAt(),
-                    Objects.requireNonNull(authors.get(post.getAuthorId())),
-                    followed.contains(post.getAuthorId()),
+                    PersonCard.of(
+                        Objects.requireNonNull(authors.get(post.getAuthorId())),
+                        followed.contains(post.getAuthorId())
+                    ),
                     likeCounts.getOrDefault(post.requireId(), 0L),
                     commentCounts.getOrDefault(post.requireId(), 0L),
                     liked.contains(post.requireId())

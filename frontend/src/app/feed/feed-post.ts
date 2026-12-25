@@ -55,7 +55,7 @@ export class FeedPost {
   private readonly people = inject(People);
   protected readonly share = inject(Share);
   protected readonly follows = computed(() =>
-    this.people.isFollowed(this.post().author.id, this.post().authorFollowedByMe),
+    this.people.isFollowed(this.post().author.id, this.post().author.followedByMe),
   );
   protected readonly isMine = computed(() => this.session.me()?.id === this.post().author.id);
 

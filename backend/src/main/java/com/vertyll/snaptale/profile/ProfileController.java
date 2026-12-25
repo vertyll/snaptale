@@ -18,6 +18,7 @@ import com.vertyll.snaptale.common.CursorPage;
 import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.common.ValidationLimits;
 import com.vertyll.snaptale.follow.FollowGraph;
+import com.vertyll.snaptale.follow.PersonCard;
 import com.vertyll.snaptale.post.PostCard;
 import com.vertyll.snaptale.post.PostCatalog;
 import com.vertyll.snaptale.security.Viewer;

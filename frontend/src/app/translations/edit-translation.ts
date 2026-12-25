@@ -43,6 +43,9 @@ export class EditTranslation {
   }
 
   private isShown(language: Language): boolean {
-    return this.translation().messages[language] !== '' || this.begun().includes(language);
+    return (
+      this.translation().translations.some(each => each.language === language && each.text !== '') ||
+      this.begun().includes(language)
+    );
   }
 }

@@ -126,8 +126,8 @@ class PostService {
             .toList();
     }
 
-    private static @Nullable Long first(List<Long> ids) {
-        return ids.isEmpty() ? null : ids.getFirst();
+    private static @Nullable PostReference first(List<Long> ids) {
+        return ids.isEmpty() ? null : new PostReference(ids.getFirst());
     }
 
     private PostEntity get(long postId) {

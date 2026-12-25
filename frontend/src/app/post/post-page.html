@@ -50,7 +50,7 @@
             <ng-icon name="heroTrash" size="20" />
           </button>
         } @else {
-          <app-follow-button size="small" [person]="post.author" [followed]="post.authorFollowedByMe" />
+          <app-follow-button size="small" [person]="post.author" [followed]="post.author.followedByMe" />
         }
       </div>
       <h1>{{ post.text }}</h1>

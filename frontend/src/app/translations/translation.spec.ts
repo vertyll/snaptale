@@ -1,12 +1,17 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { matching, rejectionsOf, Translation } from './translation';
+import { Language } from '../core/i18n/language-choice';
+import { KeyTranslation, matching, rejectionsOf, Translation } from './translation';
 
-const translation = (key: string, pl: string, en: string, customized: Translation['customized'] = []): Translation => ({
+const textIn = (language: Language, text: string, customized: Language[]): KeyTranslation => ({
+  language,
+  text,
+  defaultText: text,
+  customized: customized.includes(language),
+  overriddenDefault: null,
+});
+const translation = (key: string, pl: string, en: string, customized: Language[] = []): Translation => ({
   key,
-  messages: { pl, en },
-  defaults: { pl, en },
-  customized,
-  outdated: {},
+  translations: [textIn('pl', pl, customized), textIn('en', en, customized)],
   locked: false,
 });
 
@@ -31,7 +36,11 @@ describe('matching', () => {
   });
 
   it('leaves only those whose default has changed since they were worded when asked', () => {
-    const outdated = { ...translation('common.old', 'Moje', 'Mine', ['pl']), outdated: { pl: 'Stare' } };
+    const mine = translation('common.old', 'Moje', 'Mine', ['pl']);
+    const outdated = {
+      ...mine,
+      translations: mine.translations.map(each => (each.customized ? { ...each, overriddenDefault: 'Stare' } : each)),
+    };
 
     expect(matching([...all, outdated], '', 'outdated')).toEqual([outdated]);
   });

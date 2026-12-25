@@ -33,7 +33,8 @@ key with no text in any language is a mistake, and the application does not star
 
 Each language is on its own: a text filled in or changed in Polish does not stop the English one from following its
 default at the next deployment. Each is also saved and given back its default on its own, with `PUT` and `DELETE` on
-`/api/admin/translations/{key}/{language}`.
+`/api/admin/translations/{key}/{language}`. The page gets a key with its `translations`, one for each language: the
+`text` shown, the `defaultText`, whether it is `customized`, and the `overriddenDefault` of an outdated one.
 
 ## Outdated overrides
 

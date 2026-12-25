@@ -1,19 +1,20 @@
 import { Message, messageOf } from '../core/errors/api-error';
-import { Language, LANGUAGES } from '../core/i18n/language-choice';
+import { Language } from '../core/i18n/language-choice';
 
-export interface LocalizedText {
-  pl: string;
-  en: string;
+/** What a key says in one language. */
+export interface KeyTranslation {
+  language: Language;
+  text: string;
+  defaultText: string;
+  /** Whether an administrator has worded it differently from the default. */
+  customized: boolean;
+  /** The default it was written against, once there is another; it may have been empty. */
+  overriddenDefault: string | null;
 }
 
 export interface Translation {
   key: string;
-  messages: LocalizedText;
-  defaults: LocalizedText;
-  /** The languages an administrator has worded differently from the default. */
-  customized: Language[];
-  /** Those of them whose default has changed since, each with the default it was written against. */
-  outdated: Partial<LocalizedText>;
+  translations: KeyTranslation[];
   /** Nobody may word it differently: it changes only with the code. */
   locked: boolean;
 }
@@ -41,18 +42,26 @@ export function matching(translations: readonly Translation[], text: string, sho
   return translations.filter(
     translation =>
       (show === undefined || isIn(show, translation)) &&
-      [translation.key, ...Object.values(translation.messages)].some(value => value.toLowerCase().includes(needle)),
+      [translation.key, ...translation.translations.map(each => each.text)].some(value =>
+        value.toLowerCase().includes(needle),
+      ),
   );
 }
 
-function isIn(show: string, { messages, customized, outdated }: Translation): boolean {
+/** Whether it is worded differently from the default in a language at least. */
+export function isCustomized({ translations }: Translation): boolean {
+  return translations.some(({ customized }) => customized);
+}
+
+function isIn(show: string, translation: Translation): boolean {
+  const { translations } = translation;
   switch (show) {
     case CHANGED:
-      return customized.length > 0;
+      return isCustomized(translation);
     case MISSING:
-      return LANGUAGES.some(language => !messages[language]);
+      return translations.some(({ text }) => !text);
     case OUTDATED:
-      return Object.keys(outdated).length > 0;
+      return translations.some(({ overriddenDefault }) => overriddenDefault !== null);
     default:
       return true;
   }

@@ -31,10 +31,12 @@ import { Player } from '../shared/player';
 import { Post, Posts } from '../shared/posts';
 import { Share } from '../shared/share';
 
+type PostReference = Pick<Post, 'id'>;
+
 interface PostDetails {
   post: Post;
-  newerId: number | null;
-  olderId: number | null;
+  newer: PostReference | null;
+  older: PostReference | null;
 }
 
 /** One video over the whole window, with its comments, and the author's others before and after it. */
@@ -94,7 +96,7 @@ export class PostPage {
 
   protected readonly neighbors = computed(() => {
     const details = this.details.hasValue() ? this.details.value() : undefined;
-    return { newer: details?.newerId ?? null, older: details?.olderId ?? null };
+    return { newer: details?.newer?.id ?? null, older: details?.older?.id ?? null };
   });
 
   constructor() {

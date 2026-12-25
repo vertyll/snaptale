@@ -4,15 +4,14 @@ import { finalize, Observable } from 'rxjs';
 import { ErrorMessages } from '../core/errors/error-messages';
 import { Session } from '../core/session/session';
 import { CursorList, CursorPage } from './cursor-list';
-import { UserSummary } from './people';
+import { PersonCard } from './people';
 
 export interface Post {
   id: number;
   text: string;
   videoUrl: string;
   createdAt: string;
-  author: UserSummary;
-  authorFollowedByMe: boolean;
+  author: PersonCard;
   likeCount: number;
   commentCount: number;
   likedByMe: boolean;
