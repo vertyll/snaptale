@@ -15,7 +15,7 @@
           <tr>
             <td uiTableCell="number">{{ rejection.row }}</td>
             <th scope="row">{{ rejection.key }}</th>
-            <td>{{ rejection.language ?? '–' }}</td>
+            <td>{{ rejection.language ?? '-' }}</td>
             <td>{{ rejection.code | translate: rejection.args }}</td>
           </tr>
         }

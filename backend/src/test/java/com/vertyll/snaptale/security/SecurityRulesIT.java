@@ -62,7 +62,7 @@ class SecurityRulesIT {
         mvc.perform(get("/api/users/suggested")).andExpect(status().isOk());
         mvc.perform(get("/api/translations/pl"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$['errors.status.401']").isString());
+            .andExpect(jsonPath("$.entries['errors.status.401']").isString());
         mvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk());
 
         mvc.perform(get("/api/me/following"))

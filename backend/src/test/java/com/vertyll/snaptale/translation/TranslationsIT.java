@@ -84,7 +84,7 @@ class TranslationsIT {
         mvc.perform(get("/api/translations/pl").header(HttpHeaders.IF_NONE_MATCH, before))
             .andExpect(status().isOk())
             .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-cache"))
-            .andExpect(jsonPath("$['common.save']").value("Zachowaj"));
+            .andExpect(jsonPath("$.entries['common.save']").value("Zachowaj"));
     }
 
     @Test
@@ -106,7 +106,7 @@ class TranslationsIT {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.translations[0].customized").value(false));
 
-        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$['common.save']").value("Zapisz"));
+        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$.entries['common.save']").value("Zapisz"));
     }
 
     @Test
@@ -225,13 +225,13 @@ class TranslationsIT {
             .andExpect(jsonPath("$.args.rejections[0].key").value(TERMS))
             .andExpect(jsonPath("$.args.rejections[0].language").value("pl"))
             .andExpect(jsonPath("$.args.rejections[0].code").value(MessageKeys.TRANSLATION_IMPORT_LOCKED_KEY));
-        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$['common.save']").value("Zapisz"));
+        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$.entries['common.save']").value("Zapisz"));
 
         mvc.perform(importFile(TranslationSpreadsheetTest.sheet(header, keep)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.updated").value(1))
             .andExpect(jsonPath("$.unchanged").value(0));
-        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$['common.save']").value("Zachowaj"));
+        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$.entries['common.save']").value("Zachowaj"));
     }
 
     @Test

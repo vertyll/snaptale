@@ -192,7 +192,6 @@
   "translations.default": "Domyślnie: {text}",
   "translations.noDefault": "Bez tekstu domyślnego. Dopóki go nie zapiszesz, w aplikacji widać klucz.",
   "translations.addLanguage": "Dodaj język",
-  "translations.noText": "brak tekstu",
   "translations.outdated": "Nieaktualne",
   "translations.outdated.heading": "Tekst domyślny zmienił się po Twojej edycji",
   "translations.outdated.keep": "Zostaw mój",

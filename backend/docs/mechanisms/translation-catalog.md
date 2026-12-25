@@ -103,8 +103,9 @@ The answer to an import that was taken counts the keys, `updated` and `unchanged
 ## Who reads it
 
 The front-end loads one language from `GET /api/translations/{language}`, which is public, as the pages of a visitor
-need their texts too. The answer carries an `ETag` and `Cache-Control: no-cache`, so a browser asks each time whether
-the texts have changed, and gets an empty `304` when they have not.
+need their texts too. It answers `{ "language": "pl", "entries": { "common.save": "Zapisz" } }`, and carries an `ETag`
+and `Cache-Control: no-cache`, so a browser asks each time whether the texts have changed, and gets an empty `304` when
+they have not.
 
 The texts come from the back-end, not from files of the front-end, so an administrator corrects one without a release.
 The price is that nothing is shown while the back-end cannot be reached, and that a new label needs the back-end that

@@ -5,9 +5,9 @@
   @if (previousDefault(); as previous) {
     <ui-alert tone="warning" [heading]="'translations.outdated.heading' | translate">
       <p>
-        {{ 'translations.outdated.was' | translate: { text: previous.text || ('translations.noText' | translate) } }}
+        {{ 'translations.outdated.was' | translate: { text: previous.text || '-' } }}
       </p>
-      <p>{{ 'translations.outdated.now' | translate: { text: default() || ('translations.noText' | translate) } }}</p>
+      <p>{{ 'translations.outdated.now' | translate: { text: default() || '-' } }}</p>
       <div class="actions">
         <button uiButton type="button" size="small" appearance="outlined" [loading]="confirming()" (click)="confirm()">
           {{ 'translations.outdated.keep' | translate }}

@@ -192,7 +192,6 @@
   "translations.default": "Default: {text}",
   "translations.noDefault": "No default text. Until you save one, the application shows the key.",
   "translations.addLanguage": "Add a language",
-  "translations.noText": "no text",
   "translations.outdated": "Outdated",
   "translations.outdated.heading": "The default text has changed since you edited this one",
   "translations.outdated.keep": "Keep mine",

@@ -25,9 +25,12 @@ class TranslationController {
 
     /** A browser asks each time whether the texts have changed, so that a changed one is not shown as it was. */
     @GetMapping("/{language}")
-    ResponseEntity<Map<String, String>> messages(@PathVariable String language) {
+    ResponseEntity<CatalogueResponse> messages(@PathVariable String language) {
         Map<String, String> messages = service.messages(language);
-        return ResponseEntity.ok().cacheControl(CacheControl.noCache()).eTag(fingerprintOf(messages)).body(messages);
+        return ResponseEntity.ok()
+            .cacheControl(CacheControl.noCache())
+            .eTag(fingerprintOf(messages))
+            .body(new CatalogueResponse(language, messages));
     }
 
     private String fingerprintOf(Map<String, String> messages) {
