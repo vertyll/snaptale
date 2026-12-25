@@ -34,7 +34,7 @@ final class LogoutUrlResponder extends OidcClientInitiatedLogoutSuccessHandler {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         objectMapper.writeValue(
             response.getOutputStream(),
-            Map.of("logoutUrl", determineTargetUrl(request, response, authentication))
+            Map.of("logout_url", determineTargetUrl(request, response, authentication))
         );
     }
 }

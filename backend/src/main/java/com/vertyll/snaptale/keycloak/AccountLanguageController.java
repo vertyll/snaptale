@@ -22,7 +22,7 @@ import lombok.RequiredArgsConstructor;
  * person in, so they open in SnapTale's language however the person reaches them.
  */
 @RestController
-@RequestMapping("/api/me/language")
+@RequestMapping("/me/language")
 @RequiredArgsConstructor
 class AccountLanguageController {
 

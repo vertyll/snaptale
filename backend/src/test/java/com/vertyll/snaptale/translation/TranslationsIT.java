@@ -74,14 +74,14 @@ class TranslationsIT {
 
     @Test
     void theTextsAreSentAgainOnlyOnceTheyHaveChanged() throws Exception {
-        String before = mvc.perform(get("/api/translations/pl")).andReturn().getResponse().getHeader(HttpHeaders.ETAG);
+        String before = mvc.perform(get("/translations/pl")).andReturn().getResponse().getHeader(HttpHeaders.ETAG);
         assertThat(before).isNotNull();
-        mvc.perform(get("/api/translations/pl").header(HttpHeaders.IF_NONE_MATCH, before))
+        mvc.perform(get("/translations/pl").header(HttpHeaders.IF_NONE_MATCH, before))
             .andExpect(status().isNotModified());
 
         mvc.perform(change(SAVE, "pl", "Zachowaj")).andExpect(status().isOk());
 
-        mvc.perform(get("/api/translations/pl").header(HttpHeaders.IF_NONE_MATCH, before))
+        mvc.perform(get("/translations/pl").header(HttpHeaders.IF_NONE_MATCH, before))
             .andExpect(status().isOk())
             .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-cache"))
             .andExpect(jsonPath("$.entries['common.save']").value("Zachowaj"));
@@ -89,7 +89,7 @@ class TranslationsIT {
 
     @Test
     void aLanguageSnapTaleDoesNotHaveIsNotFound() throws Exception {
-        mvc.perform(get("/api/translations/de"))
+        mvc.perform(get("/translations/de"))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_LANGUAGE_NOT_FOUND));
     }
@@ -100,13 +100,13 @@ class TranslationsIT {
             .andExpect(jsonPath("$.translations[0].customized").value(true))
             .andExpect(jsonPath("$.translations[0].language").value("pl"))
             .andExpect(jsonPath("$.translations[0].text").value("Zachowaj"))
-            .andExpect(jsonPath("$.translations[0].defaultText").value("Zapisz"));
+            .andExpect(jsonPath("$.translations[0].default_text").value("Zapisz"));
 
         mvc.perform(reset(SAVE, "pl"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.translations[0].customized").value(false));
 
-        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$.entries['common.save']").value("Zapisz"));
+        mvc.perform(get("/translations/pl")).andExpect(jsonPath("$.entries['common.save']").value("Zapisz"));
     }
 
     @Test
@@ -153,7 +153,7 @@ class TranslationsIT {
     @Test
     void anOverrideIsOutdatedOnceItsDefaultHasChangedUntilItIsKeptOrGivenUp() throws Exception {
         mvc.perform(change(SAVE, "pl", "Zachowaj"))
-            .andExpect(jsonPath("$.translations[0].overriddenDefault").isEmpty());
+            .andExpect(jsonPath("$.translations[0].overridden_default").isEmpty());
 
         service.synchronize(Map.of(SAVE, new LocalizedText("Zapisz zmiany", "Save changes")));
 
@@ -163,7 +163,7 @@ class TranslationsIT {
         );
 
         mvc.perform(change(SAVE, "pl", "Zachowaj"))
-            .andExpect(jsonPath("$.translations[0].overriddenDefault").isEmpty())
+            .andExpect(jsonPath("$.translations[0].overridden_default").isEmpty())
             .andExpect(jsonPath("$.translations[0].customized").value(true));
 
         service.synchronize(Map.of(SAVE, new LocalizedText("Zachowaj", "Save changes")));
@@ -225,18 +225,18 @@ class TranslationsIT {
             .andExpect(jsonPath("$.args.rejections[0].key").value(TERMS))
             .andExpect(jsonPath("$.args.rejections[0].language").value("pl"))
             .andExpect(jsonPath("$.args.rejections[0].code").value(MessageKeys.TRANSLATION_IMPORT_LOCKED_KEY));
-        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$.entries['common.save']").value("Zapisz"));
+        mvc.perform(get("/translations/pl")).andExpect(jsonPath("$.entries['common.save']").value("Zapisz"));
 
         mvc.perform(importFile(TranslationSpreadsheetTest.sheet(header, keep)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.updated").value(1))
             .andExpect(jsonPath("$.unchanged").value(0));
-        mvc.perform(get("/api/translations/pl")).andExpect(jsonPath("$.entries['common.save']").value("Zachowaj"));
+        mvc.perform(get("/translations/pl")).andExpect(jsonPath("$.entries['common.save']").value("Zachowaj"));
     }
 
     @Test
     void anExportedFileIsImportedWithoutAChange() throws Exception {
-        byte[] exported = mvc.perform(get("/api/admin/translations/export").with(asAdministrator(administrator)))
+        byte[] exported = mvc.perform(get("/admin/translations/export").with(asAdministrator(administrator)))
             .andExpect(status().isOk())
             .andExpect(header().string(HttpHeaders.CONTENT_TYPE, TranslationSpreadsheet.CONTENT_TYPE))
             .andReturn()
@@ -247,21 +247,21 @@ class TranslationsIT {
     }
 
     private RequestBuilder importFile(byte[] content) {
-        return multipart("/api/admin/translations/import")
+        return multipart("/admin/translations/imports")
             .file(new MockMultipartFile("file", "translations.xlsx", TranslationSpreadsheet.CONTENT_TYPE, content))
             .with(asAdministrator(administrator))
             .with(csrf());
     }
 
     private RequestBuilder change(String key, String language, String text) {
-        return put("/api/admin/translations/{key}/{language}", key, language).with(asAdministrator(administrator))
+        return put("/admin/translations/{key}/{language}", key, language).with(asAdministrator(administrator))
             .with(csrf())
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(new TranslationRequest(text)));
     }
 
     private RequestBuilder reset(String key, String language) {
-        return delete("/api/admin/translations/{key}/{language}", key, language).with(asAdministrator(administrator))
+        return delete("/admin/translations/{key}/{language}", key, language).with(asAdministrator(administrator))
             .with(csrf());
     }
 }

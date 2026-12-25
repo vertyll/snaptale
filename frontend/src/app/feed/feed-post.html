@@ -1,10 +1,10 @@
 <article [attr.aria-label]="post().text">
   <div class="frame">
     @if (near()) {
-      <app-player [src]="post().videoUrl" [active]="active()">
+      <app-player [src]="post().video_url" [active]="active()">
         <div class="about">
           <a [routerLink]="['/profile', post().author.id]">{{ post().author.name | handle }}</a>
-          <small>{{ post().createdAt | uiRelativeTime }}</small>
+          <small>{{ post().created_at | uiRelativeTime }}</small>
           <ui-expandable-text [text]="post().text" />
         </div>
       </app-player>
@@ -13,7 +13,7 @@
   <div class="actions">
     <div class="author">
       <a [routerLink]="['/profile', post().author.id]" [attr.aria-label]="post().author.name">
-        <ui-avatar decorative [name]="post().author.name" [src]="post().author.avatarUrl ?? undefined" />
+        <ui-avatar decorative [name]="post().author.name" [src]="post().author.avatar_url ?? undefined" />
       </a>
       @if (!isMine()) {
         <button
@@ -34,22 +34,22 @@
     <button
       class="action"
       type="button"
-      [class.liked]="post().likedByMe"
+      [class.liked]="post().liked_by_me"
       [class.pressed]="likePressed()"
-      [attr.aria-pressed]="post().likedByMe"
-      [attr.aria-label]="('post.like' | translate) + ' ' + (post().likeCount | uiCompact)"
+      [attr.aria-pressed]="post().liked_by_me"
+      [attr.aria-label]="('post.like' | translate) + ' ' + (post().like_count | uiCompact)"
       (click)="toggleLike()"
     >
-      <span><ng-icon size="22" name="heroHeartSolid" /></span>{{ post().likeCount | uiCompact }}
+      <span><ng-icon size="22" name="heroHeartSolid" /></span>{{ post().like_count | uiCompact }}
     </button>
     <button
       class="action"
       type="button"
       [attr.aria-expanded]="commentsOpen()"
-      [attr.aria-label]="('post.comments' | translate) + ' ' + (post().commentCount | uiCompact)"
+      [attr.aria-label]="('post.comments' | translate) + ' ' + (post().comment_count | uiCompact)"
       (click)="comments.emit()"
     >
-      <span><ng-icon size="22" name="heroChatBubbleOvalLeftSolid" /></span>{{ post().commentCount | uiCompact }}
+      <span><ng-icon size="22" name="heroChatBubbleOvalLeftSolid" /></span>{{ post().comment_count | uiCompact }}
     </button>
     <button class="action" type="button" (click)="share.page('/post/' + post().id, post().text)">
       <span><ng-icon size="20" name="heroShareSolid" /></span>{{ 'post.share' | translate }}

@@ -32,8 +32,13 @@ server {
 
     # The back end is on the application's own address, so that the browser sends it the session's cookie. Its answers
     # carry the headers it gives them.
-    location ~ ^/(api|oauth2|login/oauth2)/ {
+    location ~ ^/(oauth2|login/oauth2)/ {
         proxy_pass ${BACKEND_INTERNAL_URL};
+    }
+
+    # The API stands at the root of the back end; the prefix, which only tells it apart from the pages, ends here.
+    location /api/ {
+        proxy_pass ${BACKEND_INTERNAL_URL}/;
         proxy_request_buffering off;
     }
 

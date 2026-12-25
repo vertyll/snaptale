@@ -26,7 +26,8 @@ flowchart LR
 | `backend` ([back-end](../backend/README.md))    | a Spring Boot API over MySQL and Redis                                   |
 
 The browser talks only to the front-end's nginx, which forwards `/api/*`, `/oauth2/*`, `/login/oauth2/*` and `/media/*`
-to the back-end. The back-end's cookies are therefore set on the front-end's address and every API call is same-origin.
+to the back-end; `/api` ends at nginx, so `/api/posts` reaches the back-end as `/posts`. The back-end's cookies are
+therefore set on the front-end's address and every API call is same-origin.
 
 ## Errors and translations
 

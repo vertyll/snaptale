@@ -13,11 +13,6 @@ import org.jspecify.annotations.Nullable;
  */
 public record CursorPage<T>(List<T> items, @Nullable String next) {
 
-    /** How many entries to read for a page of this size: one more says whether another page follows. */
-    public static int read(int size) {
-        return size + 1;
-    }
-
     /**
      * Makes a page of the entries read.
      *

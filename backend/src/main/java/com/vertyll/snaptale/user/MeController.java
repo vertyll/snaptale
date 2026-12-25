@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.validation.BindException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -18,15 +19,17 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.vertyll.snaptale.common.MergePatch;
 import com.vertyll.snaptale.media.AvatarCrop;
 import com.vertyll.snaptale.security.CurrentUser;
 import com.vertyll.snaptale.security.Roles;
 import com.vertyll.snaptale.security.Viewer;
 
 import lombok.RequiredArgsConstructor;
+import tools.jackson.databind.node.ObjectNode;
 
 @RestController
-@RequestMapping("/api/me")
+@RequestMapping("/me")
 @RequiredArgsConstructor
 class MeController {
 
@@ -40,9 +43,9 @@ class MeController {
             .orElseGet(MeResponse::anonymous);
     }
 
-    @PatchMapping
-    MeResponse.Me updateProfile(CurrentUser user, @Valid @RequestBody ProfileRequest request) {
-        return service.updateProfile(user.id(), request);
+    @PatchMapping(consumes = MergePatch.MEDIA_TYPE)
+    MeResponse.Me updateProfile(CurrentUser user, @RequestBody ObjectNode patch) throws BindException {
+        return service.updateProfile(user.id(), patch);
     }
 
     @PutMapping(path = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

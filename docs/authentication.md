@@ -49,7 +49,7 @@ so there the cookies are `SNAPTALE_SESSION` and `XSRF-TOKEN` and neither is `Sec
 ## Account actions
 
 The account menu changes the password and turns the second factor on and off on Keycloak's own pages, so no password and
-no TOTP secret passes through SnapTale. `GET /api/me/second-factor` reads the caller's OTP credential from Keycloak's
+no TOTP secret passes through SnapTale. `GET /me/second-factor` reads the caller's OTP credential from Keycloak's
 account API (`/realms/snaptale/account/credentials`) with the caller's own access token, which carries the `account`
 audience and the `manage-account` role every account gets, so SnapTale needs no right to read anyone else's credentials.
 The menu then sends the signed-in browser to `/oauth2/authorization/keycloak?kc_action=…`, and
@@ -60,7 +60,7 @@ through the usual sign-in to `/`.
 
 ## Every API request is authorized by a token
 
-For a request to `/api/*` with a session, `SessionAccessTokenFilter` takes the access token from the session,
+For a request to the API with a session, `SessionAccessTokenFilter` takes the access token from the session,
 refreshing it when it is about to expire, and authorizes the request with that token rather than with the session. The
 token is verified like any resource server's: the signature against Keycloak's published keys, the issuer, the expiry
 and the audience (`snaptale-api`). The request's identity comes from the token, not from the session.
@@ -71,8 +71,8 @@ apply, and `BearerTokenAccounts` links its account exactly as a sign-in does. A 
 `WWW-Authenticate: Bearer error="insufficient_scope"` ([Error responses](mechanisms/error-responses.md)).
 
 What an account may do comes from the token too: `KeycloakRealmRoles` turns the realm roles in its
-`realm_access.roles` claim into authorities. The only one SnapTale uses is `ADMIN`, which `/api/admin/**` requires.
-`GET /api/me` answers whether the caller is an `administrator`, so the front-end shows the pages of one. The role is
+`realm_access.roles` claim into authorities. The only one SnapTale uses is `ADMIN`, which `/admin/**` requires.
+`GET /me` answers whether the caller is an `administrator`, so the front-end shows the pages of one. The role is
 given in Keycloak's admin console, under *Users → the account → Role mapping*, and works from the next token.
 
 Keycloak, for its keys and its tokens as for its account API, is called with a ten-second timeout to connect and to
@@ -85,7 +85,7 @@ The session lives in Redis for ten hours, and its access token is refreshed once
 
 ## Signing out
 
-The front-end posts to `/api/auth/logout`. The back-end ends its session and answers with Keycloak's end-session
+The front-end posts to `/auth/logout`. The back-end ends its session and answers with Keycloak's end-session
 address, carrying the ID token; the browser follows it, Keycloak ends its session and returns to the front-end.
 
 ## CSRF
@@ -111,7 +111,7 @@ shares with the application and for a year, and each reads whenever a page loads
 
 The language goes both ways. The sign-in page opens in the application's language, sent as `ui_locales`; Keycloak shows
 a signed-in person their account's language instead, so the application stores a signed-in person's choice there at
-once, through `PUT /api/me/language`, and again before an account action. The language the reader last chose, in the
+once, through `PUT /me/language`, and again before an account action. The language the reader last chose, in the
 application or in Keycloak's own menu, is kept in the cookie `ui_locale_snaptale`, which both write, under the domain
 Keycloak shares with the application, the parent of Keycloak's host (on localhost, every port), and for a year: the
 front-end, which also keeps the `lang` cookie the back-end reads in step with it, reads it whenever a page loads and

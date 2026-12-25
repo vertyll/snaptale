@@ -26,10 +26,10 @@ import { Follows, FollowsOf } from './follows';
 import { Picture } from './picture';
 
 interface Profile {
-  user: { id: number; name: string; bio: string | null; avatarUrl: string | null; joinedAt: string };
+  user: { id: number; name: string; bio: string | null; avatar_url: string | null; joined_at: string };
   follows: { followers: number; following: number };
   likes: number;
-  followedByMe: boolean;
+  followed_by_me: boolean;
 }
 
 /** A person: who they are, whom they follow, and their videos; to themselves also those they liked. */
@@ -77,9 +77,9 @@ export class ProfilePage {
   protected countsOf({
     follows,
     likes,
-    followedByMe,
+    followed_by_me,
   }: Profile): { key: string; count: number; which?: FollowsOf['which'] }[] {
-    const changed = Number(this.people.isFollowed(this.id(), followedByMe)) - Number(followedByMe);
+    const changed = Number(this.people.isFollowed(this.id(), followed_by_me)) - Number(followed_by_me);
     return [
       { key: 'profile.following', count: follows.following, which: 'following' },
       { key: 'profile.followers', count: follows.followers + changed, which: 'followers' },

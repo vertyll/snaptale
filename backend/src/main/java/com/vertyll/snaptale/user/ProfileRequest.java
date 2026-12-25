@@ -16,7 +16,8 @@ record ProfileRequest(
 ) {
 
     ProfileRequest {
-        name = name.strip();
+        // A patch may clear the name, which the constraint then refuses.
+        name = name == null ? "" : name.strip();
         bio = bio == null || bio.isBlank() ? null : bio.strip();
     }
 }

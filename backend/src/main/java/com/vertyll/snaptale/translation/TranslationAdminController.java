@@ -22,7 +22,7 @@ import com.vertyll.snaptale.common.ListResponse;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/admin/translations")
+@RequestMapping("/admin/translations")
 @RequiredArgsConstructor
 class TranslationAdminController {
 
@@ -44,7 +44,7 @@ class TranslationAdminController {
             .body(service.exportSpreadsheet());
     }
 
-    @PostMapping(path = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(path = "/imports", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     TranslationImportResponse importSpreadsheet(@RequestParam("file") MultipartFile file) {
         return service.importSpreadsheet(file);
     }

@@ -5,11 +5,11 @@ import { Language } from '../core/i18n/language-choice';
 export interface KeyTranslation {
   language: Language;
   text: string;
-  defaultText: string;
+  default_text: string;
   /** Whether an administrator has worded it differently from the default. */
   customized: boolean;
   /** The default it was written against, once there is another; it may have been empty. */
-  overriddenDefault: string | null;
+  overridden_default: string | null;
 }
 
 export interface Translation {
@@ -61,7 +61,7 @@ function isIn(show: string, translation: Translation): boolean {
     case MISSING:
       return translations.some(({ text }) => !text);
     case OUTDATED:
-      return translations.some(({ overriddenDefault }) => overriddenDefault !== null);
+      return translations.some(({ overridden_default }) => overridden_default !== null);
     default:
       return true;
   }

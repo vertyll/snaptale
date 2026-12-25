@@ -9,12 +9,12 @@ import { PersonCard } from './people';
 export interface Post {
   id: number;
   text: string;
-  videoUrl: string;
-  createdAt: string;
+  video_url: string;
+  created_at: string;
   author: PersonCard;
-  likeCount: number;
-  commentCount: number;
-  likedByMe: boolean;
+  like_count: number;
+  comment_count: number;
+  liked_by_me: boolean;
 }
 
 /** The posts of the back end, and what is done with one wherever it shows. */
@@ -44,7 +44,7 @@ export class Posts {
   }
 
   find(query: string): CursorList<Post> {
-    return this.list('/api/posts', { query });
+    return this.list('/api/posts', { q: query });
   }
 
   /** Sends a new post, and says how much of it has gone. */
@@ -69,9 +69,9 @@ export class Posts {
         return;
       }
       this.liking.add(post.id);
-      const address = `/api/posts/${post.id}/like`;
-      show({ ...post, likedByMe: !post.likedByMe, likeCount: post.likeCount + (post.likedByMe ? -1 : 1) });
-      (post.likedByMe ? this.http.delete(address) : this.http.put(address, null))
+      const address = `/api/me/likes/${post.id}`;
+      show({ ...post, liked_by_me: !post.liked_by_me, like_count: post.like_count + (post.liked_by_me ? -1 : 1) });
+      (post.liked_by_me ? this.http.delete(address) : this.http.put(address, null))
         .pipe(finalize(() => this.liking.delete(post.id)))
         .subscribe({
           error: (error: unknown) => {
@@ -83,6 +83,6 @@ export class Posts {
   }
 
   private list(address: string, params: Record<string, string> = {}): CursorList<Post> {
-    return new CursorList(after => this.http.get<CursorPage<Post>>(address, { params: { ...params, after } }));
+    return new CursorList(cursor => this.http.get<CursorPage<Post>>(address, { params: { ...params, cursor } }));
   }
 }

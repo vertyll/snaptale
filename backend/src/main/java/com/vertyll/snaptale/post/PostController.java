@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,9 +19,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.vertyll.snaptale.common.Cursor;
 import com.vertyll.snaptale.common.CursorPage;
 import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.PageQuery;
 import com.vertyll.snaptale.common.ValidationLimits;
 import com.vertyll.snaptale.security.CurrentUser;
 import com.vertyll.snaptale.security.Viewer;
@@ -30,23 +29,23 @@ import com.vertyll.snaptale.security.Viewer;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/posts")
+@RequestMapping("/posts")
 @RequiredArgsConstructor
 class PostController {
 
     private final PostService service;
     private final PostCatalog catalog;
 
-    /** Every post, or with {@code query} those whose text holds it. */
+    /** Every post, or with {@code q} those whose text holds it. */
     @GetMapping
     CursorPage<PostCard> posts(
         Viewer viewer,
         @RequestParam(
             defaultValue = ""
-        ) @Size(max = ValidationLimits.SEARCH_MAX_LENGTH, message = MessageKeys.TOO_LONG) String query,
-        @RequestParam(defaultValue = "") Cursor after
+        ) @Size(max = ValidationLimits.SEARCH_MAX_LENGTH, message = MessageKeys.TOO_LONG) String q,
+        @Valid PageQuery page
     ) {
-        return query.isBlank() ? catalog.all(after, viewer) : catalog.search(query, after, viewer);
+        return q.isBlank() ? catalog.all(page, viewer) : catalog.search(q, page, viewer);
     }
 
     @GetMapping("/{postId}")
@@ -70,21 +69,9 @@ class PostController {
         service.delete(postId, user.id());
     }
 
-    @PutMapping("/{postId}/like")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void like(CurrentUser user, @PathVariable long postId) {
-        service.like(postId, user.id());
-    }
-
-    @DeleteMapping("/{postId}/like")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void unlike(CurrentUser user, @PathVariable long postId) {
-        service.unlike(postId, user.id());
-    }
-
     @GetMapping("/{postId}/comments")
-    CursorPage<CommentView> comments(@PathVariable long postId, @RequestParam(defaultValue = "") Cursor after) {
-        return service.comments(postId, after);
+    CursorPage<CommentView> comments(@PathVariable long postId, @Valid PageQuery page) {
+        return service.comments(postId, page);
     }
 
     @PostMapping("/{postId}/comments")

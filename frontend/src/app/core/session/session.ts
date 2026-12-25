@@ -8,8 +8,8 @@ export interface Me {
   name: string;
   email: string;
   bio: string | null;
-  avatarUrl: string | null;
-  emailVerified: boolean;
+  avatar_url: string | null;
+  email_verified: boolean;
 }
 
 /** Who is signed in. The session itself is the back end's; the browser holds only its cookie. */
@@ -52,7 +52,7 @@ export class Session {
 
   signOut(): Observable<void> {
     return this.http
-      .post<{ logoutUrl: string }>('/api/auth/logout', {})
-      .pipe(map(({ logoutUrl }) => this.pages.leaveFor(logoutUrl)));
+      .post<{ logout_url: string }>('/api/auth/logout', {})
+      .pipe(map(({ logout_url }) => this.pages.leaveFor(logout_url)));
   }
 }

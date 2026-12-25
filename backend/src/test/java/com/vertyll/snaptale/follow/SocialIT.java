@@ -36,33 +36,33 @@ class SocialIT {
         TestUser star = users.create("Gwiazda");
         TestUser fan = users.create("Fan");
 
-        mvc.perform(put("/api/users/%d/follow".formatted(star.id())).with(as(fan)).with(csrf()))
+        mvc.perform(put("/me/following/%d".formatted(star.id())).with(as(fan)).with(csrf()))
             .andExpect(status().isNoContent());
-        mvc.perform(put("/api/users/%d/follow".formatted(star.id())).with(as(fan)).with(csrf()))
+        mvc.perform(put("/me/following/%d".formatted(star.id())).with(as(fan)).with(csrf()))
             .andExpect(status().isNoContent());
 
-        mvc.perform(get("/api/users/" + star.id()).with(as(fan)))
+        mvc.perform(get("/users/" + star.id()).with(as(fan)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.user.name").value("Gwiazda"))
             .andExpect(jsonPath("$.follows.followers").value(1))
-            .andExpect(jsonPath("$.followedByMe").value(true))
+            .andExpect(jsonPath("$.followed_by_me").value(true))
             .andExpect(jsonPath("$.likes").value(0));
-        mvc.perform(get("/api/users/" + star.id())).andExpect(jsonPath("$.followedByMe").value(false));
-        mvc.perform(get("/api/me/following").with(as(fan))).andExpect(jsonPath("$.items[0].id").value(star.id()));
+        mvc.perform(get("/users/" + star.id())).andExpect(jsonPath("$.followed_by_me").value(false));
+        mvc.perform(get("/me/following").with(as(fan))).andExpect(jsonPath("$.items[0].id").value(star.id()));
 
-        mvc.perform(delete("/api/users/%d/follow".formatted(star.id())).with(as(fan)).with(csrf()))
+        mvc.perform(delete("/me/following/%d".formatted(star.id())).with(as(fan)).with(csrf()))
             .andExpect(status().isNoContent());
-        mvc.perform(get("/api/users/" + star.id())).andExpect(jsonPath("$.follows.followers").value(0));
+        mvc.perform(get("/users/" + star.id())).andExpect(jsonPath("$.follows.followers").value(0));
     }
 
     @Test
     void nobodyFollowsThemselvesOrAMissingUser() throws Exception {
         TestUser user = users.create("Samotnik");
 
-        mvc.perform(put("/api/users/%d/follow".formatted(user.id())).with(as(user)).with(csrf()))
+        mvc.perform(put("/me/following/%d".formatted(user.id())).with(as(user)).with(csrf()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.FOLLOW_SELF));
-        mvc.perform(put("/api/users/999999999/follow").with(as(user)).with(csrf()))
+        mvc.perform(put("/me/following/999999999").with(as(user)).with(csrf()))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value(MessageKeys.USER_NOT_FOUND));
     }
@@ -72,10 +72,10 @@ class SocialIT {
         TestUser viewer = users.create("Widz");
         TestUser followed = users.create("Obserwowany");
         users.create("Inny");
-        mvc.perform(put("/api/users/%d/follow".formatted(followed.id())).with(as(viewer)).with(csrf()))
+        mvc.perform(put("/me/following/%d".formatted(followed.id())).with(as(viewer)).with(csrf()))
             .andExpect(status().isNoContent());
 
-        mvc.perform(get("/api/users/suggested").with(as(viewer)))
+        mvc.perform(get("/users/suggested").with(as(viewer)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[*].id", not(hasItem((int) viewer.id()))))
             .andExpect(jsonPath("$.items[*].id", not(hasItem((int) followed.id()))));
@@ -93,10 +93,10 @@ class SocialIT {
     void findsPeopleByANameOrAHandle(String query) throws Exception {
         TestUser person = users.create("Żaneta Fala");
 
-        mvc.perform(get("/api/users").param("query", query))
+        mvc.perform(get("/users").param("q", query))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[*].id", hasItem((int) person.id())))
-            .andExpect(jsonPath("$.items[0].followedByMe").value(false));
+            .andExpect(jsonPath("$.items[0].followed_by_me").value(false));
     }
 
     @ParameterizedTest
@@ -108,24 +108,24 @@ class SocialIT {
         }
     )
     void refusesToFindPeopleByNothingOrByTooMuch(String query) throws Exception {
-        mvc.perform(get("/api/users").param("query", query)).andExpect(status().isBadRequest());
+        mvc.perform(get("/users").param("q", query)).andExpect(status().isBadRequest());
     }
 
     @Test
     void showsWhomAPersonFollowsAndWhoFollowsThem() throws Exception {
         TestUser viewer = users.create("Widz");
         TestUser person = users.create("Osoba");
-        mvc.perform(put("/api/users/" + person.id() + "/follow").with(as(viewer)).with(csrf()))
+        mvc.perform(put("/me/following/" + person.id()).with(as(viewer)).with(csrf()))
             .andExpect(status().isNoContent());
 
-        mvc.perform(get("/api/users/" + person.id() + "/followers"))
+        mvc.perform(get("/users/" + person.id() + "/followers"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items.length()").value(1))
             .andExpect(jsonPath("$.items[0].id").value(viewer.id()))
-            .andExpect(jsonPath("$.items[0].followedByMe").value(false));
-        mvc.perform(get("/api/users/" + viewer.id() + "/following").with(as(viewer)))
+            .andExpect(jsonPath("$.items[0].followed_by_me").value(false));
+        mvc.perform(get("/users/" + viewer.id() + "/following").with(as(viewer)))
             .andExpect(jsonPath("$.items[0].id").value(person.id()))
-            .andExpect(jsonPath("$.items[0].followedByMe").value(true))
+            .andExpect(jsonPath("$.items[0].followed_by_me").value(true))
             .andExpect(jsonPath("$.next").isEmpty());
     }
 }

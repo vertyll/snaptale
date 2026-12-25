@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.ObjectMapper;
 
 @RestController
-@RequestMapping("/api/translations")
+@RequestMapping("/translations")
 @RequiredArgsConstructor
 class TranslationController {
 

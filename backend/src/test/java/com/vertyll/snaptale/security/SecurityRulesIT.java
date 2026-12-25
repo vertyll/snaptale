@@ -47,45 +47,45 @@ class SecurityRulesIT {
     @Test
     void aSessionWhoseAccessTokenIsRejectedIsTreatedAsSignedOut() throws Exception {
         TestUsers.TestUser user = users.create("Odrzucony");
-        mvc.perform(get("/api/me/following").with(TestUsers.as(user))).andExpect(status().isOk());
-        mvc.perform(get("/api/me/following").with(TestUsers.withRejectedAccessToken(user)))
+        mvc.perform(get("/me/following").with(TestUsers.as(user))).andExpect(status().isOk());
+        mvc.perform(get("/me/following").with(TestUsers.withRejectedAccessToken(user)))
             .andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/me").with(TestUsers.withRejectedAccessToken(user)))
+        mvc.perform(get("/me").with(TestUsers.withRejectedAccessToken(user)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.user").isEmpty());
     }
 
     @Test
     void anonymousVisitorsReadButDoNotWrite() throws Exception {
-        mvc.perform(get("/api/me")).andExpect(status().isOk()).andExpect(jsonPath("$.user").isEmpty());
-        mvc.perform(get("/api/posts")).andExpect(status().isOk());
-        mvc.perform(get("/api/users/suggested")).andExpect(status().isOk());
-        mvc.perform(get("/api/translations/pl"))
+        mvc.perform(get("/me")).andExpect(status().isOk()).andExpect(jsonPath("$.user").isEmpty());
+        mvc.perform(get("/posts")).andExpect(status().isOk());
+        mvc.perform(get("/users/suggested")).andExpect(status().isOk());
+        mvc.perform(get("/translations/pl"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.entries['errors.status.401']").isString());
         mvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk());
 
-        mvc.perform(get("/api/me/following"))
+        mvc.perform(get("/me/following"))
             .andExpect(status().isUnauthorized())
             .andExpect(header().doesNotExist(HttpHeaders.WWW_AUTHENTICATE))
             .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
             .andExpect(jsonPath("$.code").value("errors.status.401"));
-        mvc.perform(patch("/api/me").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
+        mvc.perform(patch("/me").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{}"))
             .andExpect(status().isUnauthorized());
-        mvc.perform(put("/api/posts/1/like").with(csrf())).andExpect(status().isUnauthorized());
+        mvc.perform(put("/me/likes/1").with(csrf())).andExpect(status().isUnauthorized());
     }
 
     @Test
     void onlyAnAdministratorReachesTheAdministration() throws Exception {
         TestUsers.TestUser user = users.create("Zwykła");
 
-        mvc.perform(get("/api/admin/translations")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/admin/translations").with(TestUsers.as(user)))
+        mvc.perform(get("/admin/translations")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/admin/translations").with(TestUsers.as(user)))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value("errors.status.403"));
-        mvc.perform(get("/api/admin/translations").with(TestUsers.asAdministrator(user))).andExpect(status().isOk());
+        mvc.perform(get("/admin/translations").with(TestUsers.asAdministrator(user))).andExpect(status().isOk());
         mvc.perform(
-            get("/api/admin/translations")
+            get("/admin/translations")
                 .header("Authorization", "Bearer " + TestAccessTokens.ofAdministrator(user.keycloakId()))
         ).andExpect(status().isOk());
     }
@@ -94,14 +94,14 @@ class SecurityRulesIT {
     void aPersonIsToldWhetherTheyAreAnAdministrator() throws Exception {
         TestUsers.TestUser user = users.create("Szefowa");
 
-        mvc.perform(get("/api/me").with(TestUsers.as(user))).andExpect(jsonPath("$.administrator").value(false));
-        mvc.perform(get("/api/me").with(TestUsers.asAdministrator(user)))
+        mvc.perform(get("/me").with(TestUsers.as(user))).andExpect(jsonPath("$.administrator").value(false));
+        mvc.perform(get("/me").with(TestUsers.asAdministrator(user)))
             .andExpect(jsonPath("$.administrator").value(true));
     }
 
     @Test
     void writesNeedTheCsrfToken() throws Exception {
-        mvc.perform(post("/api/auth/logout"))
+        mvc.perform(post("/auth/logout"))
             .andExpect(status().isForbidden())
             .andExpect(header().doesNotExist(HttpHeaders.WWW_AUTHENTICATE))
             .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
@@ -155,18 +155,16 @@ class SecurityRulesIT {
 
     @Test
     void theSecondFactorIsReadOnlyForASignedInCaller() throws Exception {
-        mvc.perform(get("/api/me/second-factor")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/me/second-factor")).andExpect(status().isUnauthorized());
         mvc.perform(
-            put("/api/me/language").with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"language\":\"en\"}")
+            put("/me/language").with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"language\":\"en\"}")
         ).andExpect(status().isUnauthorized());
     }
 
     @Test
     void signOutHandsBackTheKeycloakLogoutUrl() throws Exception {
         mvc.perform(
-            post("/api/auth/logout").with(csrf())
+            post("/auth/logout").with(csrf())
                 .with(
                     oidcLogin().clientRegistration(registrations.findByRegistrationId("keycloak"))
                         .oidcUser(TestUsers.principal(1, "subject", "ktos@example.com"))
@@ -175,7 +173,7 @@ class SecurityRulesIT {
             .andExpect(status().isOk())
             .andExpect(
                 jsonPath(
-                    "$.logoutUrl",
+                    "$.logout_url",
                     allOf(
                         startsWith(KEYCLOAK + "/logout?"),
                         containsString("id_token_hint=test-id-token"),
@@ -197,16 +195,16 @@ class SecurityRulesIT {
         TestUsers.TestUser user = users.create("Klient API");
         String bearer = "Bearer " + TestAccessTokens.of(user.keycloakId());
 
-        mvc.perform(get("/api/me").header("Authorization", bearer))
+        mvc.perform(get("/me").header("Authorization", bearer))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.user.id").value(user.id()));
-        mvc.perform(get("/api/me/following").header("Authorization", bearer)).andExpect(status().isOk());
-        mvc.perform(put("/api/posts/0/like").header("Authorization", bearer)).andExpect(status().isNotFound());
+        mvc.perform(get("/me/following").header("Authorization", bearer)).andExpect(status().isOk());
+        mvc.perform(put("/me/likes/0").header("Authorization", bearer)).andExpect(status().isNotFound());
     }
 
     @Test
     void anUnknownBearerTokenIsRejected() throws Exception {
-        mvc.perform(get("/api/me/following").header("Authorization", "Bearer forged"))
+        mvc.perform(get("/me/following").header("Authorization", "Bearer forged"))
             .andExpect(status().isUnauthorized())
             .andExpect(header().string(HttpHeaders.WWW_AUTHENTICATE, startsWith("Bearer error=\"invalid_token\"")))
             .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))

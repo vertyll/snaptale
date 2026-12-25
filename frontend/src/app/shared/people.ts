@@ -8,11 +8,11 @@ import { entriesOf } from './entries-of';
 export interface UserSummary {
   id: number;
   name: string;
-  avatarUrl: string | null;
+  avatar_url: string | null;
 }
 
 export interface PersonCard extends UserSummary {
-  followedByMe: boolean;
+  followed_by_me: boolean;
 }
 
 /** People to follow and those followed. Whom the person has followed since the page opened holds on every view. */
@@ -36,8 +36,8 @@ export class People {
   /** The people the signed-in person follows, from the one followed last. */
   readonly followed = computed(() =>
     this.session.signedIn()
-      ? new CursorList<UserSummary>(after =>
-          this.http.get<CursorPage<UserSummary>>('/api/me/following', { params: { after } }),
+      ? new CursorList<UserSummary>(cursor =>
+          this.http.get<CursorPage<UserSummary>>('/api/me/following', { params: { cursor } }),
         )
       : undefined,
   );
@@ -49,7 +49,9 @@ export class People {
   });
 
   find(query: string): CursorList<PersonCard> {
-    return new CursorList(after => this.http.get<CursorPage<PersonCard>>('/api/users', { params: { query, after } }));
+    return new CursorList(cursor =>
+      this.http.get<CursorPage<PersonCard>>('/api/users', { params: { q: query, cursor } }),
+    );
   }
 
   /** The people someone follows. */
@@ -70,7 +72,7 @@ export class People {
   /** Follows a person, or stops to. It shows at once, and goes back if the back end refuses. */
   follow(person: UserSummary, follow: boolean): void {
     this.session.whenSignedIn(() => {
-      const address = `/api/users/${person.id}/follow`;
+      const address = `/api/me/following/${person.id}`;
       this.show(person, follow);
       (follow ? this.http.put(address, null) : this.http.delete(address)).subscribe({
         next: () => this.saved.update(revision => revision + 1),
@@ -83,15 +85,15 @@ export class People {
   }
 
   private of(id: number, which: 'followers' | 'following'): CursorList<PersonCard> {
-    return new CursorList(after =>
-      this.http.get<CursorPage<PersonCard>>(`/api/users/${id}/${which}`, { params: { after } }),
+    return new CursorList(cursor =>
+      this.http.get<CursorPage<PersonCard>>(`/api/users/${id}/${which}`, { params: { cursor } }),
     );
   }
 
-  private show({ id, name, avatarUrl }: UserSummary, followed: boolean): void {
+  private show({ id, name, avatar_url }: UserSummary, followed: boolean): void {
     this.changes.update(changes => new Map(changes).set(id, followed));
     if (followed) {
-      this.followed()?.addFirst({ id, name, avatarUrl });
+      this.followed()?.addFirst({ id, name, avatar_url });
     } else {
       this.followed()?.remove(id);
     }

@@ -5,11 +5,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import com.vertyll.snaptale.IntegrationTest;
 import com.vertyll.snaptale.TestMedia;
 import com.vertyll.snaptale.TestUsers;
 import com.vertyll.snaptale.TestUsers.TestUser;
+import com.vertyll.snaptale.common.MergePatch;
 import com.vertyll.snaptale.common.MessageKeys;
 
 import com.jayway.jsonpath.JsonPath;
@@ -41,7 +43,7 @@ class MyAccountIT {
         TestUser user = users.create("Ola");
 
         mvc.perform(
-            put("/api/me/language").with(as(user))
+            put("/me/language").with(as(user))
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"language\":\"de\"}")
@@ -53,9 +55,9 @@ class MyAccountIT {
         TestUser user = users.create("Stare imię");
 
         mvc.perform(
-            patch("/api/me").with(as(user))
+            patch("/me").with(as(user))
                 .with(csrf())
-                .contentType(MediaType.APPLICATION_JSON)
+                .contentType(MergePatch.MEDIA_TYPE)
                 .content("{\"name\":\"  Nowe imię  \",\"bio\":\"   \"}")
         )
             .andExpect(status().isOk())
@@ -64,20 +66,51 @@ class MyAccountIT {
     }
 
     @Test
+    void aPatchChangesOnlyWhatItNames() throws Exception {
+        TestUser user = users.create("Ola");
+        mvc.perform(profilePatch(user, "{\"bio\":\"Kręcę filmy\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.name").value("Ola"))
+            .andExpect(jsonPath("$.bio").value("Kręcę filmy"));
+
+        mvc.perform(profilePatch(user, "{\"name\":\"Aleksandra\"}"))
+            .andExpect(jsonPath("$.name").value("Aleksandra"))
+            .andExpect(jsonPath("$.bio").value("Kręcę filmy"));
+
+        mvc.perform(profilePatch(user, "{\"bio\":null}"))
+            .andExpect(jsonPath("$.name").value("Aleksandra"))
+            .andExpect(jsonPath("$.bio").isEmpty());
+    }
+
+    @Test
+    void aPatchThatBreaksAConstraintIsRefusedWithItsField() throws Exception {
+        TestUser user = users.create("Ola");
+
+        mvc.perform(profilePatch(user, "{\"name\":null}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.name.code").value(MessageKeys.REQUIRED));
+        mvc.perform(profilePatch(user, "{\"nick\":\"ola\"}")).andExpect(status().isBadRequest());
+        mvc.perform(get("/users/" + user.id())).andExpect(jsonPath("$.user.name").value("Ola"));
+    }
+
+    private static MockHttpServletRequestBuilder profilePatch(TestUser user, String patch) {
+        return patch("/me").with(as(user)).with(csrf()).contentType(MergePatch.MEDIA_TYPE).content(patch);
+    }
+
+    @Test
     void avatarIsCroppedAndServed() throws Exception {
         TestUser user = users.create("Awatar");
 
         mvc.perform(
-            multipart(HttpMethod.PUT, "/api/me/avatar").file(TestMedia.png("image", 400, 300))
+            multipart(HttpMethod.PUT, "/me/avatar").file(TestMedia.png("image", 400, 300))
                 .param("x", "50")
                 .param("y", "0")
                 .param("width", "300")
                 .param("height", "300")
                 .with(as(user))
                 .with(csrf())
-        ).andExpect(status().isOk()).andExpect(jsonPath("$.avatarUrl", startsWith("/media/avatars/")));
-        mvc.perform(get("/api/users/" + user.id()))
-            .andExpect(jsonPath("$.user.avatarUrl", startsWith("/media/avatars/")));
+        ).andExpect(status().isOk()).andExpect(jsonPath("$.avatar_url", startsWith("/media/avatars/")));
+        mvc.perform(get("/users/" + user.id())).andExpect(jsonPath("$.user.avatar_url", startsWith("/media/avatars/")));
     }
 
     @Test
@@ -85,7 +118,7 @@ class MyAccountIT {
         TestUser user = users.create("Awatar");
         String avatarUrl = JsonPath.read(
             mvc.perform(
-                multipart(HttpMethod.PUT, "/api/me/avatar").file(TestMedia.png("image", 100, 100))
+                multipart(HttpMethod.PUT, "/me/avatar").file(TestMedia.png("image", 100, 100))
                     .param("x", "0")
                     .param("y", "0")
                     .param("width", "100")
@@ -93,16 +126,16 @@ class MyAccountIT {
                     .with(as(user))
                     .with(csrf())
             ).andReturn().getResponse().getContentAsString(),
-            "$.avatarUrl"
+            "$.avatar_url"
         );
         mvc.perform(get(avatarUrl)).andExpect(status().isOk());
 
         // Without a picture there is nothing left to remove, which is no error.
         for (int times = 0; times < 2; times++) {
-            mvc.perform(delete("/api/me/avatar").with(as(user)).with(csrf())).andExpect(status().isNoContent());
+            mvc.perform(delete("/me/avatar").with(as(user)).with(csrf())).andExpect(status().isNoContent());
         }
 
-        mvc.perform(get("/api/users/" + user.id())).andExpect(jsonPath("$.user.avatarUrl").value(nullValue()));
+        mvc.perform(get("/users/" + user.id())).andExpect(jsonPath("$.user.avatar_url").value(nullValue()));
         mvc.perform(get(avatarUrl)).andExpect(status().isNotFound());
     }
 
@@ -111,7 +144,7 @@ class MyAccountIT {
         TestUser user = users.create("Awatar");
 
         mvc.perform(
-            multipart(HttpMethod.PUT, "/api/me/avatar").file(TestMedia.png("image", 100, 100))
+            multipart(HttpMethod.PUT, "/me/avatar").file(TestMedia.png("image", 100, 100))
                 .param("x", "50")
                 .param("y", "50")
                 .param("width", "100")

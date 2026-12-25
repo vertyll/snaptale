@@ -97,7 +97,7 @@
                     } @else {
                       <ui-badge tone="warning">{{ 'translations.missing' | translate }}</ui-badge>
                     }
-                    @if (inLanguage.overriddenDefault !== null) {
+                    @if (inLanguage.overridden_default !== null) {
                       <ui-badge tone="warning">{{ 'translations.outdated' | translate }}</ui-badge>
                     } @else if (inLanguage.customized) {
                       <ui-badge tone="primary">{{ 'translations.customized' | translate }}</ui-badge>

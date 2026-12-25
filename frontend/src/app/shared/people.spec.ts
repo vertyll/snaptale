@@ -6,7 +6,7 @@ import { KeycloakPages } from '../core/keycloak';
 import { Session } from '../core/session/session';
 import { People } from './people';
 
-const ada = { id: 2, name: 'Ada', avatarUrl: null };
+const ada = { id: 2, name: 'Ada', avatar_url: null };
 
 describe('People', () => {
   const signIn = vi.fn();
@@ -39,14 +39,14 @@ describe('People', () => {
     expect(people.followed()?.items()).toEqual([ada]);
     expect(people.revision()).toBe(0);
 
-    http.expectOne({ method: 'PUT', url: '/api/users/2/follow' }).flush(null);
+    http.expectOne({ method: 'PUT', url: '/api/me/following/2' }).flush(null);
     expect(people.revision()).toBe(1);
   });
 
   it('goes back when the back end refuses', () => {
     const { http, people } = create(true);
     people.follow(ada, true);
-    http.expectOne('/api/users/2/follow').flush(null, { status: 503, statusText: 'Service Unavailable' });
+    http.expectOne('/api/me/following/2').flush(null, { status: 503, statusText: 'Service Unavailable' });
 
     expect(people.isFollowed(ada.id, false)).toBe(false);
     expect(people.followed()?.items()).toEqual([]);
@@ -57,7 +57,7 @@ describe('People', () => {
     const { http, people } = create(false);
     people.follow(ada, true);
 
-    http.expectNone('/api/users/2/follow');
+    http.expectNone('/api/me/following/2');
     expect(signIn).toHaveBeenCalledOnce();
     expect(people.isFollowed(ada.id, false)).toBe(false);
   });

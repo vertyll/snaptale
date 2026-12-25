@@ -1,8 +1,10 @@
 package com.vertyll.snaptale.common;
 
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import jakarta.validation.ConstraintViolation;
@@ -14,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -32,12 +35,20 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     static final String ARGS_PROPERTY = "args";
     static final String ERRORS_PROPERTY = "errors";
 
+    private static final Pattern WORD_START = Pattern.compile("(?<=[a-z0-9])(?=[A-Z])");
+
     private static final Set<String> CONSTRAINT_ATTRIBUTES_WITHOUT_MEANING =
             Set.of("message", "groups", "payload", "regexp", "flags");
 
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApiException(ApiException exception) {
         return problem(exception.status(), exception.messageKey(), exception.messageArgs());
+    }
+
+    /** A patch whose result is not valid. */
+    @ExceptionHandler(BindException.class)
+    ProblemDetail handleInvalidPatch(BindException exception) {
+        return invalidForm(exception, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -64,12 +75,16 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         HttpStatusCode status,
         WebRequest request
     ) {
-        Map<String, FieldMessage> errors = exception.getBindingResult()
-            .getFieldErrors()
+        ProblemDetail problem = invalidForm(exception, status);
+        return handleExceptionInternal(exception, problem, headers, status, request);
+    }
+
+    private static ProblemDetail invalidForm(BindException exception, HttpStatusCode status) {
+        Map<String, FieldMessage> errors = exception.getFieldErrors()
             .stream()
             .collect(
                 Collectors.toMap(
-                    FieldError::getField,
+                    error -> nameInJson(error.getField()),
                     ApiExceptionHandler::fieldMessage,
                     (first, _) -> first,
                     LinkedHashMap::new
@@ -77,7 +92,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             );
         ProblemDetail problem = problem(status, MessageKeys.INVALID_FORM, Map.of());
         problem.setProperty(ERRORS_PROPERTY, errors);
-        return handleExceptionInternal(exception, problem, headers, status, request);
+        return problem;
     }
 
     @Override
@@ -106,6 +121,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     private static boolean hasCode(ProblemDetail problem) {
         Map<String, Object> properties = problem.getProperties();
         return properties != null && properties.containsKey(CODE_PROPERTY);
+    }
+
+    private static String nameInJson(String field) {
+        return WORD_START.matcher(field).replaceAll("_").toLowerCase(Locale.ROOT);
     }
 
     private static FieldMessage fieldMessage(FieldError error) {

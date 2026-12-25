@@ -1,7 +1,7 @@
 @if (profile.hasValue()) {
   @let person = profile.value();
   <header>
-    @if (person.user.avatarUrl; as url) {
+    @if (person.user.avatar_url; as url) {
       <button
         class="picture"
         type="button"
@@ -23,7 +23,7 @@
           <ng-icon name="heroPencil" size="18" />{{ 'profile.edit' | translate }}
         </button>
       } @else {
-        <app-follow-button [person]="person.user" [followed]="person.followedByMe" />
+        <app-follow-button [person]="person.user" [followed]="person.followed_by_me" />
       }
       <button
         uiButton

@@ -21,6 +21,7 @@ import com.vertyll.snaptale.TestMedia;
 import com.vertyll.snaptale.TestUsers;
 import com.vertyll.snaptale.TestUsers.TestUser;
 import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.ValidationLimits;
 
 import com.jayway.jsonpath.JsonPath;
 
@@ -53,10 +54,10 @@ class PostIT {
         TestUser author = users.create("Autor");
         long postId = createPost(author, "Pierwszy film");
 
-        String videoUrl = JsonPath.read(content(get("/api/posts/" + postId)), "$.post.videoUrl");
+        String videoUrl = JsonPath.read(content(get("/posts/" + postId)), "$.post.video_url");
         assertThat(videoUrl).startsWith("/media/videos/").endsWith(".mp4");
         mvc.perform(get(videoUrl)).andExpect(status().isOk());
-        mvc.perform(get("/api/posts"))
+        mvc.perform(get("/posts"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[?(@.id == %d)].author.name".formatted(postId)).value("Autor"))
             .andExpect(jsonPath("$.items").isArray());
@@ -68,35 +69,33 @@ class PostIT {
         TestUser fan = users.create("Fan");
         long postId = createPost(author, "Do polubienia");
 
-        mvc.perform(put("/api/posts/%d/like".formatted(postId)).with(as(fan)).with(csrf()))
-            .andExpect(status().isNoContent());
-        mvc.perform(put("/api/posts/%d/like".formatted(postId)).with(as(fan)).with(csrf()))
-            .andExpect(status().isNoContent());
+        mvc.perform(put("/me/likes/%d".formatted(postId)).with(as(fan)).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(put("/me/likes/%d".formatted(postId)).with(as(fan)).with(csrf())).andExpect(status().isNoContent());
         mvc.perform(
-            post("/api/posts/%d/comments".formatted(postId)).with(as(fan))
+            post("/posts/%d/comments".formatted(postId)).with(as(fan))
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"text\":\"Świetne!\"}")
         ).andExpect(status().isCreated()).andExpect(jsonPath("$.author.name").value("Fan"));
 
-        mvc.perform(get("/api/posts/" + postId).with(as(fan)))
-            .andExpect(jsonPath("$.post.likeCount").value(1))
-            .andExpect(jsonPath("$.post.likedByMe").value(true))
-            .andExpect(jsonPath("$.post.commentCount").value(1))
+        mvc.perform(get("/posts/" + postId).with(as(fan)))
+            .andExpect(jsonPath("$.post.like_count").value(1))
+            .andExpect(jsonPath("$.post.liked_by_me").value(true))
+            .andExpect(jsonPath("$.post.comment_count").value(1))
             .andExpect(jsonPath("$.newer").isEmpty())
             .andExpect(jsonPath("$.older").isEmpty());
-        mvc.perform(get("/api/posts/" + postId)).andExpect(jsonPath("$.post.likedByMe").value(false));
-        mvc.perform(get("/api/posts/%d/comments".formatted(postId)))
+        mvc.perform(get("/posts/" + postId)).andExpect(jsonPath("$.post.liked_by_me").value(false));
+        mvc.perform(get("/posts/%d/comments".formatted(postId)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items[0].text").value("Świetne!"))
             .andExpect(jsonPath("$.items[0].author.name").value("Fan"));
-        mvc.perform(get("/api/me/likes").with(as(fan)))
+        mvc.perform(get("/me/likes").with(as(fan)))
             .andExpect(jsonPath("$.items.length()").value(1))
             .andExpect(jsonPath("$.items[0].id").value(postId));
 
-        mvc.perform(delete("/api/posts/%d/like".formatted(postId)).with(as(fan)).with(csrf()))
+        mvc.perform(delete("/me/likes/%d".formatted(postId)).with(as(fan)).with(csrf()))
             .andExpect(status().isNoContent());
-        mvc.perform(get("/api/posts/" + postId)).andExpect(jsonPath("$.post.likeCount").value(0));
+        mvc.perform(get("/posts/" + postId)).andExpect(jsonPath("$.post.like_count").value(0));
     }
 
     @Test
@@ -109,15 +108,15 @@ class PostIT {
             newer,
             older
         }) {
-            mvc.perform(put("/api/posts/%d/like".formatted(postId)).with(as(fan)).with(csrf()))
+            mvc.perform(put("/me/likes/%d".formatted(postId)).with(as(fan)).with(csrf()))
                 .andExpect(status().isNoContent());
         }
 
-        mvc.perform(get("/api/me/likes").with(as(fan)))
+        mvc.perform(get("/me/likes").with(as(fan)))
             .andExpect(jsonPath("$.items[0].id").value(older))
             .andExpect(jsonPath("$.items[1].id").value(newer))
             .andExpect(jsonPath("$.next").isEmpty());
-        mvc.perform(get("/api/me/likes")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/me/likes")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -128,14 +127,14 @@ class PostIT {
         long followed = createPost(star, "Od gwiazdy");
         createPost(stranger, "Od obcego");
 
-        mvc.perform(get("/api/me/feed").with(as(fan))).andExpect(jsonPath("$.items").isEmpty());
-        mvc.perform(put("/api/users/%d/follow".formatted(star.id())).with(as(fan)).with(csrf()))
+        mvc.perform(get("/me/feed").with(as(fan))).andExpect(jsonPath("$.items").isEmpty());
+        mvc.perform(put("/me/following/%d".formatted(star.id())).with(as(fan)).with(csrf()))
             .andExpect(status().isNoContent());
 
-        mvc.perform(get("/api/me/feed").with(as(fan)))
+        mvc.perform(get("/me/feed").with(as(fan)))
             .andExpect(jsonPath("$.items.length()").value(1))
             .andExpect(jsonPath("$.items[0].id").value(followed));
-        mvc.perform(get("/api/me/feed")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/me/feed")).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -145,16 +144,23 @@ class PostIT {
         for (int i = 0; i <= PostCatalog.PAGE_SIZE; i++) {
             newestFirst.addFirst(createPost(author, "Film " + i));
         }
-        String address = "/api/users/%d/posts".formatted(author.id());
+        String address = "/users/%d/posts".formatted(author.id());
 
         String first = content(get(address));
         createPost(author, "Nowszy");
-        String second = content(get(address).param("after", (String) JsonPath.read(first, "$.next")));
+        String second = content(get(address).param("cursor", (String) JsonPath.read(first, "$.next")));
 
         assertThat(ids(first)).isEqualTo(newestFirst.subList(0, PostCatalog.PAGE_SIZE));
         assertThat(ids(second)).containsExactly(newestFirst.getLast());
         assertThat((String) JsonPath.read(second, "$.next")).isNull();
-        mvc.perform(get(address).param("after", "nonsense")).andExpect(status().isBadRequest());
+        mvc.perform(get(address).param("cursor", "nonsense")).andExpect(status().isBadRequest());
+
+        mvc.perform(get(address).param("limit", "2"))
+            .andExpect(jsonPath("$.items.length()").value(2))
+            .andExpect(jsonPath("$.next").isNotEmpty());
+        mvc.perform(get(address).param("limit", "0")).andExpect(status().isBadRequest());
+        mvc.perform(get(address).param("limit", String.valueOf(ValidationLimits.PAGE_MAX_SIZE + 1)))
+            .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -165,7 +171,7 @@ class PostIT {
         long newer = createPost(author, "Nowszy");
         createPost(users.create("Obcy"), "Cudzy");
 
-        mvc.perform(get("/api/posts/" + middle))
+        mvc.perform(get("/posts/" + middle))
             .andExpect(jsonPath("$.newer.id").value(newer))
             .andExpect(jsonPath("$.older.id").value(older));
     }
@@ -174,16 +180,16 @@ class PostIT {
     void findsPostsByTheirTextAndTakesAWildcardAsItIs() throws Exception {
         createPost(users.create("Autor"), "Zachód słońca w 100%");
 
-        mvc.perform(get("/api/posts").param("query", "zachód"))
+        mvc.perform(get("/posts").param("q", "zachód"))
             .andExpect(jsonPath("$.items[0].text").value("Zachód słońca w 100%"));
-        mvc.perform(get("/api/posts").param("query", "100%")).andExpect(jsonPath("$.items.length()").value(1));
-        mvc.perform(get("/api/posts").param("query", "s%w")).andExpect(jsonPath("$.items").isEmpty());
-        mvc.perform(get("/api/posts").param("query", "x".repeat(51))).andExpect(status().isBadRequest());
+        mvc.perform(get("/posts").param("q", "100%")).andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get("/posts").param("q", "s%w")).andExpect(jsonPath("$.items").isEmpty());
+        mvc.perform(get("/posts").param("q", "x".repeat(51))).andExpect(status().isBadRequest());
     }
 
     @Test
     void commentsOfAMissingPostAreNotFound() throws Exception {
-        mvc.perform(get("/api/posts/999999999/comments"))
+        mvc.perform(get("/posts/999999999/comments"))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value(MessageKeys.POST_NOT_FOUND));
     }
@@ -193,16 +199,16 @@ class PostIT {
         TestUser author = users.create("Autor");
         TestUser stranger = users.create("Obcy");
         long postId = createPost(author, "Do usunięcia");
-        String videoUrl = JsonPath.read(content(get("/api/posts/" + postId)), "$.post.videoUrl");
+        String videoUrl = JsonPath.read(content(get("/posts/" + postId)), "$.post.video_url");
         Path video = mediaDirectory.resolve(videoUrl.substring("/media/".length()));
         assertThat(video).exists();
 
-        mvc.perform(delete("/api/posts/" + postId).with(as(stranger)).with(csrf()))
+        mvc.perform(delete("/posts/" + postId).with(as(stranger)).with(csrf()))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value(MessageKeys.POST_NOT_OWNER));
-        mvc.perform(delete("/api/posts/" + postId).with(as(author)).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(delete("/posts/" + postId).with(as(author)).with(csrf())).andExpect(status().isNoContent());
 
-        mvc.perform(get("/api/posts/" + postId))
+        mvc.perform(get("/posts/" + postId))
             .andExpect(status().isNotFound())
             .andExpect(jsonPath("$.code").value(MessageKeys.POST_NOT_FOUND));
         assertThat(Files.exists(video)).isFalse();
@@ -217,12 +223,12 @@ class PostIT {
         long first = comment(postId, commenter);
         long second = comment(postId, commenter);
 
-        mvc.perform(delete("/api/posts/%d/comments/%d".formatted(postId, first)).with(as(stranger)).with(csrf()))
+        mvc.perform(delete("/posts/%d/comments/%d".formatted(postId, first)).with(as(stranger)).with(csrf()))
             .andExpect(status().isForbidden())
             .andExpect(jsonPath("$.code").value(MessageKeys.COMMENT_NOT_OWNER));
-        mvc.perform(delete("/api/posts/%d/comments/%d".formatted(postId, first)).with(as(commenter)).with(csrf()))
+        mvc.perform(delete("/posts/%d/comments/%d".formatted(postId, first)).with(as(commenter)).with(csrf()))
             .andExpect(status().isNoContent());
-        mvc.perform(delete("/api/posts/%d/comments/%d".formatted(postId, second)).with(as(author)).with(csrf()))
+        mvc.perform(delete("/posts/%d/comments/%d".formatted(postId, second)).with(as(author)).with(csrf()))
             .andExpect(status().isNoContent());
     }
 
@@ -231,23 +237,20 @@ class PostIT {
         TestUser author = users.create("Autor");
 
         mvc.perform(
-            multipart("/api/posts").file(TestMedia.notAVideo("video"))
-                .param("text", "Opis")
-                .with(as(author))
-                .with(csrf())
+            multipart("/posts").file(TestMedia.notAVideo("video")).param("text", "Opis").with(as(author)).with(csrf())
         ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value(MessageKeys.MEDIA_VIDEO_UNSUPPORTED));
-        mvc.perform(multipart("/api/posts").param("text", "Opis").with(as(author)).with(csrf()))
+        mvc.perform(multipart("/posts").param("text", "Opis").with(as(author)).with(csrf()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.code").value(MessageKeys.MEDIA_VIDEO_REQUIRED));
-        mvc.perform(
-            multipart("/api/posts").file(TestMedia.video("video")).param("text", " ").with(as(author)).with(csrf())
-        ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.text.code").value(MessageKeys.REQUIRED));
+        mvc.perform(multipart("/posts").file(TestMedia.video("video")).param("text", " ").with(as(author)).with(csrf()))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.errors.text.code").value(MessageKeys.REQUIRED));
     }
 
     private long createPost(TestUser author, String text) {
         return id(
             created(
-                multipart("/api/posts").file(TestMedia.video("video")).param("text", text).with(as(author)).with(csrf())
+                multipart("/posts").file(TestMedia.video("video")).param("text", text).with(as(author)).with(csrf())
             )
         );
     }
@@ -255,7 +258,7 @@ class PostIT {
     private long comment(long postId, TestUser author) {
         return id(
             created(
-                post("/api/posts/%d/comments".formatted(postId)).with(as(author))
+                post("/posts/%d/comments".formatted(postId)).with(as(author))
                     .with(csrf())
                     .contentType(MediaType.APPLICATION_JSON)
                     .content("{\"text\":\"Komentarz\"}")

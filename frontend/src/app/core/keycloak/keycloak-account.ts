@@ -6,7 +6,7 @@ import { KeycloakPages } from './keycloak-pages';
 /** Whether the person set up a second factor, and the credential Keycloak's `delete_credential` removes. */
 export interface SecondFactor {
   enabled: boolean;
-  credentialId: string | null;
+  credential_id: string | null;
 }
 
 /** The signed-in person's account on Keycloak: the password and the second factor, each on Keycloak's own pages. */
@@ -25,8 +25,8 @@ export class KeycloakAccount {
   }
 
   /** Turns the second factor on when there is none, and off, after Keycloak asks to confirm, when there is one. */
-  toggleSecondFactor({ credentialId }: SecondFactor): void {
-    this.pages.openAccount(credentialId ? `delete_credential:${credentialId}` : 'CONFIGURE_TOTP');
+  toggleSecondFactor({ credential_id }: SecondFactor): void {
+    this.pages.openAccount(credential_id ? `delete_credential:${credential_id}` : 'CONFIGURE_TOTP');
   }
 
   /**

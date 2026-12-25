@@ -39,7 +39,7 @@
     }
     <ng-template let-person #link>
       <a uiSideBarItem [routerLink]="['/profile', person.id]" [label]="person.name">
-        <ui-avatar decorative [name]="person.name" [src]="person.avatarUrl ?? undefined" />
+        <ui-avatar decorative [name]="person.name" [src]="person.avatar_url ?? undefined" />
       </a>
     </ng-template>
     @if (people.followed(); as followed) {

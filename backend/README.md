@@ -23,15 +23,26 @@ A Spring Boot API over MySQL and Redis. It signs users in and keeps their tokens
 ## Access
 
 `security/SecurityConfig` decides by path: the public reads are listed in `PUBLIC_READ_ENDPOINTS`, every other
-`/api/**` call needs a signed-in user, and anything else is refused (`denyAll()`), so a new endpoint is closed until it
-is listed there.
+path of the API, listed in `ApiPaths`, needs a signed-in user, and anything else is refused (`denyAll()`), so a new
+resource is closed until it is listed there.
+
+## The shape of the API
+
+- The paths stand at the root, without a version or an `/api` prefix; the front-end's nginx adds and removes the prefix.
+- Fields and parameters are in `snake_case`, which Jackson makes of the names in the code
+  (`spring.jackson.property-naming-strategy`); only the constants of an enumeration are in capitals.
+- An action is a resource: a post is liked with `PUT /me/likes/{id}` and a person followed with
+  `PUT /me/following/{id}`, and `DELETE` undoes either.
+- `PATCH /me` takes a JSON Merge Patch, `application/merge-patch+json`, which `common/MergePatch` applies: a field left
+  out stays, and `null` clears it.
 
 ## Lists
 
 Every list goes on from a cursor rather than a page number, so nothing is shown twice or left out while others post:
-`?after=` takes the `next` of the part before, and `next` is `null` at the end. `common/Cursor` is the time and the id
-of the last item sent, `common/CursorPage` the part. A query reads one row more than it sends, to know whether there is
-more, and an index begins with the columns it filters and orders by.
+`?cursor=` takes the `next` of the part before, and `next` is `null` at the end; `?limit=` asks for a smaller or a
+larger part, up to 50. `common/Cursor` is the time and the id of the last item sent, `common/CursorPage` the part. A
+query reads one row more than it sends, to know whether there is more, and an index begins with the columns it filters
+and orders by.
 
 ## Accounts
 

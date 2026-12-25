@@ -37,17 +37,17 @@ class CsrfCookieIT {
 
     @Test
     void meIssuesCsrfCookieThatUnlocksWrites() throws IOException, InterruptedException {
-        assertThat(send(HttpRequest.newBuilder(uri("/api/me")).GET()).statusCode()).isEqualTo(200);
+        assertThat(send(HttpRequest.newBuilder(uri("/me")).GET()).statusCode()).isEqualTo(200);
         HttpCookie csrfCookie = csrfCookie();
         assertThat(csrfCookie.getSecure()).isTrue();
         String token = csrfCookie.getValue();
 
         assertThat(
-            send(HttpRequest.newBuilder(uri("/api/auth/logout")).POST(HttpRequest.BodyPublishers.noBody())).statusCode()
+            send(HttpRequest.newBuilder(uri("/auth/logout")).POST(HttpRequest.BodyPublishers.noBody())).statusCode()
         ).isEqualTo(403);
         assertThat(
             send(
-                HttpRequest.newBuilder(uri("/api/auth/logout"))
+                HttpRequest.newBuilder(uri("/auth/logout"))
                     .header(CSRF_HEADER, token)
                     .POST(HttpRequest.BodyPublishers.noBody())
             ).statusCode()
@@ -56,7 +56,7 @@ class CsrfCookieIT {
 
     @Test
     void theCsrfCookieIsSecureAndBoundToThisHost() throws IOException, InterruptedException {
-        HttpResponse<String> response = send(HttpRequest.newBuilder(uri("/api/me")).GET());
+        HttpResponse<String> response = send(HttpRequest.newBuilder(uri("/me")).GET());
 
         assertThat(response.headers().allValues("Set-Cookie"))
             .filteredOn(cookie -> cookie.startsWith(CSRF_COOKIE + "="))
@@ -68,10 +68,10 @@ class CsrfCookieIT {
 
     @Test
     void aWriteWithAnotherAuthorizationSchemeStillNeedsTheCsrfToken() throws IOException, InterruptedException {
-        send(HttpRequest.newBuilder(uri("/api/me")).GET());
+        send(HttpRequest.newBuilder(uri("/me")).GET());
 
         HttpResponse<String> response = send(
-            HttpRequest.newBuilder(uri("/api/auth/logout"))
+            HttpRequest.newBuilder(uri("/auth/logout"))
                 .header("Authorization", "Basic YWRhOnNlY3JldA==")
                 .POST(HttpRequest.BodyPublishers.noBody())
         );

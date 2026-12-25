@@ -64,13 +64,13 @@ export class TranslationText {
     this.translation().translations.find(({ language }) => language === this.language()),
   );
   private readonly message = computed(() => this.entry()?.text ?? '');
-  protected readonly default = computed(() => this.entry()?.defaultText ?? '');
+  protected readonly default = computed(() => this.entry()?.default_text ?? '');
   protected readonly customized = computed(() => !!this.entry()?.customized);
   protected readonly changed = computed(() => this.typed() !== this.message());
 
   /** The default the text was written against, once there is another; it may have been empty. */
   protected readonly previousDefault = computed(() => {
-    const text = this.entry()?.overriddenDefault ?? undefined;
+    const text = this.entry()?.overridden_default ?? undefined;
     return text === undefined ? undefined : { text };
   });
 
@@ -147,8 +147,8 @@ export class TranslationText {
 
   /** The code fills in the same arguments whatever the language, so those of every default are known in each. */
   private knownArguments(): Set<string> {
-    const patterns = this.translation().translations.map(({ language, defaultText }) =>
-      IcuPattern.parse(defaultText, language),
+    const patterns = this.translation().translations.map(({ language, default_text }) =>
+      IcuPattern.parse(default_text, language),
     );
     return new Set(patterns.flatMap(pattern => [...(pattern?.arguments() ?? [])]));
   }

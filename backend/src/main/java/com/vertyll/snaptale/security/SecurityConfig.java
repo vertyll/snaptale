@@ -71,16 +71,16 @@ class SecurityConfig {
     private static final String HOST_PREFIX = "__Host-";
 
     private static final String[] PUBLIC_READ_ENDPOINTS = {
-        "/api/me",
-        "/api/translations/*",
-        "/api/posts",
-        "/api/posts/*",
-        "/api/posts/*/comments",
-        "/api/users",
-        "/api/users/*",
-        "/api/users/*/followers",
-        "/api/users/*/following",
-        "/api/users/*/posts",
+        "/me",
+        "/translations/*",
+        "/posts",
+        "/posts/*",
+        "/posts/*/comments",
+        "/users",
+        "/users/*",
+        "/users/*/followers",
+        "/users/*/following",
+        "/users/*/posts",
         "/media/**"
     };
 
@@ -104,9 +104,9 @@ class SecurityConfig {
         http.authorizeHttpRequests(
             authorize -> authorize.requestMatchers(HttpMethod.GET, PUBLIC_READ_ENDPOINTS)
                 .permitAll()
-                .requestMatchers("/api/admin/**")
+                .requestMatchers("/admin/**")
                 .hasRole(Roles.ADMIN)
-                .requestMatchers("/api/**")
+                .requestMatchers(ApiPaths.PATTERNS)
                 .authenticated()
                 .requestMatchers("/actuator/health", "/actuator/health/**", "/error")
                 .permitAll()
@@ -127,7 +127,7 @@ class SecurityConfig {
                     .failureUrl("/?login=failed")
             )
             .logout(
-                logout -> logout.logoutUrl("/api/auth/logout")
+                logout -> logout.logoutUrl("/auth/logout")
                     .logoutSuccessHandler(
                         new LogoutUrlResponder(clientRegistrations, properties.frontendUrl(), objectMapper)
                     )

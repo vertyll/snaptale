@@ -2,10 +2,10 @@
   <ul [attr.aria-label]="'post.comments' | translate">
     @for (comment of comments().items(); track comment.id) {
       <li>
-        <ui-avatar decorative [name]="comment.author.name" [src]="comment.author.avatarUrl ?? undefined" />
+        <ui-avatar decorative [name]="comment.author.name" [src]="comment.author.avatar_url ?? undefined" />
         <div>
           <a [routerLink]="['/profile', comment.author.id]">{{ comment.author.name }}</a>
-          <small>{{ comment.createdAt | uiRelativeTime }}</small>
+          <small>{{ comment.created_at | uiRelativeTime }}</small>
           <p>{{ comment.text }}</p>
         </div>
         @if (canDelete(comment)) {

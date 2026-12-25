@@ -23,7 +23,7 @@ import { Post } from './posts';
 interface Comment {
   id: number;
   text: string;
-  createdAt: string;
+  created_at: string;
   author: UserSummary;
 }
 
@@ -66,7 +66,7 @@ export class Comments {
 
   protected readonly comments = computed(() => {
     const address = this.address();
-    return new CursorList<Comment>(after => this.http.get<CursorPage<Comment>>(address, { params: { after } }));
+    return new CursorList<Comment>(cursor => this.http.get<CursorPage<Comment>>(address, { params: { cursor } }));
   });
 
   protected canDelete(comment: Comment): boolean {
@@ -111,6 +111,6 @@ export class Comments {
 
   private count(by: number): void {
     const post = this.post();
-    this.changed.emit({ ...post, commentCount: post.commentCount + by });
+    this.changed.emit({ ...post, comment_count: post.comment_count + by });
   }
 }

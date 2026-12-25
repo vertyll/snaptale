@@ -6,7 +6,7 @@
   <section>
     <h2 uiHeading size="medium">{{ 'search.people' | translate }}</h2>
     @for (person of found.people.items(); track person.id) {
-      <app-person-row [person]="person" [followed]="person.followedByMe" />
+      <app-person-row [person]="person" [followed]="person.followed_by_me" />
     }
     @if (found.people.empty()) {
       <p>{{ 'search.noPeople' | translate }}</p>

@@ -37,7 +37,7 @@ class LocalCsrfCookieIT {
         List<String> cookies;
         try (HttpClient http = HttpClient.newHttpClient()) {
             HttpResponse<Void> response = http.send(
-                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/me")).GET().build(),
+                HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/me")).GET().build(),
                 HttpResponse.BodyHandlers.discarding()
             );
             cookies = response.headers().allValues("Set-Cookie");

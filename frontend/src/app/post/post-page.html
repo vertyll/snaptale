@@ -1,7 +1,7 @@
 @if (details.hasValue()) {
   @let post = details.value().post;
   <div class="stage">
-    <app-player [src]="post.videoUrl" />
+    <app-player [src]="post.video_url" />
     <button class="round close" type="button" [attr.aria-label]="'common.close' | translate" (click)="close()">
       <ng-icon name="heroXMark" size="20" />
     </button>
@@ -30,10 +30,10 @@
     <header>
       <div class="author">
         <a [routerLink]="['/profile', post.author.id]">
-          <ui-avatar decorative [name]="post.author.name" [src]="post.author.avatarUrl ?? undefined" />
+          <ui-avatar decorative [name]="post.author.name" [src]="post.author.avatar_url ?? undefined" />
           <span>
             <strong>{{ post.author.name | handle }}</strong>
-            <small>{{ post.author.name }} · {{ post.createdAt | uiRelativeTime }}</small>
+            <small>{{ post.author.name }} · {{ post.created_at | uiRelativeTime }}</small>
           </span>
         </a>
         @if (isMine(post)) {
@@ -50,7 +50,7 @@
             <ng-icon name="heroTrash" size="20" />
           </button>
         } @else {
-          <app-follow-button size="small" [person]="post.author" [followed]="post.author.followedByMe" />
+          <app-follow-button size="small" [person]="post.author" [followed]="post.author.followed_by_me" />
         }
       </div>
       <h1>{{ post.text }}</h1>
@@ -60,12 +60,14 @@
           type="button"
           size="small"
           appearance="outlined"
-          [class.liked]="post.likedByMe"
-          [attr.aria-pressed]="post.likedByMe"
-          [attr.aria-label]="('post.like' | translate) + ' ' + (post.likeCount | uiCompact)"
+          [class.liked]="post.liked_by_me"
+          [attr.aria-pressed]="post.liked_by_me"
+          [attr.aria-label]="('post.like' | translate) + ' ' + (post.like_count | uiCompact)"
           (click)="toggleLike(post)"
         >
-          <ng-icon size="18" [name]="post.likedByMe ? 'heroHeartSolid' : 'heroHeart'" />{{ post.likeCount | uiCompact }}
+          <ng-icon size="18" [name]="post.liked_by_me ? 'heroHeartSolid' : 'heroHeart'" />{{
+            post.like_count | uiCompact
+          }}
         </button>
         <button
           uiButton
@@ -81,7 +83,7 @@
         </button>
       </div>
       <h2>
-        {{ 'post.comments' | translate }} <span>{{ post.commentCount }}</span>
+        {{ 'post.comments' | translate }} <span>{{ post.comment_count }}</span>
       </h2>
     </header>
     <app-comments [post]="post" (changed)="show($event)" />

@@ -17,7 +17,7 @@ A refusal of the security filter chain, which no controller sees, is the same do
 challenge RFC 6750 asks for, `WWW-Authenticate: Bearer` with `error="invalid_token"` or `error="insufficient_scope"`;
 a browser's session cookie has no scheme to challenge for, so its refusals carry none.
 
-The catalog is the back-end's, served by `GET /api/translations/{language}`, and an administrator can change its texts:
+The catalog is the back-end's, served by `GET /translations/{language}`, and an administrator can change its texts:
 [Translation catalog](../../backend/docs/mechanisms/translation-catalog.md).
 
 The front-end renders it. `CatalogueLoader` loads the catalog for the language in the `lang` cookie, and

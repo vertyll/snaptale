@@ -3,6 +3,7 @@ package com.vertyll.snaptale.profile;
 import java.util.List;
 import java.util.Set;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -13,9 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.vertyll.snaptale.common.Cursor;
 import com.vertyll.snaptale.common.CursorPage;
 import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.PageQuery;
 import com.vertyll.snaptale.common.ValidationLimits;
 import com.vertyll.snaptale.follow.FollowGraph;
 import com.vertyll.snaptale.follow.PersonCard;
@@ -28,7 +29,7 @@ import com.vertyll.snaptale.user.UserSummary;
 import lombok.RequiredArgsConstructor;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/users")
 @RequiredArgsConstructor
 class ProfileController {
 
@@ -42,10 +43,10 @@ class ProfileController {
         Viewer viewer,
         @RequestParam @NotBlank(
             message = MessageKeys.REQUIRED
-        ) @Size(max = ValidationLimits.SEARCH_MAX_LENGTH, message = MessageKeys.TOO_LONG) String query,
-        @RequestParam(defaultValue = "") Cursor after
+        ) @Size(max = ValidationLimits.SEARCH_MAX_LENGTH, message = MessageKeys.TOO_LONG) String q,
+        @Valid PageQuery page
     ) {
-        return cards(users.search(query, after), viewer);
+        return cards(users.search(q, page), viewer);
     }
 
     @GetMapping("/{userId}")
@@ -60,32 +61,20 @@ class ProfileController {
     }
 
     @GetMapping("/{userId}/posts")
-    CursorPage<PostCard> posts(
-        Viewer viewer,
-        @PathVariable long userId,
-        @RequestParam(defaultValue = "") Cursor after
-    ) {
-        return posts.byAuthor(userId, after, viewer);
+    CursorPage<PostCard> posts(Viewer viewer, @PathVariable long userId, @Valid PageQuery page) {
+        return posts.byAuthor(userId, page, viewer);
     }
 
     @GetMapping("/{userId}/following")
     @Transactional(readOnly = true)
-    CursorPage<PersonCard> following(
-        Viewer viewer,
-        @PathVariable long userId,
-        @RequestParam(defaultValue = "") Cursor after
-    ) {
-        return cards(follows.followedBy(userId, after), viewer);
+    CursorPage<PersonCard> following(Viewer viewer, @PathVariable long userId, @Valid PageQuery page) {
+        return cards(follows.followedBy(userId, page), viewer);
     }
 
     @GetMapping("/{userId}/followers")
     @Transactional(readOnly = true)
-    CursorPage<PersonCard> followers(
-        Viewer viewer,
-        @PathVariable long userId,
-        @RequestParam(defaultValue = "") Cursor after
-    ) {
-        return cards(follows.followersOf(userId, after), viewer);
+    CursorPage<PersonCard> followers(Viewer viewer, @PathVariable long userId, @Valid PageQuery page) {
+        return cards(follows.followersOf(userId, page), viewer);
     }
 
     private CursorPage<PersonCard> cards(CursorPage<UserSummary> people, Viewer viewer) {

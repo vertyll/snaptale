@@ -1,5 +1,5 @@
 <a [routerLink]="['/profile', person().id]">
-  <ui-avatar decorative [name]="person().name" [src]="person().avatarUrl ?? undefined" />
+  <ui-avatar decorative [name]="person().name" [src]="person().avatar_url ?? undefined" />
   <span>
     <strong>{{ person().name }}</strong>
     <small>{{ person().name | handle }}</small>

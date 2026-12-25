@@ -16,6 +16,7 @@ import com.vertyll.snaptale.common.CursorPage;
 import com.vertyll.snaptale.common.ForbiddenException;
 import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.common.NotFoundException;
+import com.vertyll.snaptale.common.PageQuery;
 import com.vertyll.snaptale.media.MediaStorage;
 import com.vertyll.snaptale.security.Viewer;
 import com.vertyll.snaptale.user.UserDirectory;
@@ -50,12 +51,11 @@ class PostService {
 
     /** The comments from the newest. */
     @Transactional(readOnly = true)
-    CursorPage<CommentView> comments(long postId, Cursor after) {
+    CursorPage<CommentView> comments(long postId, PageQuery page) {
         requireExists(postId);
-        Limit read = Limit.of(CursorPage.read(COMMENT_PAGE_SIZE));
         return CursorPage.of(
-            comments.findByPost(postId, after.createdAt(), after.id(), read),
-            COMMENT_PAGE_SIZE,
+            comments.findByPost(postId, page.from().createdAt(), page.from().id(), page.read(COMMENT_PAGE_SIZE)),
+            page.size(COMMENT_PAGE_SIZE),
             comment -> new Cursor(comment.getCreatedAt(), comment.requireId()),
             this::views
         );

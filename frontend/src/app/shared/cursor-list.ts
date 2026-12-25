@@ -24,7 +24,7 @@ export class CursorList<Item extends { id: number }> {
   readonly refreshing = this.renewing.asReadonly();
 
   /** @param read - asks for the part after a cursor, which is empty for the first */
-  constructor(private readonly read: (after: string) => Observable<CursorPage<Item>>) {}
+  constructor(private readonly read: (cursor: string) => Observable<CursorPage<Item>>) {}
 
   hasMore(): boolean {
     return this.next() !== null;
@@ -43,13 +43,13 @@ export class CursorList<Item extends { id: number }> {
   }
 
   loadMore(): void {
-    const after = this.next();
-    if (after === null || this.busy()) {
+    const cursor = this.next();
+    if (cursor === null || this.busy()) {
       return;
     }
     this.busy.set(true);
     this.failed.set(undefined);
-    this.read(after)
+    this.read(cursor)
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: ({ items, next }) => {

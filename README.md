@@ -64,7 +64,8 @@ Short video sharing application.
 
 ### Core front-end
 
-- nginx serves the application and passes `/api`, `/media` and the sign-in endpoints on to the back-end.
+- nginx serves the application and passes `/api`, without the prefix, `/media` and the sign-in endpoints on to the
+  back-end.
 - Lists load a part at a time as they are scrolled.
 - Light and dark, for a phone and a desktop.
 - Polish and English.

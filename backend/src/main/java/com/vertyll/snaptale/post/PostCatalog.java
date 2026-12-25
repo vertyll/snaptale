@@ -6,12 +6,12 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.vertyll.snaptale.common.Cursor;
 import com.vertyll.snaptale.common.CursorPage;
+import com.vertyll.snaptale.common.PageQuery;
 import com.vertyll.snaptale.follow.FollowGraph;
 import com.vertyll.snaptale.security.Viewer;
 
@@ -25,15 +25,17 @@ public class PostCatalog {
 
     static final int PAGE_SIZE = 12;
 
-    private static final Limit READ = Limit.of(CursorPage.read(PAGE_SIZE));
-
     private final PostRepository posts;
     private final LikeRepository likes;
     private final PostCards cards;
     private final FollowGraph follows;
 
-    public CursorPage<PostCard> byAuthor(long authorId, Cursor after, Viewer viewer) {
-        return page(posts.findByAuthors(List.of(authorId), after.createdAt(), after.id(), READ), viewer);
+    public CursorPage<PostCard> byAuthor(long authorId, PageQuery page, Viewer viewer) {
+        return page(
+            posts.findByAuthors(List.of(authorId), page.from().createdAt(), page.from().id(), page.read(PAGE_SIZE)),
+            page,
+            viewer
+        );
     }
 
     /** How many likes the posts of an author have together. */
@@ -41,24 +43,32 @@ public class PostCatalog {
         return likes.countByAuthorId(authorId);
     }
 
-    CursorPage<PostCard> all(Cursor after, Viewer viewer) {
-        return page(posts.findNewest(after.createdAt(), after.id(), READ), viewer);
+    CursorPage<PostCard> all(PageQuery page, Viewer viewer) {
+        return page(posts.findNewest(page.from().createdAt(), page.from().id(), page.read(PAGE_SIZE)), page, viewer);
     }
 
-    CursorPage<PostCard> search(String text, Cursor after, Viewer viewer) {
-        return page(posts.findByText(text.strip(), after.createdAt(), after.id(), READ), viewer);
+    CursorPage<PostCard> search(String text, PageQuery page, Viewer viewer) {
+        return page(
+            posts.findByText(text.strip(), page.from().createdAt(), page.from().id(), page.read(PAGE_SIZE)),
+            page,
+            viewer
+        );
     }
 
-    CursorPage<PostCard> byFollowed(long userId, Cursor after) {
+    CursorPage<PostCard> byFollowed(long userId, PageQuery page) {
         List<Long> authors = follows.followedIds(userId);
-        return page(posts.findByAuthors(authors, after.createdAt(), after.id(), READ), Viewer.of(userId));
+        return page(
+            posts.findByAuthors(authors, page.from().createdAt(), page.from().id(), page.read(PAGE_SIZE)),
+            page,
+            Viewer.of(userId)
+        );
     }
 
     /** The posts a user liked, from the one liked last. */
-    CursorPage<PostCard> likedBy(long userId, Cursor after) {
+    CursorPage<PostCard> likedBy(long userId, PageQuery page) {
         return CursorPage.of(
-            likes.findByUser(userId, after.createdAt(), after.id(), READ),
-            PAGE_SIZE,
+            likes.findByUser(userId, page.from().createdAt(), page.from().id(), page.read(PAGE_SIZE)),
+            page.size(PAGE_SIZE),
             like -> new Cursor(like.getCreatedAt(), like.getId().postId()),
             shown -> {
                 List<Long> ids = shown.stream().map(like -> like.getId().postId()).toList();
@@ -70,10 +80,10 @@ public class PostCatalog {
         );
     }
 
-    private CursorPage<PostCard> page(List<PostEntity> read, Viewer viewer) {
+    private CursorPage<PostCard> page(List<PostEntity> read, PageQuery page, Viewer viewer) {
         return CursorPage.of(
             read,
-            PAGE_SIZE,
+            page.size(PAGE_SIZE),
             post -> new Cursor(post.getCreatedAt(), post.requireId()),
             shown -> cards.of(shown, viewer)
         );

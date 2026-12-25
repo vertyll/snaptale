@@ -6,7 +6,6 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +13,7 @@ import com.vertyll.snaptale.common.Cursor;
 import com.vertyll.snaptale.common.CursorPage;
 import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.common.NotFoundException;
+import com.vertyll.snaptale.common.PageQuery;
 
 import lombok.RequiredArgsConstructor;
 
@@ -49,12 +49,11 @@ public class UserDirectory {
     }
 
     /** People by a part of their name, written as it is or as the handle made of it, such as `@adalovelace`. */
-    public CursorPage<UserSummary> search(String query, Cursor after) {
+    public CursorPage<UserSummary> search(String query, PageQuery page) {
         String name = query.strip().replaceFirst("^@", "").replace(" ", "");
-        Limit read = Limit.of(CursorPage.read(PAGE_SIZE));
         return CursorPage.of(
-            repository.findByNameWithoutSpaces(name, after.createdAt(), after.id(), read),
-            PAGE_SIZE,
+            repository.findByNameWithoutSpaces(name, page.from().createdAt(), page.from().id(), page.read(PAGE_SIZE)),
+            page.size(PAGE_SIZE),
             user -> new Cursor(user.getCreatedAt(), user.requireId()),
             shown -> shown.stream().map(UserSummary::of).toList()
         );

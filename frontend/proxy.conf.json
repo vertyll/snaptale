@@ -1,6 +1,17 @@
 {
-  "/api": { "target": "http://localhost:8080" },
-  "/oauth2": { "target": "http://localhost:8080" },
-  "/login/oauth2": { "target": "http://localhost:8080" },
-  "/media": { "target": "http://localhost:8080" }
+  "/api": {
+    "target": "http://localhost:8080",
+    "pathRewrite": {
+      "^/api": ""
+    }
+  },
+  "/oauth2": {
+    "target": "http://localhost:8080"
+  },
+  "/login/oauth2": {
+    "target": "http://localhost:8080"
+  },
+  "/media": {
+    "target": "http://localhost:8080"
+  }
 }

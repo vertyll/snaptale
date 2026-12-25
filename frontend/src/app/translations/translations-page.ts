@@ -168,7 +168,7 @@ export class TranslationsPage {
     input.value = '';
     this.importing.set(true);
     this.http
-      .post<TranslationImportResult>(`${TRANSLATIONS}/import`, body)
+      .post<TranslationImportResult>(`${TRANSLATIONS}/imports`, body)
       .pipe(finalize(() => this.importing.set(false)))
       .subscribe({
         next: ({ updated, unchanged }) => {

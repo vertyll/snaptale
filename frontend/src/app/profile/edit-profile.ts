@@ -65,7 +65,7 @@ export class EditProfile {
     this.saving.set(true);
     this.refusal.clear();
     this.http
-      .patch('/api/me', this.form.getRawValue())
+      .patch('/api/me', this.form.getRawValue(), { headers: { 'Content-Type': 'application/merge-patch+json' } })
       .pipe(
         switchMap(() => this.session.load()),
         finalize(() => this.saving.set(false)),

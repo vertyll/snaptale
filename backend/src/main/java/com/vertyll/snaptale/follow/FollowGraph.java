@@ -9,7 +9,6 @@ import java.util.Set;
 import java.util.function.ToLongFunction;
 import java.util.stream.Stream;
 
-import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +17,7 @@ import com.vertyll.snaptale.common.CursorPage;
 import com.vertyll.snaptale.common.InvalidRequestException;
 import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.common.NotFoundException;
+import com.vertyll.snaptale.common.PageQuery;
 import com.vertyll.snaptale.security.Viewer;
 import com.vertyll.snaptale.user.UserDirectory;
 import com.vertyll.snaptale.user.UserSummary;
@@ -30,8 +30,6 @@ import lombok.RequiredArgsConstructor;
 public class FollowGraph {
 
     static final int PAGE_SIZE = 10;
-
-    private static final Limit READ = Limit.of(CursorPage.read(PAGE_SIZE));
 
     private static final int SUGGESTED_USERS = 5;
 
@@ -67,15 +65,17 @@ public class FollowGraph {
     }
 
     /** The people a user follows, from the one followed last. */
-    public CursorPage<UserSummary> followedBy(long userId, Cursor after) {
-        List<FollowEntity> read = repository.findByFollower(userId, after.createdAt(), after.id(), READ);
-        return page(read, FollowId::followedId);
+    public CursorPage<UserSummary> followedBy(long userId, PageQuery page) {
+        List<FollowEntity> read =
+                repository.findByFollower(userId, page.from().createdAt(), page.from().id(), page.read(PAGE_SIZE));
+        return page(read, page, FollowId::followedId);
     }
 
     /** The people who follow a user, from the one who came last. */
-    public CursorPage<UserSummary> followersOf(long userId, Cursor after) {
-        List<FollowEntity> read = repository.findByFollowed(userId, after.createdAt(), after.id(), READ);
-        return page(read, FollowId::followerId);
+    public CursorPage<UserSummary> followersOf(long userId, PageQuery page) {
+        List<FollowEntity> read =
+                repository.findByFollowed(userId, page.from().createdAt(), page.from().id(), page.read(PAGE_SIZE));
+        return page(read, page, FollowId::followerId);
     }
 
     @Transactional
@@ -97,10 +97,10 @@ public class FollowGraph {
         repository.deleteById(new FollowId(followerId, followedId));
     }
 
-    private CursorPage<UserSummary> page(List<FollowEntity> read, ToLongFunction<FollowId> person) {
+    private CursorPage<UserSummary> page(List<FollowEntity> read, PageQuery page, ToLongFunction<FollowId> person) {
         return CursorPage.of(
             read,
-            PAGE_SIZE,
+            page.size(PAGE_SIZE),
             follow -> new Cursor(follow.getCreatedAt(), person.applyAsLong(follow.getId())),
             shown -> {
                 List<Long> ids = shown.stream().map(follow -> person.applyAsLong(follow.getId())).toList();

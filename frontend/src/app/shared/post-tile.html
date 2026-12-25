@@ -5,16 +5,23 @@
   (mouseenter)="play(video)"
   (mouseleave)="video.pause()"
 >
-  <video loop playsinline preload="metadata" [attr.src]="seen() ? post().videoUrl : null" [muted]="true" #video></video>
+  <video
+    loop
+    playsinline
+    preload="metadata"
+    [attr.src]="seen() ? post().video_url : null"
+    [muted]="true"
+    #video
+  ></video>
   <span class="counts" aria-hidden="true">
-    <ng-icon name="heroHeart" size="16" />{{ post().likeCount | uiCompact }}
-    <ng-icon name="heroChatBubbleOvalLeft" size="16" />{{ post().commentCount | uiCompact }}
+    <ng-icon name="heroHeart" size="16" />{{ post().like_count | uiCompact }}
+    <ng-icon name="heroChatBubbleOvalLeft" size="16" />{{ post().comment_count | uiCompact }}
   </span>
 </a>
 @if (captioned()) {
   <p>{{ post().text }}</p>
   <a class="author" [routerLink]="['/profile', post().author.id]">
-    <ui-avatar decorative [name]="post().author.name" [src]="post().author.avatarUrl ?? undefined" />
+    <ui-avatar decorative [name]="post().author.name" [src]="post().author.avatar_url ?? undefined" />
     <span>{{ post().author.name }}</span>
   </a>
 }
