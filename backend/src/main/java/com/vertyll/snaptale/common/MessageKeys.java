@@ -30,6 +30,7 @@ public final class MessageKeys {
     public static final String TRANSLATION_NOT_FOUND = "errors.translation.notFound";
     public static final String TRANSLATION_LANGUAGE_NOT_FOUND = "errors.translation.languageNotFound";
     public static final String TRANSLATION_LOCKED = "errors.translation.locked";
+    public static final String TRANSLATION_EMPTY = "errors.translation.emptyMessage";
     public static final String TRANSLATION_INVALID = "errors.translation.invalidMessage";
     public static final String TRANSLATION_PLURAL_FORMS = "errors.translation.pluralForms";
     public static final String TRANSLATION_UNKNOWN_PLACEHOLDERS = "errors.translation.unknownPlaceholders";

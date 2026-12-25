@@ -28,12 +28,15 @@ export interface RejectedTranslation extends Message {
   language: string | null;
 }
 
-/** The translations whose key or either text contains what is searched, only the changed ones if asked. */
-export function matching(translations: readonly Translation[], text: string, onlyChanged: boolean): Translation[] {
+export const CHANGED = 'changed';
+export const MISSING = 'missing';
+
+export function matching(translations: readonly Translation[], text: string, show?: string): Translation[] {
   const needle = text.trim().toLowerCase();
   return translations.filter(
     ({ key, messages, customized }) =>
-      (customized || !onlyChanged) &&
+      (customized || show !== CHANGED) &&
+      (!messages.pl || !messages.en || show !== MISSING) &&
       [key, messages.pl, messages.en].some(value => value.toLowerCase().includes(needle)),
   );
 }

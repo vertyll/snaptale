@@ -3,7 +3,7 @@ package com.vertyll.snaptale.translation;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.util.EnumMap;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -33,50 +33,29 @@ final class DefaultTranslations {
     }
 
     static Map<String, LocalizedText> load(ObjectMapper mapper) {
-        Map<Language, Map<String, String>> byLanguage = new EnumMap<>(Language.class);
-        for (Language language : Language.values()) {
-            byLanguage.put(language, read(mapper, language));
-        }
-        Set<String> keys = new TreeSet<>(catalogue(byLanguage, Language.PL).keySet());
-        byLanguage.forEach((language, messages) -> {
-            if (!messages.keySet().equals(keys)) {
-                Set<String> difference = new TreeSet<>(keys);
-                difference.removeAll(messages.keySet());
-                Set<String> extra = new TreeSet<>(messages.keySet());
-                extra.removeAll(keys);
-                difference.addAll(extra);
-                throw new IllegalStateException("Translations " + language.tag() + " differ in keys: " + difference);
-            }
-        });
+        Map<String, String> polish = read(mapper, Language.PL);
+        Map<String, String> english = read(mapper, Language.EN);
+        Set<String> keys = new TreeSet<>(polish.keySet());
+        keys.addAll(english.keySet());
         Map<String, LocalizedText> translations = new TreeMap<>();
         for (String key : keys) {
-            LocalizedText text =
-                    new LocalizedText(message(byLanguage, Language.PL, key), message(byLanguage, Language.EN, key));
-            for (Language language : Language.values()) {
-                if (!IcuMessages.isValid(text.in(language))
-                        || IcuMessages.requiredPluralForms(language.tag(), text.in(language)).isPresent()) {
-                    throw new IllegalStateException("Invalid ICU message " + key + " (" + language.tag() + ")");
-                }
-            }
+            LocalizedText text = new LocalizedText(polish.getOrDefault(key, ""), english.getOrDefault(key, ""));
+            requireValid(key, text);
             translations.put(key, text);
         }
         return translations;
     }
 
-    private static Map<String, String> catalogue(Map<Language, Map<String, String>> byLanguage, Language language) {
-        Map<String, String> messages = byLanguage.get(language);
-        if (messages == null) {
-            throw new IllegalStateException("Missing translations " + language.tag());
+    private static void requireValid(String key, LocalizedText text) {
+        if (Arrays.stream(Language.values()).noneMatch(text::has)) {
+            throw new IllegalStateException("No text for " + key);
         }
-        return messages;
-    }
-
-    private static String message(Map<Language, Map<String, String>> byLanguage, Language language, String key) {
-        String message = catalogue(byLanguage, language).get(key);
-        if (message == null || message.isBlank()) {
-            throw new IllegalStateException("Missing translation " + key + " (" + language.tag() + ")");
+        for (Language language : Language.values()) {
+            if (!IcuMessages.isValid(text.in(language))
+                    || IcuMessages.requiredPluralForms(language.tag(), text.in(language)).isPresent()) {
+                throw new IllegalStateException("Invalid ICU message " + key + " (" + language.tag() + ")");
+            }
         }
-        return message;
     }
 
     private static Map<String, String> read(ObjectMapper mapper, Language language) {

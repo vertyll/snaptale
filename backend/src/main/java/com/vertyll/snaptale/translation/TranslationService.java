@@ -43,6 +43,7 @@ class TranslationService {
             .orElseThrow(() -> new NotFoundException(MessageKeys.TRANSLATION_LANGUAGE_NOT_FOUND));
         return repository.findAll()
             .stream()
+            .filter(entity -> entity.messages().has(language))
             .collect(
                 Collectors.toMap(
                     TranslationEntity::getKey,
@@ -63,6 +64,9 @@ class TranslationService {
         TranslationEntity entity = findUnlocked(key);
         for (Language language : Language.values()) {
             String message = messages.in(language);
+            if (message.isBlank() && entity.defaults().has(language)) {
+                throw new InvalidRequestException(MessageKeys.TRANSLATION_EMPTY, Map.of(LANGUAGE, language.tag()));
+            }
             if (!IcuMessages.isValid(message)) {
                 throw new InvalidRequestException(MessageKeys.TRANSLATION_INVALID, Map.of(LANGUAGE, language.tag()));
             }
@@ -73,7 +77,7 @@ class TranslationService {
                 );
             });
             Set<String> unknown = new TreeSet<>(IcuMessages.placeholders(message));
-            unknown.removeAll(IcuMessages.placeholders(entity.defaults().in(language)));
+            unknown.removeAll(entity.defaults().placeholders());
             if (!unknown.isEmpty()) {
                 throw new InvalidRequestException(
                     MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS,

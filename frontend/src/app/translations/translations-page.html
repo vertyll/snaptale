@@ -93,10 +93,18 @@
                   }
                 </th>
                 <td lang="pl">
-                  <span class="text">{{ translation.messages.pl }}</span>
+                  @if (translation.messages.pl) {
+                    <span class="text">{{ translation.messages.pl }}</span>
+                  } @else {
+                    <ui-badge tone="warning">{{ 'translations.missing' | translate }}</ui-badge>
+                  }
                 </td>
                 <td lang="en">
-                  <span class="text">{{ translation.messages.en }}</span>
+                  @if (translation.messages.en) {
+                    <span class="text">{{ translation.messages.en }}</span>
+                  } @else {
+                    <ui-badge tone="warning">{{ 'translations.missing' | translate }}</ui-badge>
+                  }
                 </td>
                 <td uiTableCell="actions" uiTableSticky="end">
                   <ui-table-actions>

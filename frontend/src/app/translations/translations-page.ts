@@ -42,9 +42,8 @@ import { RowsSkeleton } from '../shared/rows-skeleton';
 import { SearchField } from '../shared/search-field';
 import { EditTranslation } from './edit-translation';
 import { RejectedImport } from './rejected-import';
-import { matching, rejectionsOf, Translation, TranslationImportResult } from './translation';
+import { CHANGED, matching, MISSING, rejectionsOf, Translation, TranslationImportResult } from './translation';
 
-const CHANGED = 'changed';
 const TRANSLATIONS = '/api/admin/translations';
 
 /** The texts of the application, which an administrator may word differently unless they are locked. */
@@ -92,10 +91,11 @@ export class TranslationsPage {
   private readonly translate = inject(TranslateService);
 
   protected readonly find = querySignal('find', { replaceUrl: true });
-  protected readonly show = queryListSignal('show', { isValid: value => value === CHANGED });
+  protected readonly show = queryListSignal('show', { isValid: value => value === CHANGED || value === MISSING });
   protected readonly paging = pageQuery();
   protected readonly showOptions = computed(() => [
     { value: CHANGED, label: this.translate.instant('translations.customized') as string },
+    { value: MISSING, label: this.translate.instant('translations.missing') as string },
   ]);
 
   /** All at once: the catalogue is bounded by the code, and the page searches it in both languages as one types. */
@@ -103,7 +103,7 @@ export class TranslationsPage {
   private readonly all = latest(this.resource);
   protected readonly found = computed(() => {
     const all = this.all();
-    return all && matching(all, this.find(), this.show().length > 0);
+    return all && matching(all, this.find(), this.show()[0]);
   });
   protected readonly rows = computed(() => {
     const [found = [], size] = [this.found(), this.paging.size()];

@@ -40,6 +40,19 @@ Every label and every error is a key of the back-end's catalog
 `fieldMessagesOf(error)` next to a form's input. The language is kept in the `lang` cookie, which the back-end also
 passes to Keycloak.
 
+Texts are fetched when the application starts and when the language changes. A key without a text in the language shown
+is shown as the key, and `ReportingMissingTranslationHandler` logs it as a warning in the console, once; an
+administrator fills it in ([Translation catalog](../backend/docs/mechanisms/translation-catalog.md)).
+
+The language is `pl` or `en`. Dates, times and numbers are written by the browser's `Intl`, which needs the country too,
+so `LanguageChoice.locale` gives it `pl-PL` or `en-US`; the names of days and months and the first day of the week come
+from there, not from the catalog.
+
+The components of Vertyll UI have no words of their own. A text that is the same wherever a component stands, such as
+the name of the button that closes a dialog, is given once for each kind of component, with the `provideUi…Texts`
+functions in `src/app/core/ui-texts.ts`, from the catalog and as a signal, so it follows the language. A single
+component may still be given its own through its input.
+
 ## Running it
 
 Start the infrastructure and the back-end first ([Development Setup](../docs/development-setup.md)), then:

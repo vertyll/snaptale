@@ -127,7 +127,7 @@ class TranslationsIT {
             .andExpect(jsonPath("$.args.forms").value("one, few, many, other"));
         mvc.perform(change(SAVE, " ", "Save"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.errors['messages.pl'].code").value(MessageKeys.REQUIRED));
+            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_EMPTY));
         mvc.perform(change("no.such.key", "Tak", "Yes")).andExpect(status().isNotFound());
     }
 
@@ -142,6 +142,23 @@ class TranslationsIT {
         assertThat(service.findAll()).extracting(TranslationResponse::key).containsExactly(SAVE, "new.key");
         assertThat(service.messages("pl")).containsEntry(SAVE, "Zachowaj").containsEntry("new.key", "Nowy");
         assertThat(service.findAll().getFirst().defaults().en()).isEqualTo("Save it");
+    }
+
+    @Test
+    void aTextShippedInOneLanguageIsFilledInByTheAdministrator() throws Exception {
+        String key = "new.key";
+        service.synchronize(Map.of(key, new LocalizedText("", "Hi {name}")));
+        assertThat(service.messages("pl")).isEmpty();
+        assertThat(service.messages("en")).containsKey(key);
+
+        mvc.perform(change(key, "Cześć {imie}", "Hi {name}"))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS));
+        mvc.perform(change(key, "Cześć {name}", "Hi {name}")).andExpect(status().isOk());
+        service.synchronize(Map.of(key, new LocalizedText("", "Hello {name}")));
+
+        assertThat(service.messages("pl")).containsEntry(key, "Cześć {name}");
+        assertThat(service.messages("en")).containsEntry(key, "Hello {name}");
     }
 
     @Test

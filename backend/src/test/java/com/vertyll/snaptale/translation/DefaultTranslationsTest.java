@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.core.annotation.AnnotationUtils;
 
+import com.vertyll.snaptale.common.Language;
 import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.common.ValidationLimits;
 
@@ -53,6 +54,18 @@ class DefaultTranslationsTest {
         assertThat(translations().keySet().stream().filter(DefaultTranslations::isLocked))
             .contains("legal.terms.p1", "legal.terms.lastModified", "legal.privacy.p1", "legal.privacy.lastModified")
             .allMatch(key -> key.startsWith("legal."));
+    }
+
+    @Test
+    void aTextNobodyMayChangeIsInEveryLanguage() {
+        assertThat(translations()).allSatisfy(
+            (
+                key,
+                text
+            ) -> assertThat(!DefaultTranslations.isLocked(key) || (text.has(Language.PL) && text.has(Language.EN)))
+                .as(key)
+                .isTrue()
+        );
     }
 
     private static Set<String> constraintMessages() {

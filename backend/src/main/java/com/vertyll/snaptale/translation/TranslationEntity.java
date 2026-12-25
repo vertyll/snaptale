@@ -65,13 +65,12 @@ class TranslationEntity {
     }
 
     void refreshDefaults(LocalizedText newDefaults) {
+        LocalizedText refreshed = isLocked() ? newDefaults : messages().replacingDefaults(defaults(), newDefaults);
         this.defaultPl = newDefaults.pl();
         this.defaultEn = newDefaults.en();
-        if (!customized || isLocked()) {
-            this.messagePl = newDefaults.pl();
-            this.messageEn = newDefaults.en();
-            this.customized = false;
-        }
+        this.messagePl = refreshed.pl();
+        this.messageEn = refreshed.en();
+        this.customized = !refreshed.equals(newDefaults);
     }
 
     void customize(LocalizedText messages, Instant now) {

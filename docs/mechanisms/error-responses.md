@@ -24,5 +24,5 @@ The front-end renders it. `CatalogueLoader` loads the catalog for the language i
 `IcuMessageCompiler` formats a key with its arguments. In `core/errors/api-error.ts`, `messageOf(error)` is the
 problem's `{ code, args }`, and `fieldMessagesOf(error)` has the message for each input. An answer without a problem
 document becomes `errors.status.413` or `errors.status.503` by its status, and `errors.unknown` otherwise. The same
-catalog holds every label, so a new error or a new label is a new key in both
-files, never a sentence in the code.
+catalog holds every label, so a new error or a new label is a new key of the
+catalog, never a sentence in the code.

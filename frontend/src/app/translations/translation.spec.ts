@@ -11,7 +11,7 @@ const translation = (key: string, pl: string, en: string, customized = false): T
 
 describe('matching', () => {
   const all = [translation('common.save', 'Zapisz', 'Save'), translation('common.cancel', 'Anuluj', 'Cancel', true)];
-  const keys = (text: string, onlyChanged = false) => matching(all, text, onlyChanged).map(({ key }) => key);
+  const keys = (text: string, show?: string) => matching(all, text, show).map(({ key }) => key);
 
   it('finds by the key and by the text in either language', () => {
     expect(keys('COMMON')).toEqual(['common.save', 'common.cancel']);
@@ -20,8 +20,13 @@ describe('matching', () => {
   });
 
   it('leaves only the changed ones when asked', () => {
-    expect(keys('', true)).toEqual(['common.cancel']);
-    expect(keys('save', true)).toEqual([]);
+    expect(keys('', 'changed')).toEqual(['common.cancel']);
+    expect(keys('save', 'changed')).toEqual([]);
+  });
+
+  it('leaves only those that lack a text in a language when asked', () => {
+    expect(keys('', 'missing')).toEqual([]);
+    expect(matching([...all, translation('common.new', '', 'New')], '', 'missing')).toHaveLength(1);
   });
 });
 
