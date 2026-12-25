@@ -10,7 +10,7 @@
 <ng-template #menu>
   <ui-menu>
     @for (language of languages; track language) {
-      <button uiMenuItem type="button" [checked]="language === choice.current()" (activated)="choice.choose(language)">
+      <button uiMenuItem type="button" [checked]="language === choice.current()" (activated)="choose(language)">
         <span [lang]="language">{{ 'language.' + language | translate }}</span>
       </button>
     }

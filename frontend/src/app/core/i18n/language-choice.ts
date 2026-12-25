@@ -38,13 +38,15 @@ export class LanguageChoice {
   }
 
   /** Changes the language, here and on Keycloak's pages. */
-  choose(language: Language): void {
-    this.show(language).subscribe(() => {
-      this.preferences.shareLanguage(language);
-      if (this.session.signedIn()) {
-        this.account.keepLanguage(language).subscribe();
-      }
-    });
+  choose(language: Language): Observable<void> {
+    return this.show(language).pipe(
+      tap(() => {
+        this.preferences.shareLanguage(language);
+        if (this.session.signedIn()) {
+          this.account.keepLanguage(language).subscribe();
+        }
+      }),
+    );
   }
 
   /** Loads the texts anew, after one of them was changed. */
