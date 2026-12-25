@@ -18,6 +18,12 @@ The edit form checks the same before it sends a text.
 
 ## One language is enough
 
+The contract between the code and an administrator:
+
+- the code owns the keys, and ships each with a text in at least one of the supported languages;
+- an administrator gives the texts of the other supported languages, and may reword any that is not locked;
+- a key or a language is added only in the code, never through the page or an import.
+
 A key needs a text in one language only, and the application starts without the other. A new label is a new key in one
 of the files. The catalog leaves the text out for a reader of the other language, who sees the key itself, such as
 `common.save`, until an administrator fills it in on the translations page, which marks it and can list only the
