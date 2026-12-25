@@ -1,7 +1,8 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideTranslateService, TranslateService } from '@ngx-translate/core';
+import { provideTranslateService, TranslateLoader, TranslateService } from '@ngx-translate/core';
+import { NEVER } from 'rxjs';
 import { Translation } from './translation';
 import { TranslationText } from './translation-text';
 
@@ -53,5 +54,19 @@ describe('TranslationText', () => {
     press('translations.outdated.take');
 
     expect(requests.expectOne(URL).request.method).toBe('DELETE');
+  });
+
+  it('is saved once the back end has the text, without waiting for the catalogue', async () => {
+    vi.spyOn(TestBed.inject(TranslateLoader), 'getTranslation').mockReturnValue(NEVER);
+    const kept = vi.fn();
+    fixture.componentInstance.kept.subscribe(kept);
+
+    press('translations.outdated.keep');
+    const saved = { ...OUTDATED, outdated: {} };
+    requests.expectOne(URL).flush(saved);
+    await fixture.whenStable();
+
+    expect(kept).toHaveBeenCalledWith(saved);
+    expect(element().querySelector('[aria-busy="true"]')).toBeNull();
   });
 });
