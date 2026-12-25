@@ -136,7 +136,7 @@ class TranslationService {
     void synchronize(Map<String, LocalizedText> defaults) {
         Instant now = Instant.now(clock);
         Map<String, TranslationEntity> existing =
-                repository.findAll().stream().collect(Collectors.toMap(TranslationEntity::getKey, entity -> entity));
+                repository.findAll().stream().collect(Collectors.toMap(TranslationEntity::getKey, Function.identity()));
         defaults.forEach((key, text) -> {
             TranslationEntity entity = existing.remove(key);
             if (entity == null) {
