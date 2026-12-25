@@ -3,6 +3,7 @@ import { TranslateService } from '@ngx-translate/core';
 import {
   provideUiDialogTexts,
   provideUiExpandableTextTexts,
+  provideUiFilterBarTexts,
   provideUiLoadingTexts,
   provideUiLoadMoreTexts,
   provideUiPaginatorTexts,
@@ -24,6 +25,14 @@ export const uiTexts: Provider[] = [
   provideUiDialogTexts(translated(translate => ({ closeLabel: translate('common.close') }))),
   provideUiExpandableTextTexts(
     translated(translate => ({ moreLabel: translate('post.more'), lessLabel: translate('post.less') })),
+  ),
+  provideUiFilterBarTexts(
+    translated(translate => ({
+      filtersLabel: translate('common.filters.label'),
+      clearAllLabel: translate('common.filters.clear'),
+      doneLabel: translate('common.filters.show'),
+      removeText: (filter: string) => translate('common.filters.remove', { filter }),
+    })),
   ),
   provideUiLoadingTexts(translated(translate => ({ label: translate('common.loading') }))),
   provideUiLoadMoreTexts(

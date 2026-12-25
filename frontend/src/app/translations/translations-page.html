@@ -8,7 +8,7 @@
   </button>
 </ui-page-header>
 <input #file hidden type="file" [accept]="spreadsheets" (change)="import(file)" />
-<ui-filter-bar>
+<ui-filter-bar shape="field">
   <app-search-field
     uiFilterSearch
     [label]="'translations.search' | translate"
