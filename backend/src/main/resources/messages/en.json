@@ -219,7 +219,7 @@
   "translations.resetChosen.title": "Restore the default texts",
   "translations.resetDone": "Default text restored",
   "translations.saved": "Translation saved",
-  "translations.search": "Search by key or text",
+  "translations.search": "Key or text",
   "translations.search.clear": "Clear the search",
   "translations.title": "Translations",
   "translations.spreadsheet.column.row": "Row",
