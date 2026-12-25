@@ -114,10 +114,10 @@ A new error is a new key and a constant in `common/MessageKeys`; a new label is 
 ## The language of a request
 
 The catalog's address names the language, and every other answer carries keys, so no answer depends on
-`Accept-Language` and none needs `Vary`. The one thing the server
-words for a reader is Keycloak's pages, and a browser opens those by itself, where a script cannot set a header, so the
-back-end takes their language from the `lang` cookie. A front-end of another service, whose answers were worded by the
-server, would send `Accept-Language`, the header RFC 9110 has for it, and not one of its own.
+`Accept-Language` and none needs `Vary`. The one thing the server words for a reader is Keycloak's pages, and a browser
+opens those by itself, where a script cannot set a header, so the back-end takes their language from the `lang` cookie.
+A front-end of another service, whose answers were worded by the server, would send `Accept-Language`, the header
+RFC 9110 has for it, and not one of its own.
 
 Languages are named by the BCP 47 tags `pl` and `en`, in the files, the address, `<html lang>` and Keycloak. A tag with
 a country, `pl-PL` or `en-US`, is used only by the front-end, to write dates, times and numbers through `Intl`.
