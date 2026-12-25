@@ -5,6 +5,8 @@ import { UiButton } from '@vertyll/ui/button';
 import { UiEmptyState } from '@vertyll/ui/empty-state';
 import { PageTitle } from '../core/page-title';
 
+const PAGE = 'error.notFound';
+
 /** Says that there is nothing at this address, and leads back to the first page. */
 @Component({
   selector: 'app-not-found',
@@ -20,8 +22,8 @@ export class NotFound {
   private readonly title = inject(PageTitle);
   private readonly translate = inject(TranslateService);
 
-  /** What is missing, as a key of the catalogue. */
-  readonly heading = input('error.notFound');
+  /** What is missing, as a key of the catalogue. The router, binding a route's inputs, gives `undefined` for none. */
+  readonly heading = input(PAGE, { transform: (key: string | undefined) => key ?? PAGE });
 
   constructor() {
     effect(() => this.nameThePage());

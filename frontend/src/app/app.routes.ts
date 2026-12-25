@@ -65,6 +65,7 @@ export const routes: Routes = [
       },
       {
         path: '**',
+        title: 'error.notFound',
         loadComponent: () => import('./shared/not-found').then(m => m.NotFound),
       },
     ],
