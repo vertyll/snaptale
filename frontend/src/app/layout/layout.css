@@ -26,6 +26,15 @@ h2 {
   padding: 0.25rem 0.75rem;
 }
 
+app-more {
+  padding-inline: 0.75rem;
+}
+
+/* An error has no room beside the icons alone. */
+.folded {
+  display: none;
+}
+
 .legal {
   display: grid;
   justify-items: start;
