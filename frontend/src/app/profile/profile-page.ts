@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, input, numberAttribute } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroPencil, heroShare } from '@ng-icons/heroicons/outline';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -26,7 +26,7 @@ import { Follows, FollowsOf } from './follows';
 import { Picture } from './picture';
 
 interface Profile {
-  user: { id: number; name: string; bio: string | null; avatar_url: string | null; joined_at: string };
+  user: { id: string; name: string; bio: string | null; avatar_url: string | null; joined_at: string };
   follows: { followers: number; following: number };
   likes: number;
   followed_by_me: boolean;
@@ -62,7 +62,7 @@ export class ProfilePage {
   private readonly title = inject(PageTitle);
   private readonly people = inject(People);
 
-  readonly id = input.required({ transform: numberAttribute });
+  readonly id = input.required<string>();
 
   protected readonly share = inject(Share);
   protected readonly profile = httpResource<Profile>(() => `/api/users/${this.id()}`);

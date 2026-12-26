@@ -6,7 +6,7 @@ import { CursorList, CursorPage } from './cursor-list';
 import { entriesOf } from './entries-of';
 
 export interface UserSummary {
-  id: number;
+  id: string;
   name: string;
   avatar_url: string | null;
 }
@@ -21,7 +21,7 @@ export class People {
   private readonly http = inject(HttpClient);
   private readonly session = inject(Session);
   private readonly errors = inject(ErrorMessages);
-  private readonly changes = signal<ReadonlyMap<number, boolean>>(new Map());
+  private readonly changes = signal<ReadonlyMap<string, boolean>>(new Map());
 
   private readonly saved = signal(0);
 
@@ -55,17 +55,17 @@ export class People {
   }
 
   /** The people someone follows. */
-  followedBy(id: number): CursorList<PersonCard> {
+  followedBy(id: string): CursorList<PersonCard> {
     return this.of(id, 'following');
   }
 
   /** The people who follow someone. */
-  followersOf(id: number): CursorList<PersonCard> {
+  followersOf(id: string): CursorList<PersonCard> {
     return this.of(id, 'followers');
   }
 
   /** Whether a person is followed now; `loaded` is whether they were when the page was loaded. */
-  isFollowed(id: number, loaded: boolean): boolean {
+  isFollowed(id: string, loaded: boolean): boolean {
     return this.changes().get(id) ?? loaded;
   }
 
@@ -84,7 +84,7 @@ export class People {
     });
   }
 
-  private of(id: number, which: 'followers' | 'following'): CursorList<PersonCard> {
+  private of(id: string, which: 'followers' | 'following'): CursorList<PersonCard> {
     return new CursorList(cursor =>
       this.http.get<CursorPage<PersonCard>>(`/api/users/${id}/${which}`, { params: { cursor } }),
     );

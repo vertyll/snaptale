@@ -4,7 +4,7 @@ import { map, Observable, tap } from 'rxjs';
 import { KeycloakPages } from '../keycloak';
 
 export interface Me {
-  id: number;
+  id: string;
   name: string;
   email: string;
   bio: string | null;

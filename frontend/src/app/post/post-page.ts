@@ -1,6 +1,6 @@
 import { Location } from '@angular/common';
 import { httpResource } from '@angular/common/http';
-import { Component, computed, effect, inject, input, numberAttribute } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -89,7 +89,7 @@ export class PostPage {
   /** Whether SnapTale opened the page itself, so that going back stays in it. */
   private readonly cameFromInside = this.router.currentNavigation()?.previousNavigation != null;
 
-  readonly id = input.required({ transform: numberAttribute });
+  readonly id = input.required<string>();
 
   protected readonly share = inject(Share);
   protected readonly details = httpResource<PostDetails>(() => `/api/posts/${this.id()}`);
@@ -107,13 +107,13 @@ export class PostPage {
     return this.session.me()?.id === author.id;
   }
 
-  protected goTo(id: number | null): void {
+  protected goTo(id: string | null): void {
     if (id !== null) {
       void this.router.navigate(['/post', id], { replaceUrl: true });
     }
   }
 
-  protected press(event: Event, id: number | null): void {
+  protected press(event: Event, id: string | null): void {
     if (isFreeKey(event)) {
       event.preventDefault();
       this.goTo(id);

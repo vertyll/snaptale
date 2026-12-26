@@ -6,7 +6,7 @@ import { KeycloakPages } from '../core/keycloak';
 import { Session } from '../core/session/session';
 import { People } from './people';
 
-const ada = { id: 2, name: 'Ada', avatar_url: null };
+const ada = { id: '2', name: 'Ada', avatar_url: null };
 
 describe('People', () => {
   const signIn = vi.fn();
@@ -26,7 +26,7 @@ describe('People', () => {
     const http = TestBed.inject(HttpTestingController);
     if (signedIn) {
       TestBed.inject(Session).load().subscribe();
-      http.expectOne('/api/me').flush({ user: { id: 1, name: 'Nora' } });
+      http.expectOne('/api/me').flush({ user: { id: '1', name: 'Nora' } });
     }
     return { http, people: TestBed.inject(People) };
   }

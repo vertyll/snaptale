@@ -1,11 +1,14 @@
 package com.vertyll.snaptale.post;
 
+import java.net.URI;
+
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -28,6 +31,7 @@ import com.vertyll.snaptale.security.Viewer;
 
 import lombok.RequiredArgsConstructor;
 
+/** Its {@code Location} is relative to the request, whose path a proxy in front may have shortened. */
 @RestController
 @RequestMapping("/posts")
 @RequiredArgsConstructor
@@ -54,13 +58,13 @@ class PostController {
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @ResponseStatus(HttpStatus.CREATED)
-    PostCard create(
+    ResponseEntity<PostCard> create(
         CurrentUser user,
         @Valid @ModelAttribute NewPostForm form,
         @RequestPart(name = "video", required = false) @Nullable MultipartFile video
     ) {
-        return service.create(user.id(), form, video);
+        PostCard post = service.create(user.id(), form, video);
+        return ResponseEntity.created(URI.create("posts/" + post.id())).body(post);
     }
 
     @DeleteMapping("/{postId}")
@@ -75,9 +79,13 @@ class PostController {
     }
 
     @PostMapping("/{postId}/comments")
-    @ResponseStatus(HttpStatus.CREATED)
-    CommentView comment(CurrentUser user, @PathVariable long postId, @Valid @RequestBody CommentRequest request) {
-        return service.comment(postId, user.id(), request);
+    ResponseEntity<CommentView> comment(
+        CurrentUser user,
+        @PathVariable long postId,
+        @Valid @RequestBody CommentRequest request
+    ) {
+        CommentView comment = service.comment(postId, user.id(), request);
+        return ResponseEntity.created(URI.create("comments/" + comment.id())).body(comment);
     }
 
     @DeleteMapping("/{postId}/comments/{commentId}")

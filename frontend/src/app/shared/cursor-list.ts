@@ -9,7 +9,7 @@ export interface CursorPage<Item> {
 }
 
 /** A list loaded a part at a time, as far as the person has got in it. */
-export class CursorList<Item extends { id: number }> {
+export class CursorList<Item extends { id: string }> {
   private readonly state = signal<readonly Item[]>([]);
   private readonly next = signal<string | null>('');
   private readonly busy = signal(false);
@@ -92,7 +92,7 @@ export class CursorList<Item extends { id: number }> {
     this.state.update(items => items.map(other => (other.id === item.id ? item : other)));
   }
 
-  remove(id: number): void {
+  remove(id: string): void {
     this.state.update(items => items.filter(item => item.id !== id));
   }
 }

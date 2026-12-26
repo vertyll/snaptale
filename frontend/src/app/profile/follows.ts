@@ -9,7 +9,7 @@ import { PersonRow } from '../shared/person-row';
 
 /** Whose people are shown, and which. */
 export interface FollowsOf {
-  id: number;
+  id: string;
   which: 'following' | 'followers';
 }
 

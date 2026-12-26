@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 import jakarta.validation.ConstraintViolation;
 
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -20,8 +21,10 @@ import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -77,6 +80,20 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ) {
         ProblemDetail problem = invalidForm(exception, status);
         return handleExceptionInternal(exception, problem, headers, status, request);
+    }
+
+    /** A path whose identifier is no identifier leads to nothing, as one of an entry that does not exist. */
+    @Override
+    protected @Nullable ResponseEntity<Object> handleTypeMismatch(
+        TypeMismatchException exception,
+        HttpHeaders headers,
+        HttpStatusCode status,
+        WebRequest request
+    ) {
+        boolean inPath = exception instanceof MethodArgumentTypeMismatchException mismatch
+                && mismatch.getParameter().hasParameterAnnotation(PathVariable.class);
+        HttpStatusCode answer = inPath ? HttpStatus.NOT_FOUND : status;
+        return handleExceptionInternal(exception, ProblemDetail.forStatus(answer), headers, answer, request);
     }
 
     private static ProblemDetail invalidForm(BindException exception, HttpStatusCode status) {

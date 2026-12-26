@@ -21,7 +21,7 @@ import { PeopleSkeleton } from './people-skeleton';
 import { Post } from './posts';
 
 interface Comment {
-  id: number;
+  id: string;
   text: string;
   created_at: string;
   author: UserSummary;

@@ -2,10 +2,11 @@ package com.vertyll.snaptale.post;
 
 import java.time.Instant;
 
+import com.vertyll.snaptale.common.Identifier;
 import com.vertyll.snaptale.follow.PersonCard;
 
 public record PostCard(
-    long id,
+    @Identifier long id,
     String text,
     String videoUrl,
     Instant createdAt,

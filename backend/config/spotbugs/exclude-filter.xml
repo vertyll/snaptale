@@ -50,6 +50,12 @@
         <Bug pattern="SERVLET_PARAMETER"/>
     </Match>
 
+    <!-- FindSecBugs: the search only binds a cursor to its list, as data the cipher authenticates and never reads -->
+    <Match>
+        <Class name="com.vertyll.snaptale.common.CursorSeal"/>
+        <Bug pattern="SERVLET_PARAMETER"/>
+    </Match>
+
     <!-- Exclude exposure of internal representation issues -->
     <Match>
         <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>

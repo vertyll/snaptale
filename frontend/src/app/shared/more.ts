@@ -23,7 +23,7 @@ import { CursorList } from './cursor-list';
   `,
 })
 export class More {
-  readonly list = input.required<CursorList<{ id: number }>>();
+  readonly list = input.required<CursorList<{ id: string }>>();
 
   /** Until there is anything, what is put inside stands for it, such as skeletons. */
   protected readonly first = computed(() => {
@@ -35,7 +35,7 @@ export class More {
     effect(() => this.handleList(this.list()));
   }
 
-  private handleList(list: CursorList<{ id: number }>): void {
+  private handleList(list: CursorList<{ id: string }>): void {
     untracked(() => list.start());
   }
 }

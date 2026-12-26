@@ -48,7 +48,8 @@ class SocialIT {
             .andExpect(jsonPath("$.followed_by_me").value(true))
             .andExpect(jsonPath("$.likes").value(0));
         mvc.perform(get("/users/" + star.id())).andExpect(jsonPath("$.followed_by_me").value(false));
-        mvc.perform(get("/me/following").with(as(fan))).andExpect(jsonPath("$.items[0].id").value(star.id()));
+        mvc.perform(get("/me/following").with(as(fan)))
+            .andExpect(jsonPath("$.items[0].id").value(String.valueOf(star.id())));
 
         mvc.perform(delete("/me/following/%d".formatted(star.id())).with(as(fan)).with(csrf()))
             .andExpect(status().isNoContent());
@@ -77,8 +78,8 @@ class SocialIT {
 
         mvc.perform(get("/users/suggested").with(as(viewer)))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.items[*].id", not(hasItem((int) viewer.id()))))
-            .andExpect(jsonPath("$.items[*].id", not(hasItem((int) followed.id()))));
+            .andExpect(jsonPath("$.items[*].id", not(hasItem(String.valueOf(viewer.id())))))
+            .andExpect(jsonPath("$.items[*].id", not(hasItem(String.valueOf(followed.id())))));
     }
 
     @ParameterizedTest
@@ -95,7 +96,7 @@ class SocialIT {
 
         mvc.perform(get("/users").param("q", query))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.items[*].id", hasItem((int) person.id())))
+            .andExpect(jsonPath("$.items[*].id", hasItem(String.valueOf(person.id()))))
             .andExpect(jsonPath("$.items[0].followed_by_me").value(false));
     }
 
@@ -121,10 +122,10 @@ class SocialIT {
         mvc.perform(get("/users/" + person.id() + "/followers"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.items.length()").value(1))
-            .andExpect(jsonPath("$.items[0].id").value(viewer.id()))
+            .andExpect(jsonPath("$.items[0].id").value(String.valueOf(viewer.id())))
             .andExpect(jsonPath("$.items[0].followed_by_me").value(false));
         mvc.perform(get("/users/" + viewer.id() + "/following").with(as(viewer)))
-            .andExpect(jsonPath("$.items[0].id").value(person.id()))
+            .andExpect(jsonPath("$.items[0].id").value(String.valueOf(person.id())))
             .andExpect(jsonPath("$.items[0].followed_by_me").value(true))
             .andExpect(jsonPath("$.next").isEmpty());
     }

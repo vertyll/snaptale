@@ -31,6 +31,9 @@ resource is closed until it is listed there.
 - The paths stand at the root, without a version or an `/api` prefix; the front-end's nginx adds and removes the prefix.
 - Fields and parameters are in `snake_case`, which Jackson makes of the names in the code
   (`spring.jackson.property-naming-strategy`); only the constants of an enumeration are in capitals.
+- An identifier is a string in JSON, which `common/Identifier` makes of the number in the code; a path whose identifier
+  is no number answers `404`.
+- What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.
 - An action is a resource: a post is liked with `PUT /me/likes/{id}` and a person followed with
   `PUT /me/following/{id}`, and `DELETE` undoes either.
 - `PATCH /me` takes a JSON Merge Patch, `application/merge-patch+json`, which `common/MergePatch` applies: a field left
@@ -41,8 +44,9 @@ resource is closed until it is listed there.
 Every list goes on from a cursor rather than a page number, so nothing is shown twice or left out while others post:
 `?cursor=` takes the `next` of the part before, and `next` is `null` at the end; `?limit=` asks for a smaller or a
 larger part, up to 50. `common/Cursor` is the time and the id of the last item sent, `common/CursorPage` the part. A
-query reads one row more than it sends, to know whether there is more, and an index begins with the columns it filters
-and orders by.
+client gets the cursor encrypted by `common/CursorSeal`, with the key in `CURSOR_KEY`, and bound to the list it belongs
+to, so with another path or another `q` it answers `400`. A query reads one row more than it sends, to know whether
+there is more, and an index begins with the columns it filters and orders by.
 
 ## Accounts
 
@@ -101,4 +105,5 @@ The `prod` profile, which takes its settings from the environment:
 | `KEYCLOAK_REALM_URL`, `KEYCLOAK_CLIENT_SECRET`                          | the realm and the confidential client                              |
 | `FRONTEND_URL`                                                          | the front-end's public address                                     |
 | `MEDIA_DIRECTORY`                                                       | where videos and avatars are stored; a persistent volume           |
+| `CURSOR_KEY`                                                            | the AES key that seals cursors: `openssl rand -base64 32`          |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | SMTP                                                               |

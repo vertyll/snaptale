@@ -197,7 +197,7 @@ class SecurityRulesIT {
 
         mvc.perform(get("/me").header("Authorization", bearer))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.user.id").value(user.id()));
+            .andExpect(jsonPath("$.user.id").value(String.valueOf(user.id())));
         mvc.perform(get("/me/following").header("Authorization", bearer)).andExpect(status().isOk());
         mvc.perform(put("/me/likes/0").header("Authorization", bearer)).andExpect(status().isNotFound());
     }

@@ -3,7 +3,7 @@ import { Subject } from 'rxjs';
 import { CursorList, CursorPage } from './cursor-list';
 
 interface Item {
-  id: number;
+  id: string;
   text?: string;
 }
 
@@ -21,7 +21,7 @@ describe('CursorList', () => {
       list,
       asked,
       ids: () => list.items().map(({ id }) => id),
-      send(next: string | null, ...ids: number[]) {
+      send(next: string | null, ...ids: string[]) {
         answer.next({ items: ids.map(id => ({ id })), next });
         answer.complete();
       },
@@ -35,14 +35,14 @@ describe('CursorList', () => {
     list.loadMore();
     expect([list.loading(), asked]).toEqual([true, ['']]);
 
-    send('b', 1, 2);
+    send('b', '1', '2');
     list.start();
     list.loadMore();
-    send(null, 3);
+    send(null, '3');
     list.loadMore();
 
     expect(asked).toEqual(['', 'b']);
-    expect(ids()).toEqual([1, 2, 3]);
+    expect(ids()).toEqual(['1', '2', '3']);
     expect([list.loading(), list.hasMore(), list.empty()]).toEqual([false, false, false]);
   });
 
@@ -58,42 +58,42 @@ describe('CursorList', () => {
   it('keeps what it has after a failure, and goes on from there', () => {
     const { list, asked, ids, send, fail } = create();
     list.start();
-    send('b', 1);
+    send('b', '1');
     list.loadMore();
     fail();
-    expect([list.failure()?.code, ids()]).toEqual(['errors.status.503', [1]]);
+    expect([list.failure()?.code, ids()]).toEqual(['errors.status.503', ['1']]);
 
     list.loadMore();
     expect(list.failure()).toBeUndefined();
-    send(null, 2);
+    send(null, '2');
     expect([asked, ids()]).toEqual([
       ['', 'b', 'b'],
-      [1, 2],
+      ['1', '2'],
     ]);
   });
 
   it('shows what it had until it is loaded anew', () => {
     const { list, ids, send } = create();
     list.start();
-    send('b', 1, 2);
+    send('b', '1', '2');
     list.refresh();
-    expect([list.refreshing(), ids()]).toEqual([true, [1, 2]]);
+    expect([list.refreshing(), ids()]).toEqual([true, ['1', '2']]);
 
-    send('c', 3);
-    expect([list.refreshing(), ids(), list.hasMore()]).toEqual([false, [3], true]);
+    send('c', '3');
+    expect([list.refreshing(), ids(), list.hasMore()]).toEqual([false, ['3'], true]);
   });
 
   it('is changed in place', () => {
     const { list, ids, send } = create();
     list.start();
-    send(null, 1, 2);
+    send(null, '1', '2');
 
-    list.addFirst({ id: 3 });
-    list.addFirst({ id: 2 });
-    list.replace({ id: 1, text: 'new' });
-    list.remove(3);
+    list.addFirst({ id: '3' });
+    list.addFirst({ id: '2' });
+    list.replace({ id: '1', text: 'new' });
+    list.remove('3');
 
-    expect(ids()).toEqual([2, 1]);
+    expect(ids()).toEqual(['2', '1']);
     expect(list.items()[1]?.text).toBe('new');
   });
 });

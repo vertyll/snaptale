@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
  * @param next
  *     the cursor of the part after this one, or {@code null} when this is the last
  */
-public record CursorPage<T>(List<T> items, @Nullable String next) {
+public record CursorPage<T>(List<T> items, @Nullable Cursor next) {
 
     /**
      * Makes a page of the entries read.
@@ -32,6 +32,6 @@ public record CursorPage<T>(List<T> items, @Nullable String next) {
             return new CursorPage<>(view.apply(read), null);
         }
         List<E> shown = read.subList(0, size);
-        return new CursorPage<>(view.apply(shown), cursorOf.apply(shown.getLast()).asText());
+        return new CursorPage<>(view.apply(shown), cursorOf.apply(shown.getLast()));
     }
 }

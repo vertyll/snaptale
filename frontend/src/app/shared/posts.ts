@@ -7,7 +7,7 @@ import { CursorList, CursorPage } from './cursor-list';
 import { PersonCard } from './people';
 
 export interface Post {
-  id: number;
+  id: string;
   text: string;
   video_url: string;
   created_at: string;
@@ -23,7 +23,7 @@ export class Posts {
   private readonly http = inject(HttpClient);
   private readonly session = inject(Session);
   private readonly errors = inject(ErrorMessages);
-  private readonly liking = new Set<number>();
+  private readonly liking = new Set<string>();
 
   all(): CursorList<Post> {
     return this.list('/api/posts');
@@ -39,7 +39,7 @@ export class Posts {
     return this.list('/api/me/likes');
   }
 
-  ofAuthor(id: number): CursorList<Post> {
+  ofAuthor(id: string): CursorList<Post> {
     return this.list(`/api/users/${id}/posts`);
   }
 
@@ -55,7 +55,7 @@ export class Posts {
     return this.http.post<Post>('/api/posts', data, { observe: 'events', reportUploadProgress: true });
   }
 
-  delete(id: number): Observable<unknown> {
+  delete(id: string): Observable<unknown> {
     return this.http.delete(`/api/posts/${id}`);
   }
 

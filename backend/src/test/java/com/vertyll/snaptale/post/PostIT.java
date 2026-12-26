@@ -9,6 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -26,12 +27,14 @@ import com.vertyll.snaptale.common.ValidationLimits;
 import com.jayway.jsonpath.JsonPath;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -59,7 +62,7 @@ class PostIT {
         mvc.perform(get(videoUrl)).andExpect(status().isOk());
         mvc.perform(get("/posts"))
             .andExpect(status().isOk())
-            .andExpect(jsonPath("$.items[?(@.id == %d)].author.name".formatted(postId)).value("Autor"))
+            .andExpect(jsonPath("$.items[?(@.id == '%d')].author.name".formatted(postId)).value("Autor"))
             .andExpect(jsonPath("$.items").isArray());
     }
 
@@ -76,7 +79,10 @@ class PostIT {
                 .with(csrf())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"text\":\"Świetne!\"}")
-        ).andExpect(status().isCreated()).andExpect(jsonPath("$.author.name").value("Fan"));
+        )
+            .andExpect(status().isCreated())
+            .andExpect(header().string(HttpHeaders.LOCATION, matchesPattern("comments/\\d+")))
+            .andExpect(jsonPath("$.author.name").value("Fan"));
 
         mvc.perform(get("/posts/" + postId).with(as(fan)))
             .andExpect(jsonPath("$.post.like_count").value(1))
@@ -91,7 +97,7 @@ class PostIT {
             .andExpect(jsonPath("$.items[0].author.name").value("Fan"));
         mvc.perform(get("/me/likes").with(as(fan)))
             .andExpect(jsonPath("$.items.length()").value(1))
-            .andExpect(jsonPath("$.items[0].id").value(postId));
+            .andExpect(jsonPath("$.items[0].id").value(String.valueOf(postId)));
 
         mvc.perform(delete("/me/likes/%d".formatted(postId)).with(as(fan)).with(csrf()))
             .andExpect(status().isNoContent());
@@ -113,8 +119,8 @@ class PostIT {
         }
 
         mvc.perform(get("/me/likes").with(as(fan)))
-            .andExpect(jsonPath("$.items[0].id").value(older))
-            .andExpect(jsonPath("$.items[1].id").value(newer))
+            .andExpect(jsonPath("$.items[0].id").value(String.valueOf(older)))
+            .andExpect(jsonPath("$.items[1].id").value(String.valueOf(newer)))
             .andExpect(jsonPath("$.next").isEmpty());
         mvc.perform(get("/me/likes")).andExpect(status().isUnauthorized());
     }
@@ -133,7 +139,7 @@ class PostIT {
 
         mvc.perform(get("/me/feed").with(as(fan)))
             .andExpect(jsonPath("$.items.length()").value(1))
-            .andExpect(jsonPath("$.items[0].id").value(followed));
+            .andExpect(jsonPath("$.items[0].id").value(String.valueOf(followed)));
         mvc.perform(get("/me/feed")).andExpect(status().isUnauthorized());
     }
 
@@ -154,6 +160,9 @@ class PostIT {
         assertThat(ids(second)).containsExactly(newestFirst.getLast());
         assertThat((String) JsonPath.read(second, "$.next")).isNull();
         mvc.perform(get(address).param("cursor", "nonsense")).andExpect(status().isBadRequest());
+        mvc.perform(get("/posts").param("cursor", (String) JsonPath.read(first, "$.next")))
+            .andExpect(status().isBadRequest());
+        mvc.perform(get("/posts/first")).andExpect(status().isNotFound());
 
         mvc.perform(get(address).param("limit", "2"))
             .andExpect(jsonPath("$.items.length()").value(2))
@@ -172,8 +181,8 @@ class PostIT {
         createPost(users.create("Obcy"), "Cudzy");
 
         mvc.perform(get("/posts/" + middle))
-            .andExpect(jsonPath("$.newer.id").value(newer))
-            .andExpect(jsonPath("$.older.id").value(older));
+            .andExpect(jsonPath("$.newer.id").value(String.valueOf(newer)))
+            .andExpect(jsonPath("$.older.id").value(String.valueOf(older)));
     }
 
     @Test
@@ -279,10 +288,10 @@ class PostIT {
     }
 
     private static List<Long> ids(String json) {
-        return JsonPath.<List<Number>>read(json, "$.items[*].id").stream().map(Number::longValue).toList();
+        return JsonPath.<List<String>>read(json, "$.items[*].id").stream().map(Long::valueOf).toList();
     }
 
     private static long id(String json) {
-        return ((Number) JsonPath.read(json, "$.id")).longValue();
+        return Long.parseLong(JsonPath.read(json, "$.id"));
     }
 }
