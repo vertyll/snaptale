@@ -93,6 +93,10 @@ ui-expandable-text {
   border-radius: 50%;
 }
 
+.author a {
+  text-decoration: none;
+}
+
 ui-avatar {
   --ui-avatar-size: 2.75rem;
 }

@@ -8,12 +8,12 @@ interface Item {
 }
 
 describe('CursorList', () => {
-  /** A list whose parts the test sends itself, and the cursors it was asked for. */
+  /** A list whose parts the test sends itself, and the addresses it was asked for. */
   function create() {
     const asked: string[] = [];
     let answer = new Subject<CursorPage<Item>>();
-    const list = new CursorList<Item>(after => {
-      asked.push(after);
+    const list = new CursorList<Item>('a', address => {
+      asked.push(address);
       answer = new Subject();
       return answer;
     });
@@ -21,7 +21,7 @@ describe('CursorList', () => {
       list,
       asked,
       ids: () => list.items().map(({ id }) => id),
-      send(next: string | null, ...ids: string[]) {
+      send(next: string | undefined, ...ids: string[]) {
         answer.next({ items: ids.map(id => ({ id })), next });
         answer.complete();
       },
@@ -33,15 +33,15 @@ describe('CursorList', () => {
     const { list, asked, ids, send } = create();
     list.start();
     list.loadMore();
-    expect([list.loading(), asked]).toEqual([true, ['']]);
+    expect([list.loading(), asked]).toEqual([true, ['a']]);
 
     send('b', '1', '2');
     list.start();
     list.loadMore();
-    send(null, '3');
+    send(undefined, '3');
     list.loadMore();
 
-    expect(asked).toEqual(['', 'b']);
+    expect(asked).toEqual(['a', 'b']);
     expect(ids()).toEqual(['1', '2', '3']);
     expect([list.loading(), list.hasMore(), list.empty()]).toEqual([false, false, false]);
   });
@@ -51,7 +51,7 @@ describe('CursorList', () => {
     list.start();
     expect(list.empty()).toBe(false);
 
-    send(null);
+    send(undefined);
     expect(list.empty()).toBe(true);
   });
 
@@ -65,9 +65,9 @@ describe('CursorList', () => {
 
     list.loadMore();
     expect(list.failure()).toBeUndefined();
-    send(null, '2');
+    send(undefined, '2');
     expect([asked, ids()]).toEqual([
-      ['', 'b', 'b'],
+      ['a', 'b', 'b'],
       ['1', '2'],
     ]);
   });
@@ -86,7 +86,7 @@ describe('CursorList', () => {
   it('is changed in place', () => {
     const { list, ids, send } = create();
     list.start();
-    send(null, '1', '2');
+    send(undefined, '1', '2');
 
     list.addFirst({ id: '3' });
     list.addFirst({ id: '2' });

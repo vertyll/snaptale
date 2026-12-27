@@ -26,8 +26,8 @@ the logo.
 ## Lists
 
 Every list of the back-end comes a part at a time, and `CursorList` in `shared/cursor-list.ts` holds the parts loaded so
-far. `<app-more>` stands at the end of a list and asks for the next part as it comes into view; until the first part is
-there it shows what is put inside it, such as skeletons.
+far and follows the link to the next one that comes with each. `<app-more>` stands at the end of a list and asks for the
+next part as it comes into view; until the first part is there it shows what is put inside it, such as skeletons.
 
 The feed loads anew when it is pulled down from its top, by a finger or a wheel, by the button beside it, by the key
 `r`, and when the link of the open page is pressed again.

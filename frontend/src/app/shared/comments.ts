@@ -64,10 +64,9 @@ export class Comments {
   protected readonly form = new FormGroup({ text: new FormControl('', { nonNullable: true }) });
   protected readonly sending = signal(false);
 
-  protected readonly comments = computed(() => {
-    const address = this.address();
-    return new CursorList<Comment>(cursor => this.http.get<CursorPage<Comment>>(address, { params: { cursor } }));
-  });
+  protected readonly comments = computed(
+    () => new CursorList<Comment>(this.address(), address => this.http.get<CursorPage<Comment>>(address)),
+  );
 
   protected canDelete(comment: Comment): boolean {
     const me = this.session.me()?.id;

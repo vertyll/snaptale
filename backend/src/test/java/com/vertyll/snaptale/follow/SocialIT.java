@@ -127,6 +127,6 @@ class SocialIT {
         mvc.perform(get("/users/" + viewer.id() + "/following").with(as(viewer)))
             .andExpect(jsonPath("$.items[0].id").value(String.valueOf(person.id())))
             .andExpect(jsonPath("$.items[0].followed_by_me").value(true))
-            .andExpect(jsonPath("$.next").isEmpty());
+            .andExpect(jsonPath("$.next").doesNotExist());
     }
 }

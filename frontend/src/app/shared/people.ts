@@ -36,9 +36,7 @@ export class People {
   /** The people the signed-in person follows, from the one followed last. */
   readonly followed = computed(() =>
     this.session.signedIn()
-      ? new CursorList<UserSummary>(cursor =>
-          this.http.get<CursorPage<UserSummary>>('/api/me/following', { params: { cursor } }),
-        )
+      ? new CursorList<UserSummary>('/api/me/following', address => this.http.get<CursorPage<UserSummary>>(address))
       : undefined,
   );
 
@@ -49,19 +47,17 @@ export class People {
   });
 
   find(query: string): CursorList<PersonCard> {
-    return new CursorList(cursor =>
-      this.http.get<CursorPage<PersonCard>>('/api/users', { params: { q: query, cursor } }),
-    );
+    return this.list(`/api/users?${new URLSearchParams({ q: query }).toString()}`);
   }
 
   /** The people someone follows. */
   followedBy(id: string): CursorList<PersonCard> {
-    return this.of(id, 'following');
+    return this.list(`/api/users/${id}/following`);
   }
 
   /** The people who follow someone. */
   followersOf(id: string): CursorList<PersonCard> {
-    return this.of(id, 'followers');
+    return this.list(`/api/users/${id}/followers`);
   }
 
   /** Whether a person is followed now; `loaded` is whether they were when the page was loaded. */
@@ -84,10 +80,8 @@ export class People {
     });
   }
 
-  private of(id: string, which: 'followers' | 'following'): CursorList<PersonCard> {
-    return new CursorList(cursor =>
-      this.http.get<CursorPage<PersonCard>>(`/api/users/${id}/${which}`, { params: { cursor } }),
-    );
+  private list(first: string): CursorList<PersonCard> {
+    return new CursorList(first, address => this.http.get<CursorPage<PersonCard>>(address));
   }
 
   private show({ id, name, avatar_url }: UserSummary, followed: boolean): void {

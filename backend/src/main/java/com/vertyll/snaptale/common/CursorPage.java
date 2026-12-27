@@ -5,13 +5,15 @@ import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 /**
  * A part of a list.
  *
  * @param next
- *     the cursor of the part after this one, or {@code null} when this is the last
+ *     where the part after this one starts, sent as a link to it; left out when this is the last
  */
-public record CursorPage<T>(List<T> items, @Nullable Cursor next) {
+public record CursorPage<T>(List<T> items, @JsonInclude(JsonInclude.Include.NON_NULL) @Nullable Cursor next) {
 
     /**
      * Makes a page of the entries read.

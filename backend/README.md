@@ -42,11 +42,12 @@ resource is closed until it is listed there.
 ## Lists
 
 Every list goes on from a cursor rather than a page number, so nothing is shown twice or left out while others post:
-`?cursor=` takes the `next` of the part before, and `next` is `null` at the end; `?limit=` asks for a smaller or a
-larger part, up to 50. `common/Cursor` is the time and the id of the last item sent, `common/CursorPage` the part. A
-client gets the cursor encrypted by `common/CursorSeal`, with the key in `CURSOR_KEY`, and bound to the list it belongs
-to, so with another path or another `q` it answers `400`. A query reads one row more than it sends, to know whether
-there is more, and an index begins with the columns it filters and orders by.
+`next` is the whole address of the part after this one, with the same search and limit, and is left out at the end;
+`?limit=` asks for a smaller or a larger part, up to 50. The address begins with `application.paging.public-url`, which
+is `/api` under `FRONTEND_URL`. `common/Cursor`, the `?cursor=` in it, is the time and the id of the last item sent, and
+`common/CursorPage` the part. A client gets the cursor encrypted by `common/CursorSeal`, with the key in `CURSOR_KEY`,
+and bound to the list it belongs to, so with another path or another `q` it answers `400`. A query reads one row more
+than it sends, to know whether there is more, and an index begins with the columns it filters and orders by.
 
 ## Accounts
 
@@ -97,13 +98,13 @@ names the images, at the tags `docker-compose.local.yml` and the cluster run; a 
 
 The `prod` profile, which takes its settings from the environment:
 
-| Variable                                                                | Purpose                                                            |
-|-------------------------------------------------------------------------|--------------------------------------------------------------------|
-| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`                                  | MySQL                                                              |
-| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`                            | Redis, over TLS                                                    |
-| `TRUSTSTORE_PASSWORD`                                                   | the truststore at `/tls-store/truststore.p12`, for MySQL and Redis |
-| `KEYCLOAK_REALM_URL`, `KEYCLOAK_CLIENT_SECRET`                          | the realm and the confidential client                              |
-| `FRONTEND_URL`                                                          | the front-end's public address                                     |
-| `MEDIA_DIRECTORY`                                                       | where videos and avatars are stored; a persistent volume           |
-| `CURSOR_KEY`                                                            | the AES key that seals cursors: `openssl rand -base64 32`          |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | SMTP                                                               |
+| Variable                                                                | Purpose                                                             |
+|-------------------------------------------------------------------------|---------------------------------------------------------------------|
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`                                  | MySQL                                                               |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`                            | Redis, over TLS                                                     |
+| `TRUSTSTORE_PASSWORD`                                                   | the truststore at `/tls-store/truststore.p12`, for MySQL and Redis  |
+| `KEYCLOAK_REALM_URL`, `KEYCLOAK_CLIENT_SECRET`                          | the realm and the confidential client                               |
+| `FRONTEND_URL`                                                          | the front-end's public address, which the links in lists begin with |
+| `MEDIA_DIRECTORY`                                                       | where videos and avatars are stored; a persistent volume            |
+| `CURSOR_KEY`                                                            | the AES key that seals cursors: `openssl rand -base64 32`           |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | SMTP                                                                |

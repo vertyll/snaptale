@@ -1,5 +1,6 @@
 package com.vertyll.snaptale.post;
 
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -28,6 +29,7 @@ import com.jayway.jsonpath.JsonPath;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -42,6 +44,8 @@ import static com.vertyll.snaptale.TestUsers.as;
 
 @IntegrationTest
 class PostIT {
+
+    private static final String PUBLIC_URL = "http://localhost:4200/api";
 
     @Autowired
     MockMvc mvc;
@@ -121,7 +125,7 @@ class PostIT {
         mvc.perform(get("/me/likes").with(as(fan)))
             .andExpect(jsonPath("$.items[0].id").value(String.valueOf(older)))
             .andExpect(jsonPath("$.items[1].id").value(String.valueOf(newer)))
-            .andExpect(jsonPath("$.next").isEmpty());
+            .andExpect(jsonPath("$.next").doesNotExist());
         mvc.perform(get("/me/likes")).andExpect(status().isUnauthorized());
     }
 
@@ -154,19 +158,21 @@ class PostIT {
 
         String first = content(get(address));
         createPost(author, "Nowszy");
-        String second = content(get(address).param("cursor", (String) JsonPath.read(first, "$.next")));
+        String next = JsonPath.read(first, "$.next");
+        String second = content(get(URI.create(next.substring(PUBLIC_URL.length()))));
 
+        assertThat(next).startsWith(PUBLIC_URL + address + "?cursor=");
         assertThat(ids(first)).isEqualTo(newestFirst.subList(0, PostCatalog.PAGE_SIZE));
         assertThat(ids(second)).containsExactly(newestFirst.getLast());
-        assertThat((String) JsonPath.read(second, "$.next")).isNull();
+        assertThat(second).doesNotContain("\"next\"");
         mvc.perform(get(address).param("cursor", "nonsense")).andExpect(status().isBadRequest());
-        mvc.perform(get("/posts").param("cursor", (String) JsonPath.read(first, "$.next")))
+        mvc.perform(get("/posts").queryParam("cursor", next.substring(next.indexOf('=') + 1)))
             .andExpect(status().isBadRequest());
         mvc.perform(get("/posts/first")).andExpect(status().isNotFound());
 
-        mvc.perform(get(address).param("limit", "2"))
+        mvc.perform(get(address).queryParam("limit", "2"))
             .andExpect(jsonPath("$.items.length()").value(2))
-            .andExpect(jsonPath("$.next").isNotEmpty());
+            .andExpect(jsonPath("$.next").value(startsWith(PUBLIC_URL + address + "?limit=2&cursor=")));
         mvc.perform(get(address).param("limit", "0")).andExpect(status().isBadRequest());
         mvc.perform(get(address).param("limit", String.valueOf(ValidationLimits.PAGE_MAX_SIZE + 1)))
             .andExpect(status().isBadRequest());

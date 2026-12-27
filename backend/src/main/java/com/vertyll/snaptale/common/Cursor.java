@@ -7,7 +7,7 @@ import java.time.Instant;
  *
  * <p>
  * Unlike the number of a page it does not move when something newer comes, so nothing repeats and nothing is skipped.
- * A client gets it sealed by {@link CursorSeal} and gives it back as it is.
+ * A client gets it sealed by {@link CursorSeal}, inside a link that it follows as it is.
  */
 public record Cursor(Instant createdAt, long id) {
 

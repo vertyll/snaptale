@@ -44,7 +44,7 @@ export class Posts {
   }
 
   find(query: string): CursorList<Post> {
-    return this.list('/api/posts', { q: query });
+    return this.list(`/api/posts?${new URLSearchParams({ q: query }).toString()}`);
   }
 
   /** Sends a new post, and says how much of it has gone. */
@@ -82,7 +82,7 @@ export class Posts {
     });
   }
 
-  private list(address: string, params: Record<string, string> = {}): CursorList<Post> {
-    return new CursorList(cursor => this.http.get<CursorPage<Post>>(address, { params: { ...params, cursor } }));
+  private list(first: string): CursorList<Post> {
+    return new CursorList(first, address => this.http.get<CursorPage<Post>>(address));
   }
 }

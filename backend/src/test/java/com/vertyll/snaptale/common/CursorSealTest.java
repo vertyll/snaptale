@@ -14,9 +14,10 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 
 class CursorSealTest {
 
+    private static final String PUBLIC_URL = "https://snaptale.example/api";
     private static final Cursor CURSOR = new Cursor(Instant.parse("2026-12-24T10:15:30.123456Z"), 42);
 
-    private final CursorSeal seal = new CursorSeal(new PagingProperties(key(32)));
+    private final CursorSeal seal = new CursorSeal(new PagingProperties(key(32), PUBLIC_URL));
 
     @Test
     void opensWhatItSealed() {
@@ -54,7 +55,7 @@ class CursorSealTest {
 
     @Test
     void needsAKeyOfTheRightLength() {
-        PagingProperties shortKey = new PagingProperties(key(16));
+        PagingProperties shortKey = new PagingProperties(key(16), PUBLIC_URL);
 
         assertThatIllegalArgumentException().isThrownBy(() -> new CursorSeal(shortKey));
     }

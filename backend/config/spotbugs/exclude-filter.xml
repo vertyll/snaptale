@@ -50,6 +50,12 @@
         <Bug pattern="SERVLET_PARAMETER"/>
     </Match>
 
+    <!-- FindSecBugs: the query goes back only to who sent it, as the link to the part of the list that follows -->
+    <Match>
+        <Class name="com.vertyll.snaptale.common.CursorWriter"/>
+        <Bug pattern="SERVLET_QUERY_STRING"/>
+    </Match>
+
     <!-- FindSecBugs: the search only binds a cursor to its list, as data the cipher authenticates and never reads -->
     <Match>
         <Class name="com.vertyll.snaptale.common.CursorSeal"/>
