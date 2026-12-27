@@ -187,6 +187,7 @@
   "pagination.page": "{page} z {pages}",
   "pagination.pageSize": "Na stronie",
   "pagination.previous": "Poprzednia strona",
+  "pagination.total": "Łącznie {total}",
   "translations.count": "{count, plural, one {# tłumaczenie} few {# tłumaczenia} many {# tłumaczeń} other {# tłumaczenia}}",
   "translations.customized": "Zmienione",
   "translations.default": "Domyślnie: {text}",
