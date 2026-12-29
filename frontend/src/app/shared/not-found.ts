@@ -12,7 +12,7 @@ const PAGE = 'error.notFound';
   selector: 'app-not-found',
   imports: [RouterLink, TranslatePipe, UiButton, UiEmptyState],
   template: `
-    <ui-empty-state [heading]="heading() | translate">
+    <ui-empty-state [level]="1" [heading]="heading() | translate">
       <p>{{ 'error.notFoundDetail' | translate }}</p>
       <a uiButton routerLink="/">{{ 'error.home' | translate }}</a>
     </ui-empty-state>

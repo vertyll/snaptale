@@ -31,6 +31,8 @@ resource is closed until it is listed there.
 - The paths stand at the root, without a version or an `/api` prefix; the front-end's nginx adds and removes the prefix.
 - Fields and parameters are in `snake_case`, which Jackson makes of the names in the code
   (`spring.jackson.property-naming-strategy`); only the constants of an enumeration are in capitals.
+- A field the API does not know is refused with `400` rather than passed over
+  (`spring.jackson.deserialization.fail-on-unknown-properties`), so a misspelled name is found at once.
 - An identifier is a string in JSON, which `common/Identifier` makes of the number in the code; a path whose identifier
   is no number answers `404`.
 - What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.
