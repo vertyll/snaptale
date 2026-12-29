@@ -37,6 +37,21 @@
         <ng-icon size="20" name="heroUser" />
       </a>
     }
+    @if (session.administrator()) {
+      <hr uiDivider />
+      @if (!collapsed()) {
+        <h2 uiText size="caption" tone="muted">{{ 'nav.administration' | translate }}</h2>
+      }
+      <a
+        uiSideBarItem
+        routerLink="/translations"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        [label]="'translations.title' | translate"
+      >
+        <ng-icon size="20" name="heroLanguage" />
+      </a>
+    }
     <ng-template let-person #link>
       <a uiSideBarItem [routerLink]="['/profile', person.id]" [label]="person.name">
         <ui-avatar decorative [name]="person.name" [src]="person.avatar_url ?? undefined" />

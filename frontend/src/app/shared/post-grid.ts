@@ -21,7 +21,7 @@ import { Post } from './posts';
       <ui-empty-state [heading]="emptyHeading() | translate" />
     }
     <app-more [list]="posts()">
-      <div class="tiles">
+      <div class="tiles" [class.captioned]="captioned()">
         @for (place of places; track place) {
           <ui-skeleton shape="block" />
         }

@@ -1,15 +1,28 @@
 :host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
-  max-width: 56rem;
+  max-width: 44rem;
   margin-inline: auto;
 }
 
-.parts {
+form {
   display: grid;
-  grid-template-columns: 17rem minmax(0, 1fr);
-  gap: 2rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+app-failure {
+  display: block;
+  margin-block-start: 1rem;
+}
+
+/* The video beside what is known of it. */
+.chosen {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
 }
 
 /* The shape of a phone's screen, as in the feed. */
@@ -17,22 +30,18 @@ video {
   display: block;
   width: 100%;
   aspect-ratio: 9 / 16;
-  border-radius: 1rem;
+  border-radius: var(--ui-radius-surface);
   background-color: #000;
 }
 
-form {
-  display: grid;
-  gap: 1.25rem;
-}
-
 @media (width < 48rem) {
-  .parts {
+  .chosen {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
+    gap: 1rem;
   }
 
   video {
-    max-height: 50dvh;
+    width: 11rem;
+    margin-inline: auto;
   }
 }

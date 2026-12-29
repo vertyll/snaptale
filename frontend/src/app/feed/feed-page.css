@@ -5,14 +5,19 @@
 }
 
 .videos {
+  container: videos / inline-size;
   position: relative;
   flex: 1;
   min-width: 0;
 }
 
-/* The sign of a refresh is over the middle of the video, which stands aside for the actions beside it. */
+/*
+ * A video, and all that stands in its place or tells of the next ones, is in the middle. Where the actions leave no room
+ * for that, all of it is moved aside by as much as they take.
+ */
 .scroller {
-  --ui-pull-to-refresh-left: calc(50% - 2.5rem);
+  --aside: 0rem;
+  --ui-pull-to-refresh-left: calc(50% - var(--aside) / 2);
 
   height: 100%;
   overflow-y: auto;
@@ -31,7 +36,7 @@ app-feed-post {
   display: grid;
   place-items: center;
   height: 100%;
-  padding: 1rem 6rem 1rem 1rem;
+  padding: 1rem calc(1rem + var(--aside)) 1rem 1rem;
 }
 
 .waiting ui-skeleton {
@@ -44,9 +49,22 @@ app-feed-post {
 .empty {
   display: grid;
   gap: 1rem;
-  max-width: 26rem;
-  margin-inline: auto;
-  padding: 1rem;
+  align-content: center;
+  justify-content: center;
+  grid-template-columns: minmax(0, 26rem);
+  min-height: 100%;
+  padding: 1rem calc(1rem + var(--aside)) 1rem 1rem;
+}
+
+app-more {
+  display: block;
+  padding-inline-end: var(--aside);
+}
+
+@container videos (width < 40rem) {
+  .scroller {
+    --aside: 5rem;
+  }
 }
 
 ui-alert {
@@ -149,7 +167,7 @@ h2 span {
 
 @media (width < 48rem) {
   .scroller {
-    --ui-pull-to-refresh-left: 50%;
+    --aside: 0rem;
   }
 
   .waiting {

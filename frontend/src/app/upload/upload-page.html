@@ -1,41 +1,44 @@
 <ui-page-header [heading]="'upload.title' | translate">{{ 'upload.subtitle' | translate }}</ui-page-header>
-<div class="parts">
-  <div>
-    @if (address(); as address) {
-      <video autoplay loop playsinline controls [src]="address" [muted]="true"></video>
+<form [formGroup]="form" (ngSubmit)="publish()">
+  <ui-card>
+    @if (file(); as file) {
+      @let refused = fileError();
+      <div class="chosen">
+        @if (address(); as address) {
+          <video autoplay loop playsinline controls [src]="address" [muted]="true"></video>
+        }
+        <ui-file
+          [name]="file.name"
+          [progress]="progress()"
+          [progressLabel]="'upload.uploading' | translate"
+          [error]="refused && (refused.code | translate: refused.args)"
+        >
+          {{ file.size | uiBytes }}
+          <button
+            uiButton
+            iconOnly
+            uiFileAction
+            type="button"
+            appearance="text"
+            [attr.aria-label]="'upload.change' | translate"
+            [uiTooltip]="'upload.change' | translate"
+            [disabled]="progress() !== undefined"
+            (click)="forgetFile()"
+          >
+            <ng-icon name="heroArrowPath" size="20" />
+          </button>
+        </ui-file>
+      </div>
     } @else {
       <ui-file-drop [label]="'upload.choose' | translate" accept="video/mp4" (filesSelected)="take($event)">
         {{ 'upload.drop' | translate }}<br />MP4 · {{ 'upload.limit' | translate: { max: most } }}
       </ui-file-drop>
+      @if (fileError(); as refused) {
+        <app-failure [failure]="refused" />
+      }
     }
-  </div>
-  <form [formGroup]="form" (ngSubmit)="publish()">
-    @if (file(); as file) {
-      @let refused = fileError();
-      <ui-file
-        [name]="file.name"
-        [progress]="progress()"
-        [progressLabel]="'upload.uploading' | translate"
-        [error]="refused && (refused.code | translate: refused.args)"
-      >
-        {{ file.size | uiBytes }}
-        <button
-          uiButton
-          iconOnly
-          uiFileAction
-          type="button"
-          appearance="text"
-          [attr.aria-label]="'upload.change' | translate"
-          [uiTooltip]="'upload.change' | translate"
-          [disabled]="progress() !== undefined"
-          (click)="forgetFile()"
-        >
-          <ng-icon name="heroArrowPath" size="20" />
-        </button>
-      </ui-file>
-    } @else if (fileError(); as refused) {
-      <app-failure [failure]="refused" />
-    }
+  </ui-card>
+  <ui-card>
     @let missing = textError();
     <ui-field
       required
@@ -45,11 +48,11 @@
     >
       <textarea uiInput rows="4" formControlName="text" [maxlength]="longest"></textarea>
     </ui-field>
-    <ui-form-actions>
-      <button uiButton type="button" appearance="text" [disabled]="progress() !== undefined" (click)="clear()">
-        {{ 'upload.clear' | translate }}
-      </button>
-      <button uiButton type="submit" [loading]="progress() !== undefined">{{ 'common.publish' | translate }}</button>
-    </ui-form-actions>
-  </form>
-</div>
+  </ui-card>
+  <ui-form-actions>
+    <button uiButton type="button" appearance="text" [disabled]="progress() !== undefined" (click)="clear()">
+      {{ 'upload.clear' | translate }}
+    </button>
+    <button uiButton type="submit" [loading]="progress() !== undefined">{{ 'common.publish' | translate }}</button>
+  </ui-form-actions>
+</form>

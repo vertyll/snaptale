@@ -7,6 +7,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { heroArrowPath } from '@ng-icons/heroicons/outline';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiButton } from '@vertyll/ui/button';
+import { UiCard } from '@vertyll/ui/card';
 import { UiField, UiInput } from '@vertyll/ui/field';
 import { UiFile } from '@vertyll/ui/file';
 import { UiFileDrop } from '@vertyll/ui/file-drop';
@@ -34,6 +35,7 @@ const BYTES_IN_MEGABYTE = 1024 * 1024;
     ReactiveFormsModule,
     TranslatePipe,
     UiButton,
+    UiCard,
     UiBytesPipe,
     UiField,
     UiFile,

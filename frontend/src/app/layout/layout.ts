@@ -5,6 +5,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   heroChevronDown,
   heroHome,
+  heroLanguage,
   heroMagnifyingGlass,
   heroPlusCircle,
   heroUser,
@@ -57,7 +58,15 @@ import { ThemeMenu } from './theme-menu';
     UiTooltip,
   ],
   viewProviders: [
-    provideIcons({ heroChevronDown, heroHome, heroMagnifyingGlass, heroPlusCircle, heroUser, heroUserGroup }),
+    provideIcons({
+      heroChevronDown,
+      heroHome,
+      heroLanguage,
+      heroMagnifyingGlass,
+      heroPlusCircle,
+      heroUser,
+      heroUserGroup,
+    }),
   ],
   templateUrl: './layout.html',
   styleUrl: './layout.css',

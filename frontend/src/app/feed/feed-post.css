@@ -12,6 +12,8 @@ article {
   height: 100%;
   max-width: 100%;
   min-height: 0;
+  /* As much room before the video as the actions take after it, unless the feed has none to spare. */
+  padding-inline-start: calc(5rem - var(--aside));
 }
 
 /* As high as its place, and as wide as a video held upright; a wide one stands in the middle of it. */
@@ -91,9 +93,6 @@ ui-expandable-text {
 .author a {
   display: grid;
   border-radius: 50%;
-}
-
-.author a {
   text-decoration: none;
 }
 
@@ -214,6 +213,10 @@ ui-avatar {
   article,
   .frame {
     width: 100%;
+  }
+
+  article {
+    padding: 0;
   }
 
   .frame {

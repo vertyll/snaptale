@@ -20,7 +20,7 @@
     <div class="actions">
       @if (isMe()) {
         <button uiButton type="button" (click)="edit()">
-          <ng-icon name="heroPencil" size="18" />{{ 'profile.edit' | translate }}
+          <ng-icon name="heroPencilSquare" size="18" />{{ 'profile.edit' | translate }}
         </button>
       } @else {
         <app-follow-button [person]="person.user" [followed]="person.followed_by_me" />

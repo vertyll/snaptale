@@ -1,7 +1,7 @@
 import { httpResource } from '@angular/common/http';
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { heroPencil, heroShare } from '@ng-icons/heroicons/outline';
+import { heroPencilSquare, heroShare } from '@ng-icons/heroicons/outline';
 import { TranslatePipe } from '@ngx-translate/core';
 import { UiAvatar } from '@vertyll/ui/avatar';
 import { UiButton } from '@vertyll/ui/button';
@@ -51,7 +51,7 @@ interface Profile {
     UiTab,
     UiTabs,
   ],
-  viewProviders: [provideIcons({ heroPencil, heroShare })],
+  viewProviders: [provideIcons({ heroPencilSquare, heroShare })],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.css',
 })

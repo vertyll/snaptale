@@ -41,7 +41,14 @@
       [placeholder]="'post.commentPlaceholder' | translate"
       [attr.aria-label]="'post.addComment' | translate"
     />
-    <button uiButton iconOnly type="submit" [loading]="sending()" [attr.aria-label]="'common.publish' | translate">
+    <button
+      uiButton
+      iconOnly
+      type="submit"
+      [loading]="sending()"
+      [attr.aria-label]="'common.publish' | translate"
+      [uiTooltip]="'common.publish' | translate"
+    >
       <ng-icon name="heroPaperAirplane" size="20" />
     </button>
   </form>

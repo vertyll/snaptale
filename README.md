@@ -32,6 +32,7 @@ Short video sharing application.
 - Spring Security.
 - Spring Data JPA.
 - Spring Web.
+- OpenAPI (Swagger).
 - Spring Session (Redis).
 - Spring Mail.
 
@@ -75,6 +76,7 @@ Short video sharing application.
 
 - Docker for development environment.
 - PMD for static code analysis.
+- Spectral for linting the OpenAPI description.
 - SpotBugs for static code analysis.
 - JSpecify for null-safety annotations.
 - NullAway for null-safety checks.
@@ -90,8 +92,20 @@ Short video sharing application.
 
 ## Preview Screenshots
 
-![Project View](https://raw.githubusercontent.com/vertyll/SnapTale/main/screenshots/snaptale4.png)
-![Project View](https://raw.githubusercontent.com/vertyll/SnapTale/main/screenshots/snaptale2.png)
-![Project View](https://raw.githubusercontent.com/vertyll/SnapTale/main/screenshots/snaptale5.png)
-![Project View](https://raw.githubusercontent.com/vertyll/SnapTale/main/screenshots/snaptale1.png)
-![Project View](https://raw.githubusercontent.com/vertyll/SnapTale/main/screenshots/snaptale3.png)
+### Web view
+
+<img src="screenshots/web/feed.png" alt="The feed of videos" width="800">
+
+<img src="screenshots/web/profile.png" alt="The profile of a person, with the videos" width="800">
+
+<img src="screenshots/web/search.png" alt="The search for people and videos" width="800">
+
+<img src="screenshots/web/upload.png" alt="The upload of a video" width="800">
+
+<img src="screenshots/web/translations.png" alt="The translations" width="800">
+
+### Mobile view
+
+| Feed                                                                      | Profile                                                                         | Search                                                                        | Upload                                                                        |
+|---------------------------------------------------------------------------|---------------------------------------------------------------------------------|-------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+| <img src="screenshots/mobile/feed.png" alt="Feed on a phone" width="170"> | <img src="screenshots/mobile/profile.png" alt="Profile on a phone" width="170"> | <img src="screenshots/mobile/search.png" alt="Search on a phone" width="170"> | <img src="screenshots/mobile/upload.png" alt="Upload on a phone" width="170"> |

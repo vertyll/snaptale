@@ -4,11 +4,12 @@
   gap: 1rem;
 }
 
-/* One line of each text, however long it is: the whole of it is in the dialog. */
+/* One line of each text, as wide as its column and cut there: the whole of it is in the dialog. */
 .text {
   display: block;
+  contain: inline-size;
   overflow: hidden;
-  max-width: 22rem;
+  min-width: 9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

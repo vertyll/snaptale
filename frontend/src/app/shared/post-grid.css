@@ -6,7 +6,9 @@
   gap: 1.25rem 0.75rem;
 }
 
-ui-skeleton {
+/* As large as the tile that comes in its place. */
+.tiles ui-skeleton {
+  width: 100%;
   height: auto;
   aspect-ratio: 3 / 4;
   border-radius: var(--tile-radius);
