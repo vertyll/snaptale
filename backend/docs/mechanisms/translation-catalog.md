@@ -2,7 +2,7 @@
 
 Where the text behind every message key comes from, and how an administrator's edits survive a deployment.
 
-The catalog ships in `src/main/resources/messages`, `pl.json` and `en.json`, as ICU MessageFormat: every label of the
+The catalog ships in `src/main/resources/i18n`, `pl.json` and `en.json`, as ICU MessageFormat: every label of the
 interface and every error. At startup `TranslationSynchronizer` brings the `translation` table in line with them: new
 keys are added, changed defaults adopted and keys the code no longer uses dropped.
 

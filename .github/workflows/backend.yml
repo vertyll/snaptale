@@ -97,6 +97,14 @@ jobs:
       - name: Test
         run: ./mvnw -B -ntp verify -Dspotless.check.skip=true -Dpmd.skip=true -Dspotbugs.skip=true
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Lint the description of the API
+        run: npx --yes @stoplight/spectral-cli@6.17.1 lint target/openapi/openapi.json --ruleset config/spectral/ruleset.yaml --fail-severity warn --fail-on-unmatched-globs
+
       - name: Analyze
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: ./mvnw -B -ntp sonar:sonar

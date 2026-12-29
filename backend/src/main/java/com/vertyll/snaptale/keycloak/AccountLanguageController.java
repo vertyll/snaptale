@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.vertyll.snaptale.common.Language;
 import com.vertyll.snaptale.common.MessageKeys;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
 /**
@@ -22,6 +24,7 @@ import lombok.RequiredArgsConstructor;
  * person in, so they open in SnapTale's language however the person reaches them.
  */
 @RestController
+@Tag(name = "Account language", description = "The language of the pages of the sign-in")
 @RequestMapping("/me/language")
 @RequiredArgsConstructor
 class AccountLanguageController {
@@ -29,6 +32,7 @@ class AccountLanguageController {
     private final KeycloakAccount account;
 
     @PutMapping
+    @Operation(summary = "Keep the language of the pages of the sign-in")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void keepLanguage(Authentication authentication, @Valid @RequestBody LanguageRequest request) {
         if (!(authentication.getCredentials() instanceof Jwt accessToken)) {

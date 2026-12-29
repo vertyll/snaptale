@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.Texts;
 import com.vertyll.snaptale.common.ValidationLimits;
 
 record CommentRequest(
@@ -13,6 +14,6 @@ record CommentRequest(
 ) {
 
     CommentRequest {
-        text = text.strip();
+        text = Texts.stripped(text);
     }
 }

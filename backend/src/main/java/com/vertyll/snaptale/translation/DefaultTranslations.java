@@ -59,7 +59,7 @@ final class DefaultTranslations {
     }
 
     private static Map<String, String> read(ObjectMapper mapper, Language language) {
-        ClassPathResource resource = new ClassPathResource("messages/" + language.tag() + ".json");
+        ClassPathResource resource = new ClassPathResource("i18n/" + language.tag() + ".json");
         try (InputStream input = resource.getInputStream()) {
             return mapper.readValue(input, MESSAGES);
         } catch (IOException e) {

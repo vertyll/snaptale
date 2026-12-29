@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -200,6 +202,25 @@ class PostIT {
         mvc.perform(get("/posts").param("q", "100%")).andExpect(jsonPath("$.items.length()").value(1));
         mvc.perform(get("/posts").param("q", "s%w")).andExpect(jsonPath("$.items").isEmpty());
         mvc.perform(get("/posts").param("q", "x".repeat(51))).andExpect(status().isBadRequest());
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+            "{}",
+            "{\"text\": null}"
+        }
+    )
+    void aRequiredFieldLeftOutOrNullIsNamed(String body) throws Exception {
+        TestUser author = users.create("Autor");
+        long postId = createPost(author, "Post");
+
+        mvc.perform(
+            post("/posts/%d/comments".formatted(postId)).with(as(author))
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body)
+        ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.text.code").value(MessageKeys.REQUIRED));
     }
 
     @Test

@@ -26,7 +26,9 @@ class AccountControllersTest {
         SecondFactorController.SecondFactorResponse response =
                 new SecondFactorController(account).secondFactor(new JwtAuthenticationToken(ACCESS_TOKEN));
 
-        assertThat(response).isEqualTo(new SecondFactorController.SecondFactorResponse(true, "otp-1"));
+        assertThat(response).isEqualTo(
+            new SecondFactorController.SecondFactorResponse(true, new SecondFactorController.Credential("otp-1"))
+        );
     }
 
     @Test

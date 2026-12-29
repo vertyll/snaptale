@@ -1,0 +1,163 @@
+# The rules the description of the API is linted by, in CI and by hand. The common ones of Spectral
+# for OpenAPI, and below them the ones of this project, most of which follow the Zalando guidelines.
+extends:
+  - [spectral:oas, recommended]
+
+rules:
+  # A summary says what an operation is for; a description is written only where there is more to say.
+  operation-description: off
+  # Written for OpenAPI 3.0: since 3.1 a scheme of any type may name the roles an operation asks for.
+  oas3-operation-security-defined: off
+
+  operation-summary:
+    description: An operation says in its summary what it is for.
+    given: $.paths[*][get,put,post,delete,patch]
+    severity: error
+    then:
+      field: summary
+      function: truthy
+  operation-security:
+    description: An operation says what it asks for, and one that anyone may call says so with an empty list.
+    given: $.paths[*][get,put,post,delete,patch]
+    severity: error
+    then:
+      field: security
+      function: defined
+  operation-default-response:
+    description: An operation describes how it refuses, in its default response.
+    given: $.paths[*][get,put,post,delete,patch].responses
+    severity: error
+    then:
+      field: default
+      function: truthy
+  refusal-is-a-problem-document:
+    description: A refusal is a problem document of RFC 9457.
+    given: $.paths[*][*].responses[?(@property.match(/^(4\d\d|5\d\d|default)$/))]
+    severity: error
+    then:
+      field: content.application/problem+json
+      function: truthy
+
+  api-id:
+    description: The API has an identifier of its own, which never changes.
+    given: $.info
+    severity: error
+    then:
+      field: x-api-id
+      function: pattern
+      functionOptions:
+        match: ^[a-z0-9][a-z0-9-:.]{6,62}[a-z0-9]$
+  api-audience:
+    description: The API says whom it is for.
+    given: $.info
+    severity: error
+    then:
+      field: x-audience
+      function: enumeration
+      functionOptions:
+        values:
+          - component-internal
+          - business-unit-internal
+          - company-internal
+          - external-partner
+          - external-public
+  api-version:
+    description: The version of the API is a semantic version.
+    given: $.info.version
+    severity: error
+    then:
+      function: pattern
+      functionOptions:
+        match: ^\d+\.\d+\.\d+$
+
+  path-without-api-prefix:
+    description: A resource stands at the root of the application; the prefix belongs to the proxy.
+    given: $.paths[*]~
+    severity: error
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: ^/api(/|$)
+  path-in-kebab-case:
+    description: A path is in lower case, with hyphens between the words of a segment.
+    given: $.paths[*]~
+    severity: error
+    then:
+      function: pattern
+      functionOptions:
+        match: ^(/([a-z0-9]+(-[a-z0-9]+)*|\{[A-Za-z_]+\}(\.[a-z]+)?))+$
+  query-in-snake-case:
+    description: A parameter of a query is named in snake_case.
+    given: $.paths[*][*].parameters[?(@.in == 'query')].name
+    severity: error
+    then:
+      function: pattern
+      functionOptions:
+        match: ^[a-z][a-z0-9_]*$
+  field-in-snake-case:
+    description: A field is named in snake_case.
+    given: $.components.schemas[*].properties[*]~
+    severity: error
+    then:
+      function: pattern
+      functionOptions:
+        match: ^[a-z][a-z0-9_]*$
+
+  identifier-is-a-string:
+    description: An identifier is a string, whatever the database keeps.
+    given: $.components.schemas[*].properties.id
+    severity: error
+    then:
+      field: type
+      function: enumeration
+      functionOptions:
+        values: [string]
+  related-object-is-nested:
+    description: >-
+      Another object is an object of its own even where only its identifier is known, "station": { "id": "7" }, so that
+      it can say more later without breaking a client. A list of a command stays plain, and so does
+      the identifier Keycloak has for the same person.
+    given: $.components.schemas[*].properties[*]~
+    severity: error
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: ^(?!keycloak_).*_id$
+  time-is-named-as-one:
+    description: The name of a date or a time says that it is one.
+    given: $.components.schemas[*].properties[?(@.format == 'date-time' || @.format == 'date')]~
+    severity: error
+    then:
+      function: pattern
+      functionOptions:
+        match: (date|day|time|_at$|^(start|end)$)
+  list-is-an-object:
+    description: A list is an object with its entries in one field, so that a page or a total can be added.
+    given: $.paths[*][*].responses[?(@property.match(/^2/))].content[*].schema
+    severity: error
+    then:
+      field: type
+      function: pattern
+      functionOptions:
+        notMatch: ^array$
+  open-enumeration-has-examples:
+    description: An enumeration that may grow lists the values it has now as examples.
+    given:
+      - $.components.schemas[*]
+      - $.components.schemas[*].properties[*]
+      - $.components.schemas[*].properties[*][items,additionalProperties]
+      - $.paths[*][*].parameters[*].schema
+      - $.paths[*][*].parameters[*].schema.items
+    severity: error
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          if:
+            required: [description]
+            properties:
+              description:
+                type: string
+                pattern: ^Extensible enum\.
+          then:
+            required: [examples]

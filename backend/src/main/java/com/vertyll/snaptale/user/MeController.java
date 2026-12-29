@@ -25,10 +25,13 @@ import com.vertyll.snaptale.security.CurrentUser;
 import com.vertyll.snaptale.security.Roles;
 import com.vertyll.snaptale.security.Viewer;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import tools.jackson.databind.node.ObjectNode;
 
 @RestController
+@Tag(name = "Account", description = "The signed-in person")
 @RequestMapping("/me")
 @RequiredArgsConstructor
 class MeController {
@@ -36,6 +39,7 @@ class MeController {
     private final MeService service;
 
     @GetMapping
+    @Operation(summary = "Get the signed-in person, or none")
     MeResponse me(Viewer viewer, HttpServletRequest request) {
         return viewer.userId()
             .map(service::me)
@@ -44,11 +48,13 @@ class MeController {
     }
 
     @PatchMapping(consumes = MergePatch.MEDIA_TYPE)
+    @Operation(summary = "Change the profile")
     MeResponse.Me updateProfile(CurrentUser user, @RequestBody ObjectNode patch) throws BindException {
         return service.updateProfile(user.id(), patch);
     }
 
     @PutMapping(path = "/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Replace the picture of the profile")
     MeResponse.Me changeAvatar(
         CurrentUser user,
         @RequestPart(name = "image", required = false) @Nullable MultipartFile image,
@@ -58,6 +64,7 @@ class MeController {
     }
 
     @DeleteMapping("/avatar")
+    @Operation(summary = "Remove the picture of the profile")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void removeAvatar(CurrentUser user) {
         service.removeAvatar(user.id());

@@ -6,6 +6,7 @@ import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 
 import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.Texts;
 import com.vertyll.snaptale.common.ValidationLimits;
 
 record ProfileRequest(
@@ -17,7 +18,7 @@ record ProfileRequest(
 
     ProfileRequest {
         // A patch may clear the name, which the constraint then refuses.
-        name = name == null ? "" : name.strip();
+        name = Texts.stripped(name);
         bio = bio == null || bio.isBlank() ? null : bio.strip();
     }
 }

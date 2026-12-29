@@ -70,20 +70,6 @@ class SecurityConfig {
 
     private static final String HOST_PREFIX = "__Host-";
 
-    private static final String[] PUBLIC_READ_ENDPOINTS = {
-        "/me",
-        "/translations/*",
-        "/posts",
-        "/posts/*",
-        "/posts/*/comments",
-        "/users",
-        "/users/*",
-        "/users/*/followers",
-        "/users/*/following",
-        "/users/*/posts",
-        "/media/**"
-    };
-
     // The one place that assembles the filter chain takes every collaborator a filter in it needs.
     @SuppressWarnings("PMD.ExcessiveParameterList")
     @Bean
@@ -102,13 +88,13 @@ class SecurityConfig {
     ) {
         ProblemSecurityHandlers problems = new ProblemSecurityHandlers(objectMapper);
         http.authorizeHttpRequests(
-            authorize -> authorize.requestMatchers(HttpMethod.GET, PUBLIC_READ_ENDPOINTS)
+            authorize -> authorize.requestMatchers(HttpMethod.GET, EndpointPermissions.PUBLIC_READ)
                 .permitAll()
-                .requestMatchers("/admin/**")
+                .requestMatchers(EndpointPermissions.ADMIN)
                 .hasRole(Roles.ADMIN)
                 .requestMatchers(ApiPaths.PATTERNS)
                 .authenticated()
-                .requestMatchers("/actuator/health", "/actuator/health/**", "/error")
+                .requestMatchers(EndpointPermissions.UNPROTECTED)
                 .permitAll()
                 .anyRequest()
                 .denyAll()

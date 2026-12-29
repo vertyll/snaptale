@@ -86,6 +86,20 @@ Start the infrastructure first ([Development Setup](../docs/development-setup.md
 The `local` profile is the default and points at the local containers; it listens on `http://localhost:8080`. Uploaded
 videos and avatars go to `media/`.
 
+## The description of the API
+
+The API is described by OpenAPI from the code: the Swagger UI at `http://localhost:8080/swagger-ui.html` (local profile
+only) lists every endpoint. `EndpointPermissions` says who may call an endpoint, both to `SecurityConfig` and to the
+description, to which `OperationDescriptions` adds it with the problem document an endpoint refuses with. A list of
+values that may grow is given as `examples` after the words "Extensible enum.", which `OpenEnumerations` does.
+
+`ApiDescriptionIT` writes the description to `target/openapi/openapi.json`, and CI lints it with Spectral by the rules
+in `config/spectral/ruleset.yaml`, most of which follow the Zalando guidelines. By hand, after the tests:
+
+```bash
+npx --yes @stoplight/spectral-cli@6.17.1 lint target/openapi/openapi.json --ruleset config/spectral/ruleset.yaml --fail-severity warn
+```
+
 ## Checks
 
 ```bash
