@@ -26,3 +26,10 @@ problem's `{ code, args }`, and `fieldMessagesOf(error)` has the message for eac
 document becomes `errors.status.413` or `errors.status.503` by its status, and `errors.unknown` otherwise. The same
 catalog holds every label, so a new error or a new label is a new key of the
 catalog, never a sentence in the code.
+
+## The id of a request
+
+Every response, a refusal included, returns the id its request was followed by in `X-Flow-ID`, and every line logged for
+the request has it, so whoever reports a fault can say which request it was. The id is the one the caller sent, if it is
+1 to 128 letters, digits and `/`, `+`, `_`, `-` or `=`, and a new UUID otherwise. `FlowIdFilter` takes it before
+every other filter, and `logging.pattern.correlation` prints it before the name of the logger.
