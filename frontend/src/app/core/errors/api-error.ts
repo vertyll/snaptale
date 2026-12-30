@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 
 export type MessageArgs = Record<string, string | number>;
 
-/** A text of the catalogue with what goes in it. */
+/** A text of the catalog with what goes in it. */
 export interface Message {
   code: string;
   args?: MessageArgs;

@@ -22,7 +22,7 @@ export class NotFound {
   private readonly title = inject(PageTitle);
   private readonly translate = inject(TranslateService);
 
-  /** What is missing, as a key of the catalogue. The router, binding a route's inputs, gives `undefined` for none. */
+  /** What is missing, as a key of the catalog. The router, binding a route's inputs, gives `undefined` for none. */
   readonly heading = input(PAGE, { transform: (key: string | undefined) => key ?? PAGE });
 
   constructor() {

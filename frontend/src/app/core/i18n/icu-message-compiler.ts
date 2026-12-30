@@ -11,7 +11,7 @@ import {
 import { IntlMessageFormat } from 'intl-messageformat';
 
 /**
- * Compiles catalogue messages written in ICU MessageFormat, with their `plural`, `select` and `number` arguments.
+ * Compiles catalog messages written in ICU MessageFormat, with their `plural`, `select` and `number` arguments.
  *
  * FormatJS interprets a parsed message rather than generating code, so the page needs no `'unsafe-eval'` in its
  * Content Security Policy. Each message is parsed on first use and cached per language, and a message that cannot be
@@ -79,7 +79,7 @@ export class IcuMessageCompiler extends TranslateCompiler {
 
   private parse(message: string, lang: string): IntlMessageFormat | null {
     try {
-      // Tags are text here: a catalogue message never holds markup for FormatJS to turn into elements.
+      // Tags are text here: a catalog message never holds markup for FormatJS to turn into elements.
       return new IntlMessageFormat(message, lang, undefined, { ignoreTag: true });
     } catch (error) {
       console.error(`Could not parse the ${lang} message "${message}":`, error);

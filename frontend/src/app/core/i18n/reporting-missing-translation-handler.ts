@@ -14,7 +14,7 @@ export class ReportingMissingTranslationHandler implements MissingTranslationHan
     const missing = `${language}:${params.key}`;
     if (!this.reported.has(missing)) {
       this.reported.add(missing);
-      console.warn(`The ${language} catalogue has no translation for "${params.key}"`);
+      console.warn(`The ${language} catalog has no translation for "${params.key}"`);
     }
     return params.key;
   }

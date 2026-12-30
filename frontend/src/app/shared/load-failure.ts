@@ -23,7 +23,7 @@ import { NotFound } from './not-found';
 export class LoadFailure {
   readonly error = input.required<unknown>();
 
-  /** What is missing when there is no such thing, as a key of the catalogue. */
+  /** What is missing when there is no such thing, as a key of the catalog. */
   readonly missingHeading = input.required<string>();
 
   readonly retry = output();

@@ -68,7 +68,7 @@ describe('TranslationText', () => {
     expect(requests.expectOne(URL).request.method).toBe('DELETE');
   });
 
-  it('is saved once the back end has the text, without waiting for the catalogue', async () => {
+  it('is saved once the back end has the text, without waiting for the catalog', async () => {
     vi.spyOn(TestBed.inject(TranslateLoader), 'getTranslation').mockReturnValue(NEVER);
     const kept = vi.fn();
     fixture.componentInstance.kept.subscribe(kept);

@@ -58,12 +58,12 @@ class TranslationController {
             @Content
         }
     )
-    ResponseEntity<CatalogueResponse> messages(@PathVariable String language) {
+    ResponseEntity<CatalogResponse> messages(@PathVariable String language) {
         Map<String, String> messages = service.messages(language);
         return ResponseEntity.ok()
             .cacheControl(CacheControl.noCache())
             .eTag(fingerprintOf(messages))
-            .body(new CatalogueResponse(language, messages));
+            .body(new CatalogResponse(language, messages));
     }
 
     private String fingerprintOf(Map<String, String> messages) {

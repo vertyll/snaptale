@@ -24,7 +24,7 @@ export interface TranslationImportResult {
   unchanged: number;
 }
 
-/** What is wrong with a row of a spreadsheet, as a message of the catalogue. */
+/** What is wrong with a row of a spreadsheet, as a message of the catalog. */
 export interface RejectedTranslation extends Message {
   row: number;
   key: string;

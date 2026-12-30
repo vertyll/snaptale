@@ -9,8 +9,8 @@ export class Deletion {
   private readonly translate = inject(TranslateService);
 
   /**
-   * @param heading - what is to be deleted, as a key of the catalogue
-   * @param text - the question, as a key of the catalogue
+   * @param heading - what is to be deleted, as a key of the catalog
+   * @param text - the question, as a key of the catalog
    */
   confirm(heading: string, text: string): Promise<boolean> {
     return this.dialogs.confirm({

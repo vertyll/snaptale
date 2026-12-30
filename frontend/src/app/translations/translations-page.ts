@@ -111,7 +111,7 @@ export class TranslationsPage {
     { value: OUTDATED, label: this.translate.instant('translations.outdated') as string },
   ]);
 
-  /** All at once: the catalogue is bounded by the code, and the page searches it in both languages as one types. */
+  /** All at once: the catalog is bounded by the code, and the page searches it in both languages as one types. */
   protected readonly resource = httpResource<Translation[]>(() => TRANSLATIONS, { parse: entriesOf });
   private readonly all = latest(this.resource);
   protected readonly found = computed(() => {

@@ -33,7 +33,7 @@ import { Post } from './posts';
 export class PostGrid {
   readonly posts = input.required<CursorList<Post>>();
 
-  /** What it says without a post, as a key of the catalogue. */
+  /** What it says without a post, as a key of the catalog. */
   readonly emptyHeading = input.required<string>();
 
   /** Whether the text and the author stand under each, for posts of different people. */

@@ -22,7 +22,7 @@ a browser's session cookie has no scheme to challenge for, so its refusals carry
 The catalog is the back-end's, served by `GET /translations/{language}`, and an administrator can change its texts:
 [Translation catalog](../../backend/docs/mechanisms/translation-catalog.md).
 
-The front-end renders it. `CatalogueLoader` loads the catalog for the language in the `lang` cookie, and
+The front-end renders it. `CatalogLoader` loads the catalog for the language in the `lang` cookie, and
 `IcuMessageCompiler` formats a key with its arguments. In `core/errors/api-error.ts`, `messageOf(error)` is the
 problem's `{ code, args }`, and `fieldMessagesOf(error)` has the message for each input. An answer without a problem
 document becomes `errors.status.413` or `errors.status.503` by its status, and `errors.unknown` otherwise. The same

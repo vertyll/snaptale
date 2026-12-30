@@ -6,7 +6,7 @@ import { EmailLinksPipe } from './email-links';
 
 export type LegalDocument = 'terms' | 'privacy';
 
-/** How many sections each document has: a heading and a paragraph, `h<n>` and `p<n>` of it in the catalogue. */
+/** How many sections each document has: a heading and a paragraph, `h<n>` and `p<n>` of it in the catalog. */
 const SECTIONS: Record<LegalDocument, number> = { terms: 5, privacy: 8 };
 
 @Component({
