@@ -36,7 +36,6 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
-/** Its {@code Location} is relative to the request, whose path a proxy in front may have shortened. */
 @RestController
 @Tag(name = "Posts", description = "The posts and their comments")
 @RequestMapping("/posts")

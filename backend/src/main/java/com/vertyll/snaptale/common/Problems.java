@@ -21,7 +21,7 @@ public final class Problems {
     private static final String STATUS_PREFIX = "errors.status.";
 
     private static final String DESCRIPTIONS = "https://github.com/vertyll/snaptale/blob/main/docs/problems.md#";
-    private static final Pattern CATALOG = Pattern.compile("^(errors|validation)\\.");
+    private static final Pattern CATALOG = Pattern.compile("^errors\\.");
     private static final Pattern WORD_BOUNDARY = Pattern.compile("\\.|(?<=[a-z0-9])(?=[A-Z])");
 
     private Problems() {

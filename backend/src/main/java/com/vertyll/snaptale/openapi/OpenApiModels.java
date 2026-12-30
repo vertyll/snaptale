@@ -27,7 +27,6 @@ class OpenApiModels {
         SpringDocUtils.getConfig()
             .replaceWithClass(Cursor.class, String.class)
             .addSimpleTypesForParameterObject(Cursor.class)
-
             .addRequestWrapperToIgnore(CurrentUser.class, Viewer.class);
     }
 

@@ -99,7 +99,6 @@ class TranslationsIT {
     void aChangedTextGoesBackToItsDefault() throws Exception {
         mvc.perform(change(SAVE, "pl", " Zachowaj "))
             .andExpect(jsonPath("$.translations[0].customized").value(true))
-            .andExpect(jsonPath("$.translations[0].text").value("Zachowaj"))
             .andExpect(jsonPath("$.translations[0].language").value("pl"))
             .andExpect(jsonPath("$.translations[0].text").value("Zachowaj"))
             .andExpect(jsonPath("$.translations[0].default_text").value("Zapisz"));

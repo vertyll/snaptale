@@ -12,8 +12,7 @@ import io.swagger.v3.oas.models.media.Schema;
 
 /**
  * Lists the values of an enumeration, any of which may grow, as {@code examples}, and says so in the words of the
- * Zalando
- * guidelines: {@code enum} would promise a client that the list is closed.
+ * Zalando guidelines: {@code enum} would promise a client that the list is closed.
  */
 final class OpenEnumerations implements ModelConverter {
 
