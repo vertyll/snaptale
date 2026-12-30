@@ -47,7 +47,7 @@ public class MergePatch {
         try {
             return mapper.treeToValue(merged, type);
         } catch (JacksonException _) {
-            throw new InvalidRequestException(MessageKeys.INVALID_FORM);
+            throw new ApiException(ErrorCode.INVALID_FORM);
         }
     }
 

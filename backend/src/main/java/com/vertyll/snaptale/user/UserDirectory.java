@@ -9,10 +9,10 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.vertyll.snaptale.common.ApiException;
 import com.vertyll.snaptale.common.Cursor;
 import com.vertyll.snaptale.common.CursorPage;
-import com.vertyll.snaptale.common.MessageKeys;
-import com.vertyll.snaptale.common.NotFoundException;
+import com.vertyll.snaptale.common.ErrorCode;
 import com.vertyll.snaptale.common.PageQuery;
 
 import lombok.RequiredArgsConstructor;
@@ -60,6 +60,6 @@ public class UserDirectory {
     }
 
     UserEntity get(long userId) {
-        return repository.findById(userId).orElseThrow(() -> new NotFoundException(MessageKeys.USER_NOT_FOUND));
+        return repository.findById(userId).orElseThrow(() -> new ApiException(ErrorCode.USER_NOT_FOUND));
     }
 }

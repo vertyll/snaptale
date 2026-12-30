@@ -17,7 +17,8 @@ import org.springframework.util.StringUtils;
 public final class Problems {
 
     static final String CODE = "code";
-    static final String ARGS = "args";
+    private static final String ARGS = "args";
+    private static final String STATUS_PREFIX = "errors.status.";
 
     private static final String DESCRIPTIONS = "https://github.com/vertyll/snaptale/blob/main/docs/problems.md#";
     private static final Pattern CATALOG = Pattern.compile("^(errors|validation)\\.");
@@ -26,21 +27,36 @@ public final class Problems {
     private Problems() {
     }
 
-    public static ProblemDetail of(HttpStatusCode status, String code, Map<String, Object> args) {
-        ProblemDetail problem = ProblemDetail.forStatus(status);
-        if (!code.startsWith(MessageKeys.HTTP_STATUS_PREFIX)) {
-            String title = titleOf(code);
-            problem.setType(URI.create(DESCRIPTIONS + title.toLowerCase(Locale.ROOT).replace(' ', '-')));
-            problem.setTitle(title);
-        }
+    public static ProblemDetail of(ErrorCode errorCode) {
+        return of(errorCode, Map.of());
+    }
+
+    public static ProblemDetail of(ErrorCode errorCode, Map<String, Object> args) {
+        ProblemDetail problem = ProblemDetail.forStatus(errorCode.status());
+        String title = titleOf(errorCode);
+        problem.setType(URI.create(DESCRIPTIONS + title.toLowerCase(Locale.ROOT).replace(' ', '-')));
+        problem.setTitle(title);
+        return withCode(problem, errorCode.key(), args);
+    }
+
+    /** The problem that says no more than its status. */
+    public static ProblemDetail ofStatus(HttpStatusCode status) {
+        return withCodeOfStatus(ProblemDetail.forStatus(status), status);
+    }
+
+    static ProblemDetail withCodeOfStatus(ProblemDetail problem, HttpStatusCode status) {
+        return withCode(problem, STATUS_PREFIX + status.value(), Map.of());
+    }
+
+    private static ProblemDetail withCode(ProblemDetail problem, String code, Map<String, Object> args) {
         problem.setProperty(CODE, code);
         problem.setProperty(ARGS, args);
         return problem;
     }
 
     /** {@code Comment not owner} of {@code errors.comment.notOwner}. */
-    static String titleOf(String code) {
-        String words = WORD_BOUNDARY.matcher(CATALOG.matcher(code).replaceFirst("")).replaceAll(" ");
+    static String titleOf(ErrorCode errorCode) {
+        String words = WORD_BOUNDARY.matcher(CATALOG.matcher(errorCode.key()).replaceFirst("")).replaceAll(" ");
         return StringUtils.capitalize(words.toLowerCase(Locale.ROOT));
     }
 }

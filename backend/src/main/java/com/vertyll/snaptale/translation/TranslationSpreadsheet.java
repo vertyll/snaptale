@@ -21,9 +21,9 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
-import com.vertyll.snaptale.common.InvalidRequestException;
+import com.vertyll.snaptale.common.ApiException;
+import com.vertyll.snaptale.common.ErrorCode;
 import com.vertyll.snaptale.common.Language;
-import com.vertyll.snaptale.common.MessageKeys;
 
 final class TranslationSpreadsheet {
 
@@ -85,8 +85,8 @@ final class TranslationSpreadsheet {
         DataFormatter formatter = new DataFormatter();
         Row header = sheet.getRow(0);
         if (header == null || !HEADERS.equals(cells(header, formatter))) {
-            throw new InvalidRequestException(
-                MessageKeys.TRANSLATION_IMPORT_INVALID_HEADER,
+            throw new ApiException(
+                ErrorCode.TRANSLATION_IMPORT_INVALID_HEADER,
                 Map.of("expected", String.join(", ", HEADERS))
             );
         }
@@ -104,7 +104,7 @@ final class TranslationSpreadsheet {
         try {
             return new XSSFWorkbook(input);
         } catch (IOException | IllegalArgumentException | POIXMLException e) {
-            throw new InvalidRequestException(MessageKeys.TRANSLATION_IMPORT_INVALID_FILE, e);
+            throw new ApiException(ErrorCode.TRANSLATION_IMPORT_INVALID_FILE, e);
         }
     }
 

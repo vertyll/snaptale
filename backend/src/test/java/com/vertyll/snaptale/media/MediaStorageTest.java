@@ -12,8 +12,8 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.util.unit.DataSize;
 
 import com.vertyll.snaptale.TestMedia;
-import com.vertyll.snaptale.common.InvalidRequestException;
-import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.ApiException;
+import com.vertyll.snaptale.common.ErrorCode;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -41,8 +41,8 @@ class MediaStorageTest {
 
         MockMultipartFile video = TestMedia.video("video");
 
-        assertThatThrownBy(() -> storage.storeVideo(video)).isInstanceOf(InvalidRequestException.class)
-            .hasMessage(MessageKeys.MEDIA_VIDEO_TOO_LARGE);
+        assertThatThrownBy(() -> storage.storeVideo(video)).isInstanceOf(ApiException.class)
+            .hasMessage(ErrorCode.MEDIA_VIDEO_TOO_LARGE.key());
     }
 
     @Test

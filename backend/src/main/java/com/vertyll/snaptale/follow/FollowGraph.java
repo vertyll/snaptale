@@ -12,11 +12,10 @@ import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.vertyll.snaptale.common.ApiException;
 import com.vertyll.snaptale.common.Cursor;
 import com.vertyll.snaptale.common.CursorPage;
-import com.vertyll.snaptale.common.InvalidRequestException;
-import com.vertyll.snaptale.common.MessageKeys;
-import com.vertyll.snaptale.common.NotFoundException;
+import com.vertyll.snaptale.common.ErrorCode;
 import com.vertyll.snaptale.common.PageQuery;
 import com.vertyll.snaptale.security.Viewer;
 import com.vertyll.snaptale.user.UserDirectory;
@@ -81,10 +80,10 @@ public class FollowGraph {
     @Transactional
     void follow(long followerId, long followedId) {
         if (followerId == followedId) {
-            throw new InvalidRequestException(MessageKeys.FOLLOW_SELF);
+            throw new ApiException(ErrorCode.FOLLOW_SELF);
         }
         if (!users.exists(followedId)) {
-            throw new NotFoundException(MessageKeys.USER_NOT_FOUND);
+            throw new ApiException(ErrorCode.USER_NOT_FOUND);
         }
         FollowId id = new FollowId(followerId, followedId);
         if (!repository.existsById(id)) {

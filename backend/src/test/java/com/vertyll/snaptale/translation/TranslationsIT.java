@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.RequestBuilder;
 import com.vertyll.snaptale.IntegrationTest;
 import com.vertyll.snaptale.TestUsers;
 import com.vertyll.snaptale.TestUsers.TestUser;
+import com.vertyll.snaptale.common.ErrorCode;
 import com.vertyll.snaptale.common.Language;
 import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.translation.TranslationResponse.KeyTranslation;
@@ -91,7 +92,7 @@ class TranslationsIT {
     void aLanguageSnapTaleDoesNotHaveIsNotFound() throws Exception {
         mvc.perform(get("/translations/de"))
             .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_LANGUAGE_NOT_FOUND));
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_LANGUAGE_NOT_FOUND.key()));
     }
 
     @Test
@@ -114,7 +115,7 @@ class TranslationsIT {
     void aLockedTextIsChangedByNobody() throws Exception {
         mvc.perform(change(TERMS, "pl", "Inny regulamin"))
             .andExpect(status().isConflict())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_LOCKED));
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_LOCKED.key()));
         mvc.perform(reset(TERMS, "pl")).andExpect(status().isConflict());
     }
 
@@ -122,19 +123,19 @@ class TranslationsIT {
     void aTextMustBeAnIcuMessageWithTheVariablesOfItsDefault() throws Exception {
         mvc.perform(change(SAVE, "pl", "{"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_INVALID))
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_INVALID.key()))
             .andExpect(jsonPath("$.args.language").value("pl"));
         mvc.perform(change(SAVE, "en", "Save {name}"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS))
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_UNKNOWN_PLACEHOLDERS.key()))
             .andExpect(jsonPath("$.args.placeholders").value("name"));
         mvc.perform(change(SAVE, "pl", "{n, plural, one {#} other {#}}"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_PLURAL_FORMS))
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_PLURAL_FORMS.key()))
             .andExpect(jsonPath("$.args.forms").value("one, few, many, other"));
         mvc.perform(change(SAVE, "pl", " "))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_EMPTY));
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_EMPTY.key()));
         mvc.perform(change("no.such.key", "pl", "Tak")).andExpect(status().isNotFound());
     }
 
@@ -180,7 +181,7 @@ class TranslationsIT {
 
         mvc.perform(change(key, "pl", "Cześć {imie}"))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS));
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_UNKNOWN_PLACEHOLDERS.key()));
         mvc.perform(change(key, "pl", "Cześć {name}")).andExpect(status().isOk());
         service.synchronize(Map.of(key, new LocalizedText("", "Hello {name}")));
 
@@ -220,7 +221,7 @@ class TranslationsIT {
 
         mvc.perform(importFile(TranslationSpreadsheetTest.sheet(header, keep, terms)))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.TRANSLATION_IMPORT_REJECTED))
+            .andExpect(jsonPath("$.code").value(ErrorCode.TRANSLATION_IMPORT_REJECTED.key()))
             .andExpect(jsonPath("$.args.count").value(2))
             .andExpect(jsonPath("$.args.rejections[0].row").value(3))
             .andExpect(jsonPath("$.args.rejections[0].key").value(TERMS))

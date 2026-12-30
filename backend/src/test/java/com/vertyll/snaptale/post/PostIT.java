@@ -24,6 +24,7 @@ import com.vertyll.snaptale.IntegrationTest;
 import com.vertyll.snaptale.TestMedia;
 import com.vertyll.snaptale.TestUsers;
 import com.vertyll.snaptale.TestUsers.TestUser;
+import com.vertyll.snaptale.common.ErrorCode;
 import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.common.ValidationLimits;
 
@@ -227,7 +228,7 @@ class PostIT {
     void commentsOfAMissingPostAreNotFound() throws Exception {
         mvc.perform(get("/posts/999999999/comments"))
             .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value(MessageKeys.POST_NOT_FOUND));
+            .andExpect(jsonPath("$.code").value(ErrorCode.POST_NOT_FOUND.key()));
     }
 
     @Test
@@ -241,12 +242,12 @@ class PostIT {
 
         mvc.perform(delete("/posts/" + postId).with(as(stranger)).with(csrf()))
             .andExpect(status().isForbidden())
-            .andExpect(jsonPath("$.code").value(MessageKeys.POST_NOT_OWNER));
+            .andExpect(jsonPath("$.code").value(ErrorCode.POST_NOT_OWNER.key()));
         mvc.perform(delete("/posts/" + postId).with(as(author)).with(csrf())).andExpect(status().isNoContent());
 
         mvc.perform(get("/posts/" + postId))
             .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value(MessageKeys.POST_NOT_FOUND));
+            .andExpect(jsonPath("$.code").value(ErrorCode.POST_NOT_FOUND.key()));
         assertThat(Files.exists(video)).isFalse();
     }
 
@@ -261,7 +262,7 @@ class PostIT {
 
         mvc.perform(delete("/posts/%d/comments/%d".formatted(postId, first)).with(as(stranger)).with(csrf()))
             .andExpect(status().isForbidden())
-            .andExpect(jsonPath("$.code").value(MessageKeys.COMMENT_NOT_OWNER));
+            .andExpect(jsonPath("$.code").value(ErrorCode.COMMENT_NOT_OWNER.key()));
         mvc.perform(delete("/posts/%d/comments/%d".formatted(postId, first)).with(as(commenter)).with(csrf()))
             .andExpect(status().isNoContent());
         mvc.perform(delete("/posts/%d/comments/%d".formatted(postId, second)).with(as(author)).with(csrf()))
@@ -274,10 +275,12 @@ class PostIT {
 
         mvc.perform(
             multipart("/posts").file(TestMedia.notAVideo("video")).param("text", "Opis").with(as(author)).with(csrf())
-        ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value(MessageKeys.MEDIA_VIDEO_UNSUPPORTED));
+        )
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value(ErrorCode.MEDIA_VIDEO_UNSUPPORTED.key()));
         mvc.perform(multipart("/posts").param("text", "Opis").with(as(author)).with(csrf()))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.MEDIA_VIDEO_REQUIRED));
+            .andExpect(jsonPath("$.code").value(ErrorCode.MEDIA_VIDEO_REQUIRED.key()));
         mvc.perform(multipart("/posts").file(TestMedia.video("video")).param("text", " ").with(as(author)).with(csrf()))
             .andExpect(status().isBadRequest())
             .andExpect(jsonPath("$.errors.text.code").value(MessageKeys.REQUIRED));

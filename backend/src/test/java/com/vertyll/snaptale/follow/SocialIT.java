@@ -9,7 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.vertyll.snaptale.IntegrationTest;
 import com.vertyll.snaptale.TestUsers;
 import com.vertyll.snaptale.TestUsers.TestUser;
-import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.ErrorCode;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
@@ -62,10 +62,10 @@ class SocialIT {
 
         mvc.perform(put("/me/following/%d".formatted(user.id())).with(as(user)).with(csrf()))
             .andExpect(status().isBadRequest())
-            .andExpect(jsonPath("$.code").value(MessageKeys.FOLLOW_SELF));
+            .andExpect(jsonPath("$.code").value(ErrorCode.FOLLOW_SELF.key()));
         mvc.perform(put("/me/following/999999999").with(as(user)).with(csrf()))
             .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.code").value(MessageKeys.USER_NOT_FOUND));
+            .andExpect(jsonPath("$.code").value(ErrorCode.USER_NOT_FOUND.key()));
     }
 
     @Test

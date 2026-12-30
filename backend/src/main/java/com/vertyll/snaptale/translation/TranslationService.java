@@ -19,11 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.vertyll.snaptale.common.ConflictException;
-import com.vertyll.snaptale.common.InvalidRequestException;
+import com.vertyll.snaptale.common.ApiException;
+import com.vertyll.snaptale.common.ErrorCode;
 import com.vertyll.snaptale.common.Language;
-import com.vertyll.snaptale.common.MessageKeys;
-import com.vertyll.snaptale.common.NotFoundException;
 
 import lombok.RequiredArgsConstructor;
 
@@ -65,22 +63,22 @@ class TranslationService {
         TranslationEntity entity = findUnlocked(key);
         Language language = languageOf(languageTag);
         if (message.isBlank()) {
-            throw new InvalidRequestException(MessageKeys.TRANSLATION_EMPTY, Map.of(LANGUAGE, language.tag()));
+            throw new ApiException(ErrorCode.TRANSLATION_EMPTY, Map.of(LANGUAGE, language.tag()));
         }
         if (!IcuMessages.isValid(message)) {
-            throw new InvalidRequestException(MessageKeys.TRANSLATION_INVALID, Map.of(LANGUAGE, language.tag()));
+            throw new ApiException(ErrorCode.TRANSLATION_INVALID, Map.of(LANGUAGE, language.tag()));
         }
         IcuMessages.requiredPluralForms(language.tag(), message).ifPresent(forms -> {
-            throw new InvalidRequestException(
-                MessageKeys.TRANSLATION_PLURAL_FORMS,
+            throw new ApiException(
+                ErrorCode.TRANSLATION_PLURAL_FORMS,
                 Map.of(LANGUAGE, language.tag(), "forms", forms)
             );
         });
         Set<String> unknown = new TreeSet<>(IcuMessages.placeholders(message));
         unknown.removeAll(entity.defaults().placeholders());
         if (!unknown.isEmpty()) {
-            throw new InvalidRequestException(
-                MessageKeys.TRANSLATION_UNKNOWN_PLACEHOLDERS,
+            throw new ApiException(
+                ErrorCode.TRANSLATION_UNKNOWN_PLACEHOLDERS,
                 Map.of(LANGUAGE, language.tag(), "placeholders", String.join(", ", unknown))
             );
         }
@@ -108,8 +106,8 @@ class TranslationService {
                 repository.findAll().stream().collect(Collectors.toMap(TranslationEntity::getKey, Function.identity()));
         List<RejectedTranslation> rejections = TranslationImportCheck.rejections(rows, current);
         if (!rejections.isEmpty()) {
-            throw new InvalidRequestException(
-                MessageKeys.TRANSLATION_IMPORT_REJECTED,
+            throw new ApiException(
+                ErrorCode.TRANSLATION_IMPORT_REJECTED,
                 Map.of("count", rejections.size(), "rejections", rejections)
             );
         }
@@ -153,14 +151,14 @@ class TranslationService {
     }
 
     private static Language languageOf(String tag) {
-        return Language.find(tag).orElseThrow(() -> new NotFoundException(MessageKeys.TRANSLATION_LANGUAGE_NOT_FOUND));
+        return Language.find(tag).orElseThrow(() -> new ApiException(ErrorCode.TRANSLATION_LANGUAGE_NOT_FOUND));
     }
 
     private TranslationEntity findUnlocked(String key) {
         TranslationEntity entity =
-                repository.findById(key).orElseThrow(() -> new NotFoundException(MessageKeys.TRANSLATION_NOT_FOUND));
+                repository.findById(key).orElseThrow(() -> new ApiException(ErrorCode.TRANSLATION_NOT_FOUND));
         if (entity.isLocked()) {
-            throw new ConflictException(MessageKeys.TRANSLATION_LOCKED);
+            throw new ApiException(ErrorCode.TRANSLATION_LOCKED);
         }
         return entity;
     }

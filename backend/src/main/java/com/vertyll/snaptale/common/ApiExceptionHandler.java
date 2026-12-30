@@ -43,19 +43,19 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApiException(ApiException exception) {
-        return Problems.of(exception.status(), exception.messageKey(), exception.messageArgs());
+        return Problems.of(exception.errorCode(), exception.messageArgs());
     }
 
     /** A patch whose result is not valid. */
     @ExceptionHandler(BindException.class)
     ProblemDetail handleInvalidPatch(BindException exception) {
-        return invalidForm(exception, HttpStatus.BAD_REQUEST);
+        return invalidForm(exception);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException exception) {
         log.debug("Database constraint violation", exception);
-        return Problems.of(HttpStatus.CONFLICT, MessageKeys.DUPLICATE_ENTRY, Map.of());
+        return Problems.of(ErrorCode.DUPLICATE_ENTRY);
     }
 
     @Override
@@ -65,7 +65,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         HttpStatusCode status,
         WebRequest request
     ) {
-        ProblemDetail problem = Problems.of(HttpStatus.CONTENT_TOO_LARGE, MessageKeys.UPLOAD_TOO_LARGE, Map.of());
+        ProblemDetail problem = Problems.of(ErrorCode.UPLOAD_TOO_LARGE);
         return handleExceptionInternal(exception, problem, headers, HttpStatus.CONTENT_TOO_LARGE, request);
     }
 
@@ -76,7 +76,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         HttpStatusCode status,
         WebRequest request
     ) {
-        ProblemDetail problem = invalidForm(exception, status);
+        ProblemDetail problem = invalidForm(exception);
         return handleExceptionInternal(exception, problem, headers, status, request);
     }
 
@@ -94,7 +94,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(exception, ProblemDetail.forStatus(answer), headers, answer, request);
     }
 
-    private static ProblemDetail invalidForm(BindException exception, HttpStatusCode status) {
+    private static ProblemDetail invalidForm(BindException exception) {
         Map<String, FieldMessage> errors = exception.getFieldErrors()
             .stream()
             .collect(
@@ -105,7 +105,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
                     LinkedHashMap::new
                 )
             );
-        ProblemDetail problem = Problems.of(status, MessageKeys.INVALID_FORM, Map.of());
+        ProblemDetail problem = Problems.of(ErrorCode.INVALID_FORM);
         problem.setProperty(ERRORS_PROPERTY, errors);
         return problem;
     }
@@ -120,8 +120,7 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     ) {
         if (body instanceof ProblemDetail problem && !hasCode(problem)) {
             problem.setDetail(null);
-            problem.setProperty(Problems.CODE, MessageKeys.HTTP_STATUS_PREFIX + statusCode.value());
-            problem.setProperty(Problems.ARGS, Map.of());
+            Problems.withCodeOfStatus(problem, statusCode);
         }
         return super.handleExceptionInternal(exception, body, headers, statusCode, request);
     }

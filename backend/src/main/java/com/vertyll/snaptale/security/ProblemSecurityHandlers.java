@@ -1,7 +1,6 @@
 package com.vertyll.snaptale.security;
 
 import java.io.IOException;
-import java.util.Map;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,7 +17,6 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthen
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 
-import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.common.Problems;
 
 import tools.jackson.databind.ObjectMapper;
@@ -71,7 +69,7 @@ final class ProblemSecurityHandlers implements AuthenticationEntryPoint, AccessD
 
     private void writeProblem(HttpServletResponse response) throws IOException {
         HttpStatusCode status = HttpStatusCode.valueOf(response.getStatus());
-        ProblemDetail problem = Problems.of(status, MessageKeys.HTTP_STATUS_PREFIX + status.value(), Map.of());
+        ProblemDetail problem = Problems.ofStatus(status);
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         objectMapper.writeValue(response.getOutputStream(), problem);
     }

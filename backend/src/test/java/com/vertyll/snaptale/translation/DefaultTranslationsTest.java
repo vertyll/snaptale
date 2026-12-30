@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.core.annotation.AnnotationUtils;
 
+import com.vertyll.snaptale.common.ErrorCode;
 import com.vertyll.snaptale.common.Language;
 import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.common.ValidationLimits;
@@ -88,9 +89,11 @@ class DefaultTranslationsTest {
 
     private static Set<String> messageKeys() throws IllegalAccessException {
         Set<String> keys = new TreeSet<>();
+        for (ErrorCode errorCode : ErrorCode.values()) {
+            keys.add(errorCode.key());
+        }
         for (Field field : MessageKeys.class.getDeclaredFields()) {
-            if (Modifier.isStatic(field.getModifiers()) && field.getType() == String.class
-                    && !"HTTP_STATUS_PREFIX".equals(field.getName())) {
+            if (Modifier.isStatic(field.getModifiers()) && field.getType() == String.class) {
                 keys.add((String) field.get(null));
             }
         }

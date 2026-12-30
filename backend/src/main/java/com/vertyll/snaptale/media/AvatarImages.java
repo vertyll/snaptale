@@ -17,8 +17,8 @@ import javax.imageio.stream.ImageInputStream;
 import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.vertyll.snaptale.common.InvalidRequestException;
-import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.ApiException;
+import com.vertyll.snaptale.common.ErrorCode;
 
 import lombok.RequiredArgsConstructor;
 
@@ -40,12 +40,12 @@ class AvatarImages {
             Iterator<ImageReader> readers =
                     image == null ? Collections.emptyIterator() : ImageIO.getImageReaders(image);
             if (!readers.hasNext()) {
-                throw new InvalidRequestException(MessageKeys.MEDIA_IMAGE_UNSUPPORTED);
+                throw new ApiException(ErrorCode.MEDIA_IMAGE_UNSUPPORTED);
             }
             ImageReader reader = readers.next();
             try {
                 if (!SUPPORTED_FORMATS.contains(reader.getFormatName())) {
-                    throw new InvalidRequestException(MessageKeys.MEDIA_IMAGE_UNSUPPORTED);
+                    throw new ApiException(ErrorCode.MEDIA_IMAGE_UNSUPPORTED);
                 }
                 reader.setInput(image);
                 return reader.read(0);
@@ -53,14 +53,14 @@ class AvatarImages {
                 reader.dispose();
             }
         } catch (IOException e) {
-            throw new InvalidRequestException(MessageKeys.MEDIA_IMAGE_UNSUPPORTED, e);
+            throw new ApiException(ErrorCode.MEDIA_IMAGE_UNSUPPORTED, e);
         }
     }
 
     private static BufferedImage crop(BufferedImage image, AvatarCrop crop) {
         boolean inside = crop.x() + crop.width() <= image.getWidth() && crop.y() + crop.height() <= image.getHeight();
         if (!inside) {
-            throw new InvalidRequestException(MessageKeys.MEDIA_CROP_INVALID);
+            throw new ApiException(ErrorCode.MEDIA_CROP_INVALID);
         }
         return image.getSubimage(crop.x(), crop.y(), crop.width(), crop.height());
     }

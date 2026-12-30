@@ -112,7 +112,8 @@ The price is that nothing is shown while the back-end cannot be reached, and tha
 ships it before the front-end that uses it. `@angular/localize` could not do this: it writes the texts into the bundle
 when it is built.
 
-A new error is a new key and a constant in `common/MessageKeys`; a new label is a new key.
+A new error is a new key and a value of `common/ErrorCode`, or a constant in `common/MessageKeys` when it is about a
+field; a new label is a new key.
 
 ## The language of a request
 

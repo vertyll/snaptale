@@ -11,11 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.vertyll.snaptale.common.ApiException;
 import com.vertyll.snaptale.common.Cursor;
 import com.vertyll.snaptale.common.CursorPage;
-import com.vertyll.snaptale.common.ForbiddenException;
-import com.vertyll.snaptale.common.MessageKeys;
-import com.vertyll.snaptale.common.NotFoundException;
+import com.vertyll.snaptale.common.ErrorCode;
 import com.vertyll.snaptale.common.PageQuery;
 import com.vertyll.snaptale.media.MediaStorage;
 import com.vertyll.snaptale.security.Viewer;
@@ -72,7 +71,7 @@ class PostService {
     void delete(long postId, long userId) {
         PostEntity post = get(postId);
         if (post.getAuthorId() != userId) {
-            throw new ForbiddenException(MessageKeys.POST_NOT_OWNER);
+            throw new ApiException(ErrorCode.POST_NOT_OWNER);
         }
         posts.delete(post);
         media.deleteAfterCommit(post.getVideoPath());
@@ -104,9 +103,9 @@ class PostService {
     void deleteComment(long postId, long commentId, long userId) {
         CommentEntity comment = comments.findById(commentId)
             .filter(found -> found.getPostId() == postId)
-            .orElseThrow(() -> new NotFoundException(MessageKeys.COMMENT_NOT_FOUND));
+            .orElseThrow(() -> new ApiException(ErrorCode.COMMENT_NOT_FOUND));
         if (comment.getAuthorId() != userId && get(postId).getAuthorId() != userId) {
-            throw new ForbiddenException(MessageKeys.COMMENT_NOT_OWNER);
+            throw new ApiException(ErrorCode.COMMENT_NOT_OWNER);
         }
         comments.delete(comment);
     }
@@ -131,12 +130,12 @@ class PostService {
     }
 
     private PostEntity get(long postId) {
-        return posts.findById(postId).orElseThrow(() -> new NotFoundException(MessageKeys.POST_NOT_FOUND));
+        return posts.findById(postId).orElseThrow(() -> new ApiException(ErrorCode.POST_NOT_FOUND));
     }
 
     private void requireExists(long postId) {
         if (!posts.existsById(postId)) {
-            throw new NotFoundException(MessageKeys.POST_NOT_FOUND);
+            throw new ApiException(ErrorCode.POST_NOT_FOUND);
         }
     }
 }

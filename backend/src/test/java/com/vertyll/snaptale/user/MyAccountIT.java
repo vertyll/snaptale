@@ -11,6 +11,7 @@ import com.vertyll.snaptale.IntegrationTest;
 import com.vertyll.snaptale.TestMedia;
 import com.vertyll.snaptale.TestUsers;
 import com.vertyll.snaptale.TestUsers.TestUser;
+import com.vertyll.snaptale.common.ErrorCode;
 import com.vertyll.snaptale.common.MergePatch;
 import com.vertyll.snaptale.common.MessageKeys;
 
@@ -151,6 +152,6 @@ class MyAccountIT {
                 .param("height", "100")
                 .with(as(user))
                 .with(csrf())
-        ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value(MessageKeys.MEDIA_CROP_INVALID));
+        ).andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value(ErrorCode.MEDIA_CROP_INVALID.key()));
     }
 }

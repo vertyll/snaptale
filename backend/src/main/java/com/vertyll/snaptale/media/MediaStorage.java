@@ -21,8 +21,8 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.vertyll.snaptale.common.InvalidRequestException;
-import com.vertyll.snaptale.common.MessageKeys;
+import com.vertyll.snaptale.common.ApiException;
+import com.vertyll.snaptale.common.ErrorCode;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,16 +49,16 @@ public class MediaStorage {
 
     public String storeVideo(@Nullable MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new InvalidRequestException(MessageKeys.MEDIA_VIDEO_REQUIRED);
+            throw new ApiException(ErrorCode.MEDIA_VIDEO_REQUIRED);
         }
         if (file.getSize() > properties.maxVideoSize().toBytes()) {
-            throw new InvalidRequestException(
-                MessageKeys.MEDIA_VIDEO_TOO_LARGE,
+            throw new ApiException(
+                ErrorCode.MEDIA_VIDEO_TOO_LARGE,
                 Map.of(MAX_MEGABYTES, properties.maxVideoSize().toMegabytes())
             );
         }
         if (!isMp4(file)) {
-            throw new InvalidRequestException(MessageKeys.MEDIA_VIDEO_UNSUPPORTED);
+            throw new ApiException(ErrorCode.MEDIA_VIDEO_UNSUPPORTED);
         }
         String path = newPath("videos", "mp4");
         try (InputStream input = file.getInputStream()) {
@@ -72,11 +72,11 @@ public class MediaStorage {
 
     public String storeAvatar(@Nullable MultipartFile file, AvatarCrop crop) {
         if (file == null || file.isEmpty()) {
-            throw new InvalidRequestException(MessageKeys.MEDIA_IMAGE_REQUIRED);
+            throw new ApiException(ErrorCode.MEDIA_IMAGE_REQUIRED);
         }
         if (file.getSize() > properties.maxImageSize().toBytes()) {
-            throw new InvalidRequestException(
-                MessageKeys.MEDIA_IMAGE_TOO_LARGE,
+            throw new ApiException(
+                ErrorCode.MEDIA_IMAGE_TOO_LARGE,
                 Map.of(MAX_MEGABYTES, properties.maxImageSize().toMegabytes())
             );
         }
