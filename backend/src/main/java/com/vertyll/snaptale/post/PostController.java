@@ -1,7 +1,5 @@
 package com.vertyll.snaptale.post;
 
-import java.net.URI;
-
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 
@@ -27,6 +25,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.vertyll.snaptale.common.CursorPage;
 import com.vertyll.snaptale.common.MessageKeys;
 import com.vertyll.snaptale.common.PageQuery;
+import com.vertyll.snaptale.common.RequestAddress;
 import com.vertyll.snaptale.common.ValidationLimits;
 import com.vertyll.snaptale.security.CurrentUser;
 import com.vertyll.snaptale.security.Viewer;
@@ -45,6 +44,7 @@ import lombok.RequiredArgsConstructor;
 class PostController {
 
     private final PostService service;
+    private final RequestAddress address;
     private final PostCatalog catalog;
 
     /** Every post, or with {@code q} those whose text holds it. */
@@ -82,7 +82,7 @@ class PostController {
         @RequestPart(name = "video", required = false) @Nullable MultipartFile video
     ) {
         PostCard post = service.create(user.id(), form, video);
-        return ResponseEntity.created(URI.create("posts/" + post.id())).body(post);
+        return ResponseEntity.created(address.of(post.id())).body(post);
     }
 
     @DeleteMapping("/{postId}")
@@ -116,7 +116,7 @@ class PostController {
         @Valid @RequestBody CommentRequest request
     ) {
         CommentView comment = service.comment(postId, user.id(), request);
-        return ResponseEntity.created(URI.create("comments/" + comment.id())).body(comment);
+        return ResponseEntity.created(address.of(comment.id())).body(comment);
     }
 
     @DeleteMapping("/{postId}/comments/{commentId}")

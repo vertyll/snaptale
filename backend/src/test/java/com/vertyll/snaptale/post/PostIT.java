@@ -87,7 +87,7 @@ class PostIT {
                 .content("{\"text\":\"Świetne!\"}")
         )
             .andExpect(status().isCreated())
-            .andExpect(header().string(HttpHeaders.LOCATION, matchesPattern("comments/\\d+")))
+            .andExpect(header().string(HttpHeaders.LOCATION, matchesPattern("http.*/api/posts/\\d+/comments/\\d+")))
             .andExpect(jsonPath("$.author.name").value("Fan"));
 
         mvc.perform(get("/posts/" + postId).with(as(fan)))

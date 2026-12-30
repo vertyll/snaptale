@@ -32,25 +32,22 @@ final class OperationDescriptions implements OpenApiCustomizer {
     private static final String PROBLEM = "Problem";
     private static final String LANGUAGE = "language";
     private static final String LANGUAGE_TAG = "bcp47";
-    private static final String URI_REFERENCE = "uri-reference";
+    private static final String URI = "uri";
 
     @Override
     public void customise(OpenAPI description) {
         description.schema(
             PROBLEM,
             new ObjectSchema().description("A problem document of RFC 9457; what else it carries depends on its code.")
-                .addProperty("type", new StringSchema().format(URI_REFERENCE))
+                .addProperty("type", new StringSchema().format(URI))
                 .addProperty("title", new StringSchema())
                 .addProperty("status", new IntegerSchema())
-                .addProperty("detail", new StringSchema())
-                .addProperty("instance", new StringSchema().format(URI_REFERENCE))
                 .addProperty("code", new StringSchema().description("The key of the message to show."))
         );
         description.getComponents()
             .addHeaders(
                 "Location",
-                new Header().description("The address of what was created, relative to the request.")
-                    .schema(new StringSchema().format(URI_REFERENCE))
+                new Header().description("The address of what was created.").schema(new StringSchema().format(URI))
             );
         description.getPaths()
             .forEach(

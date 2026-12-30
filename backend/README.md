@@ -35,7 +35,8 @@ resource is closed until it is listed there.
   (`spring.jackson.deserialization.fail-on-unknown-properties`), so a misspelled name is found at once.
 - An identifier is a string in JSON, which `common/Identifier` makes of the number in the code; a path whose identifier
   is no number answers `404`.
-- What `POST` creates is named in `Location`, relative to the request, so the prefix the proxy removed stays right.
+- What `POST` creates is named in `Location` by its whole address, which begins with the public one
+  of the configuration: neither the prefix the proxy removed nor the `Host` header decides it.
 - An action is a resource: a post is liked with `PUT /me/likes/{id}` and a person followed with
   `PUT /me/following/{id}`, and `DELETE` undoes either.
 - `PATCH /me` takes a JSON Merge Patch, `application/merge-patch+json`, which `common/MergePatch` applies: a field left

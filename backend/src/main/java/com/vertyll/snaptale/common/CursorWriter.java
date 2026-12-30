@@ -3,7 +3,6 @@ package com.vertyll.snaptale.common;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.boot.jackson.JacksonComponent;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import lombok.RequiredArgsConstructor;
 import tools.jackson.core.JsonGenerator;
@@ -18,17 +17,16 @@ class CursorWriter extends ValueSerializer<Cursor> {
     private static final String CURSOR = "cursor";
 
     private final CursorSeal seal;
-    private final PagingProperties properties;
+    private final RequestAddress address;
     private final HttpServletRequest request;
 
     @Override
     public void serialize(Cursor cursor, JsonGenerator generator, SerializationContext context) {
-        String address = UriComponentsBuilder.fromUriString(properties.publicUrl())
-            .path(request.getRequestURI())
+        String next = address.withoutQuery()
             .query(request.getQueryString())
             .replaceQueryParam(CURSOR, seal.seal(cursor, request))
             .build()
             .toUriString();
-        generator.writeString(address);
+        generator.writeString(next);
     }
 }
