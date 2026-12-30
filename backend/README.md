@@ -22,9 +22,9 @@ A Spring Boot API over MySQL and Redis. It signs users in and keeps their tokens
 
 ## Access
 
-`security/SecurityConfig` decides by path: the public reads are listed in `PUBLIC_READ_ENDPOINTS`, every other
-path of the API, listed in `ApiPaths`, needs a signed-in user, and anything else is refused (`denyAll()`), so a new
-resource is closed until it is listed there.
+`security/SecurityConfig` decides by path: the public reads, listed in `EndpointPermissions`, are open to anyone,
+`/admin/**` needs `ADMIN`, every other path of the API, listed in `ApiPaths`, needs a signed-in user, and anything else
+is refused (`denyAll()`), so a new resource is closed until it is listed there.
 
 ## The shape of the API
 

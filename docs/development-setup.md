@@ -1,6 +1,6 @@
 # Development Setup
 
-snaptale Prerequisites
+## Prerequisites
 
 - Docker or Podman, with Compose
 - JDK 25
@@ -8,7 +8,7 @@ snaptale Prerequisites
 - A GitHub token with `read:packages`, as the front-end's component library is a private package:
   `npm login --scope=@vertyll --registry=https://npm.pkg.github.com` keeps it in `~/.npmrc`
 
-snaptale Start the infrastructure
+## Start the infrastructure
 
 ```bash
 docker compose -f docker-compose.local.yml up -d
@@ -37,12 +37,12 @@ For any other account sign up through the application, and confirm the address f
 > The realm lives in the `keycloak-data` volume, so a change to `keycloak/realm-export.json` only takes effect after
 > `docker compose -f docker-compose.local.yml down -v`.
 
-snaptale Run the applications
+## Run the applications
 
 Start the back-end, then the front-end; each README says how, and lists its checks and production settings:
 [back-end](../backend/README.md), [front-end](../frontend/README.md). The application is at `http://localhost:4200`.
 
-snaptale Everything in containers
+## Everything in containers
 
 The `app` profile adds the back-end and the front-end to the compose file; the front-end's build reads the token from
 `~/.npmrc`:
@@ -51,7 +51,7 @@ The `app` profile adds the back-end and the front-end to the compose file; the f
 docker compose -f docker-compose.local.yml --profile app up -d --build
 ```
 
-snaptale Documentation checks
+## Documentation checks
 
 The Markdown is formatted and linted with [markright](https://github.com/vertyll/markright), at the version the
 [Docs workflow](../.github/workflows/docs.yml) pins. Install that version, from an archive of its
