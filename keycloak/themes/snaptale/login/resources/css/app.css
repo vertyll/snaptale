@@ -326,6 +326,11 @@
   text-underline-offset: 2px;
 }
 
+/* "Remember me" and the forgotten password stand apart from the field above. */
+.pf-v5-c-form__helper-text:has(> .pf-v5-u-justify-content-space-between) {
+  margin-block-start: 0.75rem;
+}
+
 /* The checkbox and the radio of the library. */
 .pf-v5-c-check__input,
 .pf-v5-c-radio__input {
