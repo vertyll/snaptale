@@ -219,8 +219,8 @@ importers:
         specifier: ^18.2.0
         version: 18.2.0(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
       '@vertyll/ui':
-        specifier: ^0.1.0
-        version: 0.1.0(2b43e17447573dd93f2f9c200131bbe1)
+        specifier: ^0.1.2
+        version: 0.1.2(2b43e17447573dd93f2f9c200131bbe1)
       intl-messageformat:
         specifier: ^13.0.0
         version: 13.0.0
@@ -1809,8 +1809,8 @@ packages:
     resolution: {integrity: sha512-e9PamQeZQ8a69fJwJ4jX18GIGFUgnax2uKBVWJlXznN7wJI8crevWDo3hKIDE5Yw9MAwlb7ICG/uV3DAq4EfsQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@vertyll/ui@0.1.0':
-    resolution: {integrity: sha512-msOQAUjeZbFXyM5mQVAU1OspHVu3JWgcjUIaxWF782wcwzUOOz0lNeMCB+sKUFRMMI4QLfKKi0WbbWwpPmSMIw==, tarball: https://npm.pkg.github.com/download/@vertyll/ui/0.1.0/fd2afd065b246b51514e79fca37bb251d976a933}
+  '@vertyll/ui@0.1.2':
+    resolution: {integrity: sha512-n5NQUvBMcsfEj7ISEEX46kT3m9EtibjQVFQehSEAgGlgAfIwLPjShKQO438HvLMXaehaBjIMH0GRl6JsF+zofQ==, tarball: https://npm.pkg.github.com/download/@vertyll/ui/0.1.2/0620aec4ebefc16ce1c33f31d517aac3fddcd9e6}
     peerDependencies:
       '@angular/aria': ^22.3.0
       '@angular/cdk': ^22.3.0
@@ -4411,7 +4411,7 @@ snapshots:
       '@typescript-eslint/types': 8.77.0
       eslint-visitor-keys: 5.0.1
 
-  '@vertyll/ui@0.1.0(2b43e17447573dd93f2f9c200131bbe1)':
+  '@vertyll/ui@0.1.2(2b43e17447573dd93f2f9c200131bbe1)':
     dependencies:
       '@angular/aria': 22.3.5(@angular/cdk@22.3.5(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/forms@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
       '@angular/cdk': 22.3.5(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/forms@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2)
